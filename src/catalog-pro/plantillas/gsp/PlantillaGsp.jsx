@@ -1,0 +1,281 @@
+// src/catalog-pro/plantillas/gsp/PlantillaGsp.jsx
+// Plantilla exclusiva `gsp` (GSP Tecnole): web de servicios de una pagina, con
+// vista de detalle por servicio en `?servicio=<slug>`. Sin carrito ni precios.
+// Todo el contenido sale de ./contenido.js. Solo se carga via import() dinamico.
+import { useCallback, useEffect, useRef, useState } from "react";
+import "./gsp.css";
+import { CONTACTO, EMPRESA, EQUIPO, SERVICIOS } from "./contenido";
+import { Foto } from "./GspPartes";
+import GspFausto from "./GspFausto";
+import GspContacto from "./GspContacto";
+import { numeroWhatsapp } from "./gspContactoUtil";
+
+const FUENTES_URL = "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap";
+
+const NAV = [
+  { id: "servicios", texto: "Servicios" },
+  { id: "fausto", texto: "Fausto Valve" },
+  { id: "equipo", texto: "Equipo" },
+  { id: "contacto", texto: "Contacto" },
+];
+
+function leerSlug() {
+  try {
+    const s = new URLSearchParams(window.location.search).get("servicio");
+    return SERVICIOS.some((x) => x.slug === s) ? s : null;
+  } catch { return null; }
+}
+
+// Misma ruta y mismos parametros (ej. ?tenant=), cambiando solo `servicio`.
+function urlCon(slug, ancla) {
+  const p = new URLSearchParams(window.location.search);
+  if (slug) p.set("servicio", slug); else p.delete("servicio");
+  const q = p.toString();
+  return `${window.location.pathname}${q ? `?${q}` : ""}${ancla ? `#${ancla}` : ""}`;
+}
+
+const esClicNormal = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+
+export default function PlantillaGsp({ settings = {} }) {
+  const [slug, setSlug] = useState(leerSlug);
+  const [menu, setMenu] = useState(false);
+  const pendiente = useRef(null); // { ancla } tras navegar con pushState
+  const tituloRef = useRef(null);
+  const numero = numeroWhatsapp(settings?.whatsapp, CONTACTO.whatsapp);
+  const headerRef = useRef(null);
+  const menuBtnRef = useRef(null);
+  const tituloBase = useRef(typeof document !== "undefined" ? document.title : "");
+
+  // Fuentes (lista cerrada de la plataforma), un solo <link> con limpieza.
+  useEffect(() => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = FUENTES_URL;
+    link.setAttribute("data-gsp-fuentes", "1");
+    document.head.appendChild(link);
+    return () => { link.remove(); };
+  }, []);
+
+  // Atras / adelante del navegador.
+  useEffect(() => {
+    const alVolver = () => { setSlug(leerSlug()); pendiente.current = { ancla: null }; };
+    window.addEventListener("popstate", alVolver);
+    return () => window.removeEventListener("popstate", alVolver);
+  }, []);
+
+  // Titulo del documento: el del detalle, y el de antes al volver.
+  useEffect(() => {
+    const base = tituloBase.current;
+    const s = slug ? SERVICIOS.find((x) => x.slug === slug) : null;
+    document.title = s ? `${s.titulo} — ${EMPRESA.nombre}` : base;
+    return () => { document.title = base; };
+  }, [slug]);
+
+  // Menu movil: Escape cierra y devuelve el foco al boton; clic o foco fuera del header lo cierra.
+  useEffect(() => {
+    if (!menu) return undefined;
+    const alTecla = (e) => {
+      if (e.key !== "Escape") return;
+      setMenu(false);
+      menuBtnRef.current?.focus();
+    };
+    const alClicFuera = (e) => { if (headerRef.current && !headerRef.current.contains(e.target)) setMenu(false); };
+    const alFoco = (e) => { if (headerRef.current && !headerRef.current.contains(e.target)) setMenu(false); };
+    document.addEventListener("keydown", alTecla);
+    document.addEventListener("pointerdown", alClicFuera);
+    document.addEventListener("focusin", alFoco);
+    return () => {
+      document.removeEventListener("keydown", alTecla);
+      document.removeEventListener("pointerdown", alClicFuera);
+      document.removeEventListener("focusin", alFoco);
+    };
+  }, [menu]);
+
+  // Tras navegar: scroll arriba (o a la ancla) y foco al h1.
+  useEffect(() => {
+    const p = pendiente.current;
+    if (!p) return;
+    pendiente.current = null;
+    const destino = p.ancla ? document.getElementById(p.ancla) : null;
+    if (destino) {
+      try { destino.scrollIntoView(); } catch { /* jsdom */ }
+    } else {
+      try { window.scrollTo(0, 0); } catch { /* jsdom */ }
+      tituloRef.current?.focus({ preventScroll: true });
+    }
+  }, [slug]);
+
+  const navegar = useCallback((nuevo, ancla = null) => {
+    window.history.pushState({}, "", urlCon(nuevo, ancla));
+    pendiente.current = { ancla };
+    setSlug(nuevo);
+    setMenu(false);
+  }, []);
+
+  const alClicServicio = (destino, ancla = null) => (e) => {
+    if (!esClicNormal(e)) return;
+    e.preventDefault();
+    navegar(destino, ancla);
+  };
+
+  // Logo: en el inicio solo sube; en el detalle vuelve al inicio.
+  const alClicLogo = (e) => {
+    if (!esClicNormal(e)) return;
+    e.preventDefault();
+    setMenu(false);
+    if (!slug) {
+      try { window.scrollTo(0, 0); } catch { /* jsdom */ }
+      return;
+    }
+    navegar(null);
+  };
+
+  const alClicNav = (id) => (e) => {
+    setMenu(false);
+    if (slug && esClicNormal(e)) { e.preventDefault(); navegar(null, id); }
+  };
+
+  const servicio = slug ? SERVICIOS.find((s) => s.slug === slug) : null;
+
+  return (
+    <div className="cp-root plantilla-gsp">
+      <a className="gsp-salto" href="#gsp-principal">Saltar al contenido</a>
+      <header className="gsp-header" ref={headerRef}>
+        <div className="gsp-wrap gsp-header__fila">
+          <a className="gsp-logo" href={urlCon(null)} onClick={alClicLogo} aria-label={`${EMPRESA.nombre}, inicio`}>
+            <Foto nombre="logo-gsp" prioridad />
+          </a>
+          <button
+            type="button" className="gsp-menu-btn" ref={menuBtnRef} aria-expanded={menu} aria-controls="gsp-nav"
+            onClick={() => setMenu((m) => !m)}
+          >
+            {menu ? "Cerrar" : "Menú"}
+          </button>
+          <nav id="gsp-nav" className={menu ? "gsp-nav gsp-nav--abierto" : "gsp-nav"} aria-label="Principal">
+            <ul>
+              {NAV.map((n) => (
+                <li key={n.id}><a href={urlCon(null, n.id)} onClick={alClicNav(n.id)}>{n.texto}</a></li>
+              ))}
+            </ul>
+            <a className="gsp-btn gsp-btn--verde gsp-nav__cta" href={`https://wa.me/${numero}`} target="_blank" rel="noopener noreferrer">
+              Escríbanos por WhatsApp
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      <div id="gsp-principal">
+        {servicio ? (
+          <DetalleServicio servicio={servicio} tituloRef={tituloRef} alClic={alClicServicio} numero={numero} />
+        ) : (
+          <>
+            <section className="gsp-hero" aria-labelledby="gsp-h1">
+              <div className="gsp-wrap gsp-hero__grid">
+                <div className="gsp-hero__texto">
+                  <h1 id="gsp-h1" ref={tituloRef} tabIndex={-1}>{EMPRESA.experiencia}</h1>
+                  <p className="gsp-hero__bajada">{EMPRESA.bajada}</p>
+                  <div className="gsp-hero__acciones">
+                    <a className="gsp-btn gsp-btn--vivo" href="#servicios">Ver servicios</a>
+                    <a className="gsp-btn gsp-btn--blanco" href="#contacto">Contactar</a>
+                  </div>
+                </div>
+                <div className="gsp-hero__foto">
+                  <Foto nombre="campo-operario" prioridad />
+                </div>
+              </div>
+            </section>
+
+            <section id="servicios" className="gsp-servicios" aria-labelledby="servicios-h">
+              <div className="gsp-wrap">
+                <h2 id="servicios-h" className="gsp-h2">Servicios</h2>
+                <ul className="gsp-servicios__lista">
+                  {SERVICIOS.map((s) => (
+                    <li key={s.slug} className="gsp-servicio">
+                      <Foto nombre={s.imagen} />
+                      <div className="gsp-servicio__texto">
+                        <h3>
+                          <a href={urlCon(s.slug)} onClick={alClicServicio(s.slug)}>{s.titulo}</a>
+                        </h3>
+                        <p>{s.resumen}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+
+            <GspFausto />
+
+            <section id="equipo" className="gsp-equipo" aria-labelledby="equipo-h">
+              <div className="gsp-wrap">
+                <h2 id="equipo-h" className="gsp-h2">Equipo</h2>
+                <Foto nombre="equipo-gsp" className="gsp-equipo__foto" />
+                <ul className="gsp-equipo__lista">
+                  {EQUIPO.map((p) => (
+                    <li key={p.nombre}>
+                      <Foto nombre={p.foto} className="gsp-retrato" alt="" />
+                      <div>
+                        <h3>{p.nombre}</h3>
+                        <p className="gsp-equipo__cargo">{p.cargo}</p>
+                        <p>{p.texto}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+
+            <GspContacto numero={numero} />
+          </>
+        )}
+      </div>
+
+      <footer className="gsp-footer">
+        <div className="gsp-wrap gsp-footer__fila">
+          <div>
+            <p className="gsp-footer__nombre" translate="no">{EMPRESA.razonSocial}</p>
+            <p>RIF {EMPRESA.rif}</p>
+          </div>
+          <p>
+            <a href={`https://www.instagram.com/${EMPRESA.instagram}/`} target="_blank" rel="noopener noreferrer">
+              Instagram @{EMPRESA.instagram}
+            </a>
+          </p>
+          <p translate="no">&copy; {new Date().getFullYear()} {EMPRESA.nombre}</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+function DetalleServicio({ servicio, tituloRef, alClic, numero }) {
+  const otros = SERVICIOS.filter((s) => s.slug !== servicio.slug);
+  return (
+    <>
+      <article className="gsp-detalle" aria-labelledby="gsp-h1">
+        <div className="gsp-wrap">
+          <a className="gsp-volver" href={urlCon(null, "servicios")} onClick={alClic(null, "servicios")}>Volver a todos los servicios</a>
+          <div className="gsp-detalle__grid">
+            <div className="gsp-detalle__texto">
+              <h1 id="gsp-h1" ref={tituloRef} tabIndex={-1}>{servicio.titulo}</h1>
+              {servicio.detalle.map((t) => <p key={t}>{t}</p>)}
+              <a className="gsp-btn gsp-btn--verde" href="#contacto">Contactar por este servicio</a>
+            </div>
+            <Foto nombre={servicio.imagen} prioridad />
+          </div>
+        </div>
+      </article>
+      <section className="gsp-otros" aria-labelledby="otros-h">
+        <div className="gsp-wrap">
+          <h2 id="otros-h" className="gsp-h2">Otros servicios</h2>
+          <ul className="gsp-otros__lista">
+            {otros.map((s) => (
+              <li key={s.slug}><a href={urlCon(s.slug)} onClick={alClic(s.slug)}>{s.titulo}</a></li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <GspContacto key={servicio.slug} numero={numero} servicioInicial={servicio.titulo} titulo={`Consultar por ${servicio.titulo}`} />
+    </>
+  );
+}
