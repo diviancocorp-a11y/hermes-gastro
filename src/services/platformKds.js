@@ -10,6 +10,8 @@
 // cancelar un pedido no es una carencia: es el limite.
 
 import { supabase } from '../lib/supabase';
+import { setOrderStatus } from './platformAdmin';
+import { esProgramadoFuturo, horaProgramadaDeNota, fechaYMinutos } from '../modules/pedidosProgramados';
 
 // Literal a proposito: check-supabase-columns solo resuelve constantes de
 // modulo con string literal.
@@ -43,20 +45,22 @@ function traducir(msg) {
  * pantalla haciendo N+1 pedidos cada vez que refresca, y el KDS refresca cada
  * pocos segundos toda la noche.
  */
-export async function fetchTicketsDeCocina(tenantId, { branchId = null } = {}) {
+export async function fetchTicketsDeCocina(tenantId, { branchId = null, timezone } = {}) {
   exigirTenant(tenantId, 'fetchTicketsDeCocina');
   let q = supabase
     .from('orders')
     .select(`${COLS_TICKET}, order_items(${COLS_ITEM}), resources(name), staff(name)`)
     .eq('tenant_id', tenantId)
     .not('kitchen_at', 'is', null)
-    .is('ready_at', null);
+    .is('ready_at', null)
+    // Un pedido cancelado desde Pedidos no puede quedar zombi en la cocina.
+    .neq('status', 'cancelled');
   if (branchId) q = q.eq('branch_id', branchId);
 
   const { data, error } = await q.order('kitchen_at');
   if (error) { console.error('fetchTicketsDeCocina:', error.message); return []; }
   const ahora = new Date();
-  return (data || []).map(f => normalizarTicket(f, ahora));
+  return (data || []).map(f => normalizarTicket(f, ahora, timezone));
 }
 
 /**
@@ -127,6 +131,41 @@ export async function cerrarTicket(tenantId, orderId, sectorId = null) {
   return data;
 }
 
+/**
+ * Mover un pedido de estado desde la pantalla de Pedidos, tocando la cocina
+ * cuando corresponde. "Preparar" y "Listo" eran un update pelado de `status`:
+ * el pedido quedaba en 'preparing' pero sin `kitchen_at`, y el KDS (que solo
+ * lista lo que bajo a cocina) decia "No hay nada en cocina".
+ *
+ *   preparing                  -> baja a cocina (RPC, sella kitchen_at)
+ *   active con kitchen_at      -> cierra el ticket (RPC, sella ready_at)
+ *   cualquier otro (o 'active' en pedidos viejos sin kitchen_at) -> update
+ *
+ * Devuelve `true` o `{ __error, message }`, el mismo contrato que
+ * setOrderStatus, para que quien la llama no distinga.
+ */
+export async function avanzarPedido(tenantId, order, next) {
+  if (next === 'preparing') {
+    const r = await bajarACocina(tenantId, order.id);
+    return r?.__error ? r : true;
+  }
+  if (next === 'active' && order?.kitchen_at) {
+    const r = await cerrarTicket(tenantId, order.id, null);
+    return r?.__error ? r : true;
+  }
+  return setOrderStatus(order.id, next);
+}
+
+/**
+ * Si un cambio de estado cambia lo que lista la cocina, y hay que recargarla.
+ * Preparar baja el pedido; cualquier cambio sobre uno que ya bajo (Listo,
+ * Cancelar, Anular) lo saca o lo cambia. Sin recargar, un pedido cancelado
+ * seguia en el KDS hasta el refresco periodico.
+ */
+export function cambioTocaCocina(order, next) {
+  return next === 'preparing' || !!order?.kitchen_at;
+}
+
 /* ────────────────────── Reglas de la pantalla ─────────────────────── */
 
 /**
@@ -137,9 +176,15 @@ export async function cerrarTicket(tenantId, orderId, sectorId = null) {
  * El orden importa: un pedido programado puede ser ademas de delivery, y lo
  * que la cocina necesita saber primero es que no sale ahora.
  */
-export function zonaDelTicket(ticket, ahora = new Date()) {
-  const programado = ticket?.delivery_date
-    && new Date(ticket.delivery_date).getTime() > ahora.getTime();
+export function zonaDelTicket(ticket, ahora = new Date(), timezone) {
+  // `delivery_date` es un dia de calendario y la hora viaja en la nota: se
+  // compara en la zona del negocio, no como instante UTC.
+  const programado = ticket?.delivery_date && esProgramadoFuturo({
+    deliveryDate: ticket.delivery_date,
+    hhmm: horaProgramadaDeNota(ticket.note),
+    ahora,
+    timezone,
+  });
   if (programado) return 'programado';
   // `envio` y nada mas. La columna es NOT NULL con default 'retiro' (0012) y
   // el Zod solo acepta esos dos valores, asi que "tiene delivery" es cierto
@@ -148,6 +193,24 @@ export function zonaDelTicket(ticket, ahora = new Date()) {
   if (ticket?.delivery === 'envio') return 'delivery';
   if (ticket?.resource_id) return 'salon';
   return 'mostrador';
+}
+
+/**
+ * Para cuando se pidio un programado, como lo lee la cocina: "14:00" si es hoy
+ * en la zona del negocio, "vie 4 · 14:00" si es otro dia, "vie 4" si la nota no
+ * trae hora. El dia sale del texto YYYY-MM-DD, nunca de `new Date()` sobre el:
+ * es un dia de calendario, no un instante.
+ */
+export function textoDeProgramado(ticket, ahora = new Date(), timezone) {
+  const dia = String(ticket?.delivery_date || '').slice(0, 10);
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dia);
+  if (!m) return '';
+  const hhmm = horaProgramadaDeNota(ticket.note);
+  if (dia === fechaYMinutos(ahora, timezone).iso && hhmm) return hhmm;
+  const etiqueta = new Intl.DateTimeFormat('es-AR', {
+    weekday: 'short', day: 'numeric', timeZone: 'UTC',
+  }).format(new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))));
+  return hhmm ? `${etiqueta} · ${hhmm}` : etiqueta;
 }
 
 /** Minutos que lleva el ticket EN COCINA, no desde que entro el pedido. */
@@ -269,8 +332,8 @@ export function tocaLaEstacion(ticket, estacionId) {
  * numero de ticket, que se asigna al bajar a cocina (0073) y se reinicia con
  * el servicio para que siga siendo gritable.
  */
-export function tituloDelTicket(ticket, ahora = new Date()) {
-  const zona = zonaDelTicket(ticket, ahora);
+export function tituloDelTicket(ticket, ahora = new Date(), timezone) {
+  const zona = zonaDelTicket(ticket, ahora, timezone);
   if (zona === 'salon' && ticket.resource_nombre) return ticket.resource_nombre;
   const n = ticket.ticket_number;
   if (!n) return 'Sin número';
@@ -286,7 +349,7 @@ export function tituloDelTicket(ticket, ahora = new Date()) {
  * por el cronometro, y recalcular el titulo de veinte tickets sesenta veces
  * por minuto es trabajo tirado.
  */
-export function normalizarTicket(fila, ahora = new Date()) {
+export function normalizarTicket(fila, ahora = new Date(), timezone) {
   const t = {
     ...fila,
     resource_nombre: fila.resources?.name || null,
@@ -297,7 +360,7 @@ export function normalizarTicket(fila, ahora = new Date()) {
       (a, b) => (!!a.ready_at - !!b.ready_at)
         || String(a.created_at || '').localeCompare(String(b.created_at || ''))),
   };
-  t.titulo = tituloDelTicket(t, ahora);
+  t.titulo = tituloDelTicket(t, ahora, timezone);
   return t;
 }
 
@@ -317,7 +380,7 @@ export function etiquetaDePasador(ticket, { anchoCols = 32, ahora = new Date(), 
     return izq + ' '.repeat(hueco) + der;
   };
   const corte = '-'.repeat(anchoCols);
-  const zona = zonaDelTicket(ticket, ahora);
+  const zona = zonaDelTicket(ticket, ahora, timezone);
   const hora = new Intl.DateTimeFormat('es-AR', {
     hour: '2-digit', minute: '2-digit', hour12: false, timeZone: timezone || undefined,
   }).format(ahora);
@@ -326,7 +389,7 @@ export function etiquetaDePasador(ticket, { anchoCols = 32, ahora = new Date(), 
     linea(
       (ZONAS_ETIQUETA[zona] || 'TICKET').toLocaleUpperCase('es-AR'),
       ticket.ticket_number ? `TICKET ${ticket.ticket_number}` : ''),
-    ticket.titulo || tituloDelTicket(ticket, ahora),
+    ticket.titulo || tituloDelTicket(ticket, ahora, timezone),
   ];
 
   const sub = [];

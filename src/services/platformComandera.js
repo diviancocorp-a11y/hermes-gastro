@@ -56,7 +56,7 @@ function exigirTenant(tenantId, quien) {
  * segunda trae los platos. Con dos o tres pedidos en cola, que es el caso
  * real, es mas barato que un join por fila.
  */
-export async function fetchComandasPorImprimir(tenantId, sectorId, { branchId = null } = {}) {
+export async function fetchComandasPorImprimir(tenantId, sectorId, { branchId = null, timezone } = {}) {
   exigirTenant(tenantId, 'fetchComandasPorImprimir');
   if (!sectorId) return [];
 
@@ -66,7 +66,7 @@ export async function fetchComandasPorImprimir(tenantId, sectorId, { branchId = 
   if (error) { console.error('fetchComandasPorImprimir:', error.message); return []; }
   if (!data?.length) return [];
 
-  return hidratar(tenantId, data);
+  return hidratar(tenantId, data, timezone);
 }
 
 /**
@@ -75,7 +75,7 @@ export async function fetchComandasPorImprimir(tenantId, sectorId, { branchId = 
  * Es el papel que esta dando vueltas por la cocina. La comandera las muestra
  * para poder reimprimir una que se perdio, y el mozo las ve en Salon.
  */
-export async function fetchComandasAbiertas(tenantId, sectorId, { branchId = null } = {}) {
+export async function fetchComandasAbiertas(tenantId, sectorId, { branchId = null, timezone } = {}) {
   exigirTenant(tenantId, 'fetchComandasAbiertas');
 
   const { data, error } = await supabase.rpc('comandas_abiertas', {
@@ -93,7 +93,7 @@ export async function fetchComandasAbiertas(tenantId, sectorId, { branchId = nul
   if (errP) { console.error('fetchComandasAbiertas (pedidos):', errP.message); return []; }
 
   const ahora = new Date();
-  const porId = new Map((pedidos || []).map(p => [p.id, normalizarTicket(p, ahora)]));
+  const porId = new Map((pedidos || []).map(p => [p.id, normalizarTicket(p, ahora, timezone)]));
   return data
     .map(d => {
       const ticket = porId.get(d.order_id);
@@ -103,7 +103,7 @@ export async function fetchComandasAbiertas(tenantId, sectorId, { branchId = nul
     .filter(Boolean);
 }
 
-async function hidratar(tenantId, filas) {
+async function hidratar(tenantId, filas, timezone) {
   const ids = filas.map(f => f.id);
   const { data: items, error } = await supabase
     .from('order_items')
@@ -128,7 +128,7 @@ async function hidratar(tenantId, filas) {
     order_items: (items || []).filter(i => i.order_id === f.id),
     resources: f.resource_id ? { name: nombreMesa.get(f.resource_id) } : null,
     staff: f.staff_id ? { name: nombreStaff.get(f.staff_id) } : null,
-  }, ahora));
+  }, ahora, timezone));
 }
 
 /* ─────────────────────────── Escritura ────────────────────────────── */
@@ -193,7 +193,7 @@ export function comandaDeSector(ticket, {
     }).format(new Date(fecha))
     : '--:--');
 
-  const zona = zonaDelTicket(ticket, ahora);
+  const zona = zonaDelTicket(ticket, ahora, timezone);
   const filas = [];
 
   // La reimpresion se anuncia ARRIBA de todo y ocupa dos renglones. Dos
@@ -204,7 +204,7 @@ export function comandaDeSector(ticket, {
   filas.push(linea(
     String(sector?.name || 'PRODUCCIÓN').toLocaleUpperCase('es-AR'),
     ticket.ticket_number ? `N ${ticket.ticket_number}` : ''));
-  filas.push(ticket.titulo || tituloDelTicket(ticket, ahora));
+  filas.push(ticket.titulo || tituloDelTicket(ticket, ahora, timezone));
 
   const sub = [];
   if (zona === 'delivery') sub.push('DELIVERY');

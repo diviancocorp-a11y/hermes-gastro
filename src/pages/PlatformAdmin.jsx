@@ -41,7 +41,7 @@ import useMediaQuery from '../lib/useMediaQuery';
 import { intervencionDe, sigueVigente } from '../modules/dico/intervenciones';
 import {
   fetchProducts, upsertProduct, setProductActive, archiveProduct,
-  fetchOrders, setOrderStatus, setDeliveryCost, reviewTableOrder, OPEN_ORDER_STATUSES, PlatformOrderStatus,
+  fetchOrders, setDeliveryCost, reviewTableOrder, OPEN_ORDER_STATUSES, PlatformOrderStatus,
   fetchOrderItemsByOrder,
 } from '../services/platformAdmin';
 import { fetchSales, createSale, completeOrder, anularPedido } from '../services/platformSales';
@@ -76,7 +76,7 @@ import { VerCatalogo } from '../components/admin/platform/TopbarNegocio';
 import { AvisoDePrueba } from '../components/admin/platform/BloqueoDePlan';
 import { planEfectivo, planTieneFuncion, diasDePrueba } from '../modules/planes';
 import {
-  fetchTicketsDeCocina, marcarPlato, cerrarTicket, etiquetaDePasador,
+  fetchTicketsDeCocina, marcarPlato, cerrarTicket, etiquetaDePasador, avanzarPedido, cambioTocaCocina,
 } from '../services/platformKds';
 import {
   fetchSectores, guardarSector, guardarEstacion, desactivarSector,
@@ -408,8 +408,10 @@ export default function PlatformAdmin() {
 
   const loadCocina = useCallback(async () => {
     if (!tenantId) return;
-    setTicketsDeCocina(await fetchTicketsDeCocina(tenantId, { branchId: branch?.id || null }));
-  }, [tenantId, branch?.id]);
+    setTicketsDeCocina(await fetchTicketsDeCocina(tenantId, {
+      branchId: branch?.id || null, timezone: branch?.timezone || tenant?.timezone,
+    }));
+  }, [tenantId, branch?.id, branch?.timezone, tenant?.timezone]);
 
   const marcarPlatoDeCocina = useCallback(async (ticket, item, listo) => {
     const r = await marcarPlato(tenantId, item.id, listo);
@@ -427,14 +429,14 @@ export default function PlatformAdmin() {
       setComandasAbiertas([]);
       return;
     }
-    const opciones = { branchId: branch?.id || null };
+    const opciones = { branchId: branch?.id || null, timezone: branch?.timezone || tenant?.timezone };
     const [cola, abiertas] = await Promise.all([
       fetchComandasPorImprimir(tenantId, sector.id, opciones),
       fetchComandasAbiertas(tenantId, sector.id, opciones),
     ]);
     setComandasPorImprimir(cola);
     setComandasAbiertas(abiertas);
-  }, [tenantId, branch?.id]);
+  }, [tenantId, branch?.id, branch?.timezone, tenant?.timezone]);
 
   /**
    * El papel sale primero y recien despues se anota.
@@ -991,10 +993,20 @@ export default function PlatformAdmin() {
       }
       return true;
     }
-    const res = await setOrderStatus(id, next);
-    if (res === true) setOrders(list => list.map(o => (o.id === id ? { ...o, status: next } : o)));
+    // Preparar baja el pedido a cocina y Listo cierra su ticket (sin esto el
+    // KDS no lo veia nunca); cancelar uno que ya bajo lo saca: se recarga lo
+    // que esas acciones tocaron.
+    const pedido = orders.find(o => o.id === id);
+    const res = await avanzarPedido(tenantId, pedido || { id }, next);
+    if (res === true) {
+      setOrders(list => list.map(o => (o.id === id ? { ...o, status: next } : o)));
+      if (cambioTocaCocina(pedido, next)) {
+        loadOrders();
+        loadCocina();
+      }
+    }
     return res;
-  }, [loadCaja, loadIngs, msg, perfilFiscal, plan, tenantId]);
+  }, [loadCaja, loadIngs, loadOrders, loadCocina, msg, orders, perfilFiscal, plan, tenantId]);
 
   // Anular un pedido ya completado: la RPC lo saca de Ventas y de Caja y
   // devuelve el stock (0149). Aca se refleja lo mismo en pantalla sin esperar
@@ -1018,9 +1030,13 @@ export default function PlatformAdmin() {
     // no tiene que quedar como rechazo sin atrapar.
     Promise.resolve(loadIngs()).catch(() => {});
     Promise.resolve(loadCaja()).catch(() => {});
+    // Cobrado antes de cocinar y todavia en el KDS: la anulacion lo saca.
+    if (cambioTocaCocina(order, PlatformOrderStatus.CANCELLED)) {
+      Promise.resolve(loadCocina()).catch(() => {});
+    }
     msg('Pedido anulado');
     return res;
-  }, [loadCaja, loadIngs, msg]);
+  }, [loadCaja, loadCocina, loadIngs, msg]);
 
   useEffect(() => {
     if (!turno?.id || !yoEnElEquipo?.id) { setMiEsperado(null); return; }
