@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { CONTACTO, EMPRESA, SERVICIOS } from '../catalog-pro/plantillas/gsp/contenido';
 import { FASES, fasesDeProgreso, progresoDeScroll, ALTO_HEADER_PX } from '../catalog-pro/plantillas/gsp/gspHeroFases';
+import { VIDEO_HERO } from '../catalog-pro/plantillas/gsp/GspHeroPozo';
 
 const pintar = (settings = { whatsapp: '+58 412 555 01 02' }) => render(<PlantillaGsp settings={settings} />);
 
@@ -310,7 +311,7 @@ describe('plantilla gsp: hero guiado por el scroll', () => {
     expect(hero().className).toContain('gsp-hero--listo');
   });
 
-  it('con la intro, la escena es el video: mudo, sin autoplay, loop ni controles, con fuente movil', () => {
+  it('con la intro, la escena es el video: mudo, sin autoplay, loop ni controles, con la fuente de escritorio', () => {
     pintar();
     const video = document.querySelector('.gsp-hero video');
     expect(video).toBeTruthy();
@@ -318,9 +319,18 @@ describe('plantilla gsp: hero guiado por el scroll', () => {
     expect(video.hasAttribute('autoplay')).toBe(false);
     expect(video.hasAttribute('loop')).toBe(false);
     expect(video.hasAttribute('controls')).toBe(false);
-    const fuentes = [...video.querySelectorAll('source')];
-    expect(fuentes[0].getAttribute('media')).toBe('(max-width: 700px)');
-    expect(fuentes).toHaveLength(2);
+    // Sin <source media>: el que no coincide dispara error y React lo sube al onError del video.
+    expect(video.querySelectorAll('source')).toHaveLength(0);
+    expect(video.getAttribute('src')).toBe(VIDEO_HERO.src);
+  });
+
+  it('en telefono el video es el vertical', () => {
+    window.matchMedia = vi.fn().mockImplementation((q) => ({
+      matches: q.includes('max-width: 700px'), media: q,
+      addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {},
+    }));
+    pintar();
+    expect(document.querySelector('.gsp-hero video').getAttribute('src')).toBe(VIDEO_HERO.srcMovil);
   });
 
   it('sin la intro (reduced-motion) no se carga el video: queda la escena SVG en estado final', () => {

@@ -205,6 +205,9 @@ export default function GspHeroPozo({ animar, tituloRef }) {
 
   const clases = ["gsp-hero", "gsp-hero--pozo", porScroll ? "gsp-hero--scroll" : "gsp-hero--listo", conVideo ? "gsp-hero--video" : "", porScroll && textoVisible ? "gsp-hero--texto" : ""].filter(Boolean).join(" ");
   const poster = VIDEO_HERO ? (esMovil() ? VIDEO_HERO.posterMovil : VIDEO_HERO.poster) || VIDEO_HERO.poster : undefined;
+  // La fuente se elige aca y no con <source media>: el navegador dispara `error` en el <source> que no
+  // coincide con el media, React lo sube hasta el onError del <video> y en escritorio se perdia el video.
+  const fuenteVideo = VIDEO_HERO ? (esMovil() ? VIDEO_HERO.srcMovil : VIDEO_HERO.src) || VIDEO_HERO.src : undefined;
 
   return (
     <section ref={heroRef} className={clases} aria-labelledby="gsp-h1">
@@ -215,11 +218,8 @@ export default function GspHeroPozo({ animar, tituloRef }) {
           {conVideo ? (
             <video
               ref={videoRef} className="gsp-pozo__video" muted playsInline preload="auto" poster={poster}
-              onLoadedMetadata={alCargarVideo} onSeeked={alTerminarSeek} onError={() => setVideoFallo(true)}
-            >
-              <source media="(max-width: 700px)" src={VIDEO_HERO.srcMovil} />
-              <source src={VIDEO_HERO.src} onError={() => setVideoFallo(true)} />
-            </video>
+              src={fuenteVideo} onLoadedMetadata={alCargarVideo} onSeeked={alTerminarSeek} onError={() => setVideoFallo(true)}
+            />
           ) : (
             <div className="gsp-pozo__escena">
               <div className="gsp-pozo__tinta" />
