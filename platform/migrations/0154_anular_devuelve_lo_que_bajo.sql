@@ -1,4 +1,6 @@
--- PENDIENTE de aplicar (la aplica el director via MCP con ok de Ricky).
+-- Aplicada via MCP el 3/dic/2026 (ok de Ricky). Probada antes en seco (begin/rollback)
+-- el 28/nov. Test: platform/tests/anular_devuelve_lo_que_bajo.sql -> OK (a=50 b=500 c=1 d=210).
+-- md5 de los cuerpos desplegados = los de este archivo.
 --
 -- 0154: anular un pedido devuelve lo que la venta bajo, no la cantidad entera.
 --
