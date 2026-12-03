@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import PlantillaGsp from '../catalog-pro/plantillas/gsp/PlantillaGsp';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { CONTACTO, EMPRESA, SERVICIOS } from '../catalog-pro/plantillas/gsp/contenido';
+import { FASES, fasesDeProgreso, progresoDeScroll, ALTO_HEADER_PX } from '../catalog-pro/plantillas/gsp/gspHeroFases';
 
 const pintar = (settings = { whatsapp: '+58 412 555 01 02' }) => render(<PlantillaGsp settings={settings} />);
 
@@ -182,5 +185,173 @@ describe('plantilla gsp: correcciones de auditoria', () => {
     const antes = window.history.length;
     fireEvent.click(screen.getByRole('link', { name: /GSP Tecnole, inicio/ }));
     expect(window.history.length).toBe(antes);
+  });
+});
+
+describe('plantilla gsp: hero guiado por el scroll', () => {
+  const mm = (reduce, corto = false) => vi.fn().mockImplementation((q) => ({
+    matches: (reduce && q.includes('prefers-reduced-motion')) || (corto && q.includes('max-height')), media: q,
+    addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {},
+  }));
+  const ALTO = 1920; // seccion alta
+  const VH = 800;
+  // top de la seccion para un progreso dado (escenario sticky de VH - header)
+  const topPara = (p) => ALTO_HEADER_PX - p * (ALTO - (VH - ALTO_HEADER_PX));
+  let top;
+  const orig = {};
+  beforeEach(() => {
+    Object.assign(orig, { alto: window.innerHeight, raf: window.requestAnimationFrame, caf: window.cancelAnimationFrame });
+    window.matchMedia = mm(false);
+    window.innerHeight = VH;
+    window.requestAnimationFrame = (cb) => { cb(0); return 1; };
+    window.cancelAnimationFrame = () => {};
+    top = topPara(0);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function rect() {
+      return this.classList.contains('gsp-hero') ? { top, height: ALTO, bottom: top + ALTO, left: 0, right: 0, width: 0, x: 0, y: top } : { top: 0, height: 0, bottom: 0, left: 0, right: 0, width: 0, x: 0, y: 0 };
+    });
+  });
+  afterEach(() => {
+    delete window.matchMedia;
+    window.innerHeight = orig.alto;
+    window.requestAnimationFrame = orig.raf;
+    window.cancelAnimationFrame = orig.caf;
+  });
+
+  const hero = () => document.querySelector('.gsp-hero');
+  const p = () => Number(hero().style.getPropertyValue('--p'));
+
+  it('el h1 y la bajada estan en el DOM desde el primer render, sin aria-hidden; la torre es decorativa', () => {
+    pintar();
+    expect(hero().className).toContain('gsp-hero--scroll');
+    const h1 = screen.getByRole('heading', { level: 1 });
+    expect(h1.textContent).toBe('Más de 20 años de experiencia');
+    expect(h1.closest('[aria-hidden]')).toBeNull();
+    expect(screen.getByText(EMPRESA.bajada).closest('[aria-hidden]')).toBeNull();
+    expect(document.querySelector('.gsp-pozo').getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('--p se calcula con el scroll (rect mockeado) y se rebobina al volver', () => {
+    pintar();
+    expect(p()).toBe(0);
+    top = topPara(0.5);
+    act(() => { window.dispatchEvent(new Event('scroll')); });
+    expect(p()).toBeCloseTo(0.5, 3);
+    top = topPara(1);
+    act(() => { window.dispatchEvent(new Event('scroll')); });
+    expect(p()).toBe(1);
+    top = topPara(0.25);
+    act(() => { window.dispatchEvent(new Event('scroll')); });
+    expect(p()).toBeCloseTo(0.25, 3);
+  });
+
+  it('el foco en un CTA con p bajo lleva el scroll al final; con p alto no', () => {
+    const scrollTo = vi.fn();
+    window.scrollTo = scrollTo;
+    pintar();
+    act(() => { screen.getByRole('link', { name: 'Ver servicios' }).focus(); });
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    const destino = scrollTo.mock.calls[0][1];
+    expect(destino).toBeCloseTo(window.scrollY + (top - ALTO_HEADER_PX) + (ALTO - (VH - ALTO_HEADER_PX)), 0);
+    scrollTo.mockClear();
+    top = topPara(0.97);
+    act(() => { window.dispatchEvent(new Event('scroll')); });
+    act(() => { screen.getByRole('link', { name: 'Contactar' }).focus(); });
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('el enlace Saltar animacion lleva al final', () => {
+    const scrollTo = vi.fn();
+    window.scrollTo = scrollTo;
+    pintar();
+    fireEvent.click(screen.getByRole('link', { name: 'Saltar animación' }));
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(scrollTo.mock.calls[0][1]).toBeCloseTo(window.scrollY + (top - ALTO_HEADER_PX) + (ALTO - (VH - ALTO_HEADER_PX)), 0);
+  });
+
+  it('las acciones no reciben clics hasta que el texto se ve (clase gsp-hero--texto)', () => {
+    pintar();
+    expect(hero().className).not.toContain('gsp-hero--texto');
+    top = topPara(0.85);
+    act(() => { window.dispatchEvent(new Event('scroll')); });
+    expect(hero().className).toContain('gsp-hero--texto');
+    top = topPara(0.3);
+    act(() => { window.dispatchEvent(new Event('scroll')); });
+    expect(hero().className).not.toContain('gsp-hero--texto');
+    const css = readFileSync(resolve(__dirname, '../catalog-pro/plantillas/gsp/gsp.css'), 'utf8');
+    expect(css).toContain('.gsp-hero--scroll:not(.gsp-hero--texto) .gsp-hero__acciones { pointer-events: none; }');
+  });
+
+  it('con alto chico (max-height: 600px) se apaga el modo scroll y queda el estado final', () => {
+    window.matchMedia = mm(false, true);
+    pintar();
+    expect(hero().className).toContain('gsp-hero--listo');
+    expect(hero().className).not.toContain('gsp-hero--scroll');
+  });
+
+  it('con prefers-reduced-motion queda en estado final y sin seccion alta', () => {
+    window.matchMedia = mm(true);
+    pintar();
+    expect(hero().className).toContain('gsp-hero--listo');
+    expect(hero().className).not.toContain('gsp-hero--scroll');
+    expect(screen.queryByRole('link', { name: 'Saltar animación' })).toBeNull();
+  });
+
+  it('con ?servicio= no hay hero y al volver al inicio queda en estado final', () => {
+    window.history.replaceState({}, '', `/?servicio=${SERVICIOS[0].slug}`);
+    pintar();
+    expect(hero()).toBeNull();
+    act(() => { window.history.replaceState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); });
+    expect(hero().className).toContain('gsp-hero--listo');
+  });
+
+  it('con #ancla en la URL queda en estado final', () => {
+    window.history.replaceState({}, '', '/#contacto');
+    pintar();
+    expect(hero().className).toContain('gsp-hero--listo');
+  });
+
+  it('sin VIDEO_HERO no se renderiza ningun video y queda la escena SVG', () => {
+    pintar();
+    expect(document.querySelector('video')).toBeNull();
+    expect(document.querySelector('.gsp-pozo svg')).toBeTruthy();
+  });
+
+  it('la foto de campo esta en una franja debajo del hero, con su alt', () => {
+    pintar();
+    const franja = document.querySelector('.gsp-franja img');
+    expect(franja.getAttribute('alt')).toMatch(/Operario de GSP Tecnole/);
+    expect(hero().contains(franja)).toBe(false);
+  });
+});
+
+describe('plantilla gsp: mapeo puro de fases', () => {
+  it('progresoDeScroll: 0 al inicio, 1 al final, y 1 si la seccion no es mas alta que el escenario', () => {
+    expect(progresoDeScroll(72, 1920, 728)).toBe(0);
+    expect(progresoDeScroll(72 - (1920 - 728), 1920, 728)).toBe(1);
+    expect(progresoDeScroll(0, 700, 728)).toBe(1);
+  });
+
+  it('fasesDeProgreso respeta los tramos pedidos', () => {
+    const f0 = fasesDeProgreso(0);
+    expect(f0).toMatchObject({ chorro: 0, tinta: 0, h1: 0, bajada: 0, fondoPapel: 1, deslizar: 1 });
+    expect(fasesDeProgreso(0.2).chorro).toBeCloseTo(0.5, 5);
+    expect(fasesDeProgreso(0.35).chorro).toBe(1);
+    expect(fasesDeProgreso(0.5).tinta).toBeCloseTo(15 / 35, 5);
+    expect(fasesDeProgreso(0.7).fondoPapel).toBe(0);
+    expect(fasesDeProgreso(0.7).h1).toBe(0);
+    expect(fasesDeProgreso(0.8).h1).toBeCloseTo(0.5, 5);
+    expect(fasesDeProgreso(0.88).h1).toBe(1);
+    expect(fasesDeProgreso(0.95).bajada).toBe(1);
+    expect(fasesDeProgreso(1).torreOpacidad).toBeCloseTo(0.28, 5);
+    expect(fasesDeProgreso(0.08).deslizar).toBe(0);
+  });
+
+  it('gsp.css usa los mismos tramos que gspHeroFases.js', () => {
+    const css = readFileSync(resolve(__dirname, '../catalog-pro/plantillas/gsp/gsp.css'), 'utf8');
+    for (const k of ['chorro', 'tinta', 'fondo', 'torre', 'h1', 'bajada', 'deslizar']) {
+      const [a, b] = FASES[k];
+      const nombre = k === 'deslizar' ? 'desl' : k;
+      expect(css).toContain(`--t-${nombre}: clamp(0, calc((var(--p) - ${a.toFixed(2)}) / ${(b - a).toFixed(2)}), 1)`);
+    }
   });
 });

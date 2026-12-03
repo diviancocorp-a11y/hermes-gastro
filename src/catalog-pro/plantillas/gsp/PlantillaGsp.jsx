@@ -7,6 +7,7 @@ import "./gsp.css";
 import { CONTACTO, EMPRESA, EQUIPO, SERVICIOS } from "./contenido";
 import { Foto } from "./GspPartes";
 import GspFausto from "./GspFausto";
+import GspHeroPozo from "./GspHeroPozo";
 import GspContacto from "./GspContacto";
 import { numeroWhatsapp } from "./gspContactoUtil";
 
@@ -34,11 +35,22 @@ function urlCon(slug, ancla) {
   return `${window.location.pathname}${q ? `?${q}` : ""}${ancla ? `#${ancla}` : ""}`;
 }
 
+// La intro del hero (avanza con el scroll) corre solo si la carga entra arriba de todo, en el inicio,
+// sin #ancla y sin pedir menos movimiento. Volver desde el detalle ya no la repite.
+function puedeAnimarIntro() {
+  try {
+    if (leerSlug() || window.location.hash || window.scrollY > 2) return false;
+    if (typeof window.matchMedia === "function" && (window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.matchMedia("(max-height: 600px)").matches)) return false;
+    return true;
+  } catch { return false; }
+}
+
 const esClicNormal = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
 export default function PlantillaGsp({ settings = {} }) {
   const [slug, setSlug] = useState(leerSlug);
   const [menu, setMenu] = useState(false);
+  const [intro, setIntro] = useState(puedeAnimarIntro);
   const pendiente = useRef(null); // { ancla } tras navegar con pushState
   const tituloRef = useRef(null);
   const numero = numeroWhatsapp(settings?.whatsapp, CONTACTO.whatsapp);
@@ -58,7 +70,7 @@ export default function PlantillaGsp({ settings = {} }) {
 
   // Atras / adelante del navegador.
   useEffect(() => {
-    const alVolver = () => { setSlug(leerSlug()); pendiente.current = { ancla: null }; };
+    const alVolver = () => { setSlug(leerSlug()); setIntro(false); pendiente.current = { ancla: null }; };
     window.addEventListener("popstate", alVolver);
     return () => window.removeEventListener("popstate", alVolver);
   }, []);
@@ -108,6 +120,7 @@ export default function PlantillaGsp({ settings = {} }) {
   const navegar = useCallback((nuevo, ancla = null) => {
     window.history.pushState({}, "", urlCon(nuevo, ancla));
     pendiente.current = { ancla };
+    setIntro(false);
     setSlug(nuevo);
     setMenu(false);
   }, []);
@@ -169,21 +182,10 @@ export default function PlantillaGsp({ settings = {} }) {
           <DetalleServicio servicio={servicio} tituloRef={tituloRef} alClic={alClicServicio} numero={numero} />
         ) : (
           <>
-            <section className="gsp-hero" aria-labelledby="gsp-h1">
-              <div className="gsp-wrap gsp-hero__grid">
-                <div className="gsp-hero__texto">
-                  <h1 id="gsp-h1" ref={tituloRef} tabIndex={-1}>{EMPRESA.experiencia}</h1>
-                  <p className="gsp-hero__bajada">{EMPRESA.bajada}</p>
-                  <div className="gsp-hero__acciones">
-                    <a className="gsp-btn gsp-btn--vivo" href="#servicios">Ver servicios</a>
-                    <a className="gsp-btn gsp-btn--blanco" href="#contacto">Contactar</a>
-                  </div>
-                </div>
-                <div className="gsp-hero__foto">
-                  <Foto nombre="campo-operario" prioridad />
-                </div>
-              </div>
-            </section>
+            <GspHeroPozo animar={intro} tituloRef={tituloRef} />
+            <div className="gsp-franja">
+              <Foto nombre="campo-operario" />
+            </div>
 
             <section id="servicios" className="gsp-servicios" aria-labelledby="servicios-h">
               <div className="gsp-wrap">
