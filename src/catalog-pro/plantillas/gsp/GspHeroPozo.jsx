@@ -11,11 +11,20 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EMPRESA } from "./contenido";
 import { ALTO_HEADER_PX, FASES, progresoDeScroll } from "./gspHeroFases";
+import videoEscritorio from "./assets/hero-pozo-16x9.mp4";
+import videoMovil from "./assets/hero-pozo-9x16.mp4";
+import posterEscritorio from "./assets/hero-pozo-poster-16x9.webp";
+import posterMovil from "./assets/hero-pozo-poster-9x16.webp";
 
-// Video de la escena (reemplaza al SVG), todavia sin producir. Forma:
-// { src, srcMovil, poster, posterMovil } | null. Se "scrubea" con el scroll:
-// currentTime = p * duration. Ver LEEME.md para codificarlo.
-export const VIDEO_HERO = null;
+// Video de la escena (reemplaza al SVG). Forma: { src, srcMovil, poster, posterMovil } | null.
+// Se "scrubea" con el scroll: currentTime = p * duration. Sale de Blender
+// (scripts/gsp-blender-secuencia.py); como codificarlo, en LEEME.md.
+export const VIDEO_HERO = {
+  src: videoEscritorio,
+  srcMovil: videoMovil,
+  poster: posterEscritorio,
+  posterMovil,
+};
 
 // Torre de perforacion terrestre generica (viewBox 200 x 400, suelo en y=380).
 const SUELO = 380;

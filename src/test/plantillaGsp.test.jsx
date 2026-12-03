@@ -310,7 +310,21 @@ describe('plantilla gsp: hero guiado por el scroll', () => {
     expect(hero().className).toContain('gsp-hero--listo');
   });
 
-  it('sin VIDEO_HERO no se renderiza ningun video y queda la escena SVG', () => {
+  it('con la intro, la escena es el video: mudo, sin autoplay, loop ni controles, con fuente movil', () => {
+    pintar();
+    const video = document.querySelector('.gsp-hero video');
+    expect(video).toBeTruthy();
+    expect(video.muted).toBe(true);
+    expect(video.hasAttribute('autoplay')).toBe(false);
+    expect(video.hasAttribute('loop')).toBe(false);
+    expect(video.hasAttribute('controls')).toBe(false);
+    const fuentes = [...video.querySelectorAll('source')];
+    expect(fuentes[0].getAttribute('media')).toBe('(max-width: 700px)');
+    expect(fuentes).toHaveLength(2);
+  });
+
+  it('sin la intro (reduced-motion) no se carga el video: queda la escena SVG en estado final', () => {
+    window.matchMedia = mm(true);
     pintar();
     expect(document.querySelector('video')).toBeNull();
     expect(document.querySelector('.gsp-pozo svg')).toBeTruthy();
