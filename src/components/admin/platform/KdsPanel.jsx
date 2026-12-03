@@ -28,7 +28,7 @@
  */
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
-  zonaDelTicket, minutosEnCocina, cronometro, estadoDeDemora, avanceDeDemora,
+  zonaDelTicket, textoDeProgramado, minutosEnCocina, cronometro, estadoDeDemora, avanceDeDemora,
   platosListos, estacionesDe, tocaLaEstacion,
 } from '../../../services/platformKds';
 import { abreviar } from '../../../services/platformProduccion';
@@ -55,11 +55,10 @@ const hora = (d, timezone) => new Intl.DateTimeFormat('es-AR', {
  * distinto: en salón importan los comensales, en delivery la hora del cadete
  * y en un programado la hora para la que se pidió.
  */
-function contexto(t, zona, timezone) {
+function contexto(t, zona, ahora, timezone) {
   const quien = t.staff_nombre || t.customer_name;
   if (zona === 'programado' && t.delivery_date) {
-    const d = new Date(t.delivery_date);
-    return `Programado ${hora(d, timezone)}${quien ? ` · ${quien}` : ''}`;
+    return `Programado ${textoDeProgramado(t, ahora, timezone)}${quien ? ` · ${quien}` : ''}`;
   }
   if (zona === 'delivery') {
     return t.customer_name ? `Envío · ${t.customer_name}` : 'Envío';
@@ -74,7 +73,7 @@ function contexto(t, zona, timezone) {
 /* ─────────────────────────── Ticket ───────────────────────────────── */
 
 function Ticket({ ticket, modo, umbralMin, ahora, timezone, cortas, onMarcar, onCerrar, ocupado }) {
-  const zona = zonaDelTicket(ticket, ahora);
+  const zona = zonaDelTicket(ticket, ahora, timezone);
   const minutos = minutosEnCocina(ticket, ahora);
   const estado = estadoDeDemora(minutos, umbralMin);
   const { listos, total } = platosListos(ticket);
@@ -93,7 +92,7 @@ function Ticket({ ticket, modo, umbralMin, ahora, timezone, cortas, onMarcar, on
       <header className="ag-kds-ticket-head">
         <span className="ag-kds-zona">{ZONA[zona]}</span>
         <h3 className="ag-kds-nombre">{ticket.titulo}</h3>
-        <p className="ag-kds-sub">{contexto(ticket, zona, timezone)}</p>
+        <p className="ag-kds-sub">{contexto(ticket, zona, ahora, timezone)}</p>
         <div className="ag-kds-cronometro">
           {cronometro(minutos)}
           <small>{ESTADO[estado]}</small>

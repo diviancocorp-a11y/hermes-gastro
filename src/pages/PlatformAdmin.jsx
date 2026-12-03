@@ -408,8 +408,10 @@ export default function PlatformAdmin() {
 
   const loadCocina = useCallback(async () => {
     if (!tenantId) return;
-    setTicketsDeCocina(await fetchTicketsDeCocina(tenantId, { branchId: branch?.id || null }));
-  }, [tenantId, branch?.id]);
+    setTicketsDeCocina(await fetchTicketsDeCocina(tenantId, {
+      branchId: branch?.id || null, timezone: branch?.timezone || tenant?.timezone,
+    }));
+  }, [tenantId, branch?.id, branch?.timezone, tenant?.timezone]);
 
   const marcarPlatoDeCocina = useCallback(async (ticket, item, listo) => {
     const r = await marcarPlato(tenantId, item.id, listo);
@@ -427,14 +429,14 @@ export default function PlatformAdmin() {
       setComandasAbiertas([]);
       return;
     }
-    const opciones = { branchId: branch?.id || null };
+    const opciones = { branchId: branch?.id || null, timezone: branch?.timezone || tenant?.timezone };
     const [cola, abiertas] = await Promise.all([
       fetchComandasPorImprimir(tenantId, sector.id, opciones),
       fetchComandasAbiertas(tenantId, sector.id, opciones),
     ]);
     setComandasPorImprimir(cola);
     setComandasAbiertas(abiertas);
-  }, [tenantId, branch?.id]);
+  }, [tenantId, branch?.id, branch?.timezone, tenant?.timezone]);
 
   /**
    * El papel sale primero y recien despues se anota.

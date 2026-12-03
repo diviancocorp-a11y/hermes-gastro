@@ -20,7 +20,7 @@ vi.mock('../lib/supabase', () => ({ supabase: { rpc: vi.fn(), from: vi.fn() } })
 import {
   zonaDelTicket, minutosEnCocina, cronometro, estadoDeDemora, avanceDeDemora,
   platosListos, estacionesDe, tocaLaEstacion, tituloDelTicket, normalizarTicket,
-  etiquetaDePasador,
+  etiquetaDePasador, textoDeProgramado,
 } from '../services/platformKds';
 import KdsPanel from '../components/admin/platform/KdsPanel';
 
@@ -335,5 +335,39 @@ describe('el KDS no hace lo administrativo, y es a proposito', () => {
     for (const accion of [/cobrar/i, /cancelar/i, /aprobar/i, /rechazar/i]) {
       expect(screen.queryByRole('button', { name: accion })).not.toBeInTheDocument();
     }
+  });
+});
+
+describe('pedido programado: dia de calendario + hora de la nota, en la zona del negocio', () => {
+  const CCS = 'America/Caracas';
+  const prog = { delivery: 'retiro', delivery_date: '2026-12-04', note: '[Pago justo] [Hora programada: 14:00] PRUEBA' };
+  const en = (iso) => new Date(iso);
+
+  it('sigue programado a las 21:00 del 3 en Caracas (bug: medianoche UTC lo soltaba)', () => {
+    expect(zonaDelTicket(prog, en('2026-12-04T01:00:00Z'), CCS)).toBe('programado');
+  });
+  it('de madrugada del 3 tambien, y pasadas las 14:00 del 4 ya no', () => {
+    expect(zonaDelTicket(prog, en('2026-12-03T05:00:00Z'), CCS)).toBe('programado');
+    expect(zonaDelTicket(prog, en('2026-12-04T19:00:00Z'), CCS)).toBe('mostrador');
+  });
+  it('el texto del renglon: otro dia lleva dia y hora, hoy solo la hora', () => {
+    expect(textoDeProgramado(prog, en('2026-12-03T05:00:00Z'), CCS)).toBe('vie 4 · 14:00');
+    expect(textoDeProgramado(prog, en('2026-12-04T13:00:00Z'), CCS)).toBe('14:00');
+  });
+  it('sin hora en la nota, solo el dia', () => {
+    expect(textoDeProgramado({ ...prog, note: 'x' }, en('2026-12-03T05:00:00Z'), CCS)).toBe('vie 4');
+  });
+  it('el titulo del ticket respeta la zona', () => {
+    const t = normalizarTicket({ ...prog, ticket_number: 7, order_items: [] }, en('2026-12-04T01:00:00Z'), CCS);
+    expect(t.titulo).toBe('Programado 7');
+  });
+  it('el panel muestra "Programado vie 4 · 14:00" y no 20:00', () => {
+    const ahora = en('2026-12-03T05:00:00Z');
+    const t = normalizarTicket({
+      id: 'p1', tenant_id: 't', branch_id: 'b', status: 'preparing', ...prog, customer_name: 'Ana',
+      ticket_number: 7, kitchen_at: ahora.toISOString(), ready_at: null, order_items: [plato()],
+    }, ahora, CCS);
+    render(<KdsPanel tickets={[t]} timezone={CCS} ahoraFijo={ahora} />);
+    expect(screen.getByText('Programado vie 4 · 14:00 · Ana')).toBeTruthy();
   });
 });
