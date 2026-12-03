@@ -64,7 +64,7 @@ describe('PlantillaCochi', () => {
 
   it('esta en el mapa de plantillas cargables, igual que cada plantilla con portada propia', () => {
     for (const p of PLANTILLAS.filter((x) => x !== 'default')) expect(PLANTILLAS_CARGABLES[p]).toBeTruthy();
-    expect(PLANTILLAS_EXCLUSIVAS).toEqual({ cochi: 'cochi' });
+    expect(PLANTILLAS_EXCLUSIVAS.cochi).toBe('cochi');
   });
 
   it('se carga por el mapa (chunk aparte)', async () => {

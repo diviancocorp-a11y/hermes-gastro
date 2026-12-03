@@ -8,4 +8,5 @@ import { lazyReload } from "../../lib/lazyReload";
 export const PLANTILLAS_CARGABLES = {
   pop: lazyReload(() => import("./PlantillaPop")),
   cochi: lazyReload(() => import("./cochi/PlantillaCochi")),
+  gsp: lazyReload(() => import("./gsp/PlantillaGsp")),
 };

@@ -16,8 +16,8 @@ const sql = readFileSync(MIGRACION, 'utf-8').replace(/--[^\n]*/g, '');
 // El validador vigente es el de la ultima migracion que lo redefine (0146 amplio las listas).
 const sqlValidador = readFileSync(resolve(__dirname, '../../platform/migrations/0146_plantilla_interruptores_de_marca.sql'), 'utf-8').replace(/--[^\n]*/g, '');
 
-// La lista de nombres de plantilla vigente es la de la ultima migracion que redefine el check (0152).
-const sqlPlantillas = readFileSync(resolve(__dirname, '../../platform/migrations/0152_plantilla_exclusiva_cochi.sql'), 'utf-8').replace(/--[^\n]*/g, '');
+// La lista de nombres de plantilla vigente es la de la ultima migracion que redefine el check (0155).
+const sqlPlantillas = readFileSync(resolve(__dirname, '../../platform/migrations/0155_plantilla_exclusiva_gsp.sql'), 'utf-8').replace(/--[^\n]*/g, '');
 
 function arraySql(nombre) {
   const m = sqlValidador.match(new RegExp(String.raw`${nombre}\s+text\[\]\s*:=\s*array\[([\s\S]*?)\]\s*;`));
@@ -36,17 +36,17 @@ describe('plantillaConfig: SQL y JS coinciden', () => {
   it('radios y plantillas', () => {
     expect(sql).toContain(`in ('recto','suave','pildora')`);
     expect(RADIOS).toEqual(['recto', 'suave', 'pildora']);
-    // 0128 nacio con ('default','pop'); la lista vigente es la de 0152 (suma 'cochi').
+    // 0128 nacio con ('default','pop'); 0152 sumo 'cochi' y la vigente es la de 0155 (suma 'gsp').
     expect(sql).toContain(`catalog_template in ('default','pop')`);
     const lista = sqlPlantillas.match(/catalog_template in \(([^)]*)\)/)?.[1] ?? '';
     expect([...lista.matchAll(/'([^']+)'/g)].map(x => x[1])).toEqual(PLANTILLAS);
-    expect(PLANTILLAS).toEqual(['default', 'pop', 'cochi']);
+    expect(PLANTILLAS).toEqual(['default', 'pop', 'cochi', 'gsp']);
   });
   it('las plantillas exclusivas son una plantilla de la lista y la base las hace cumplir', () => {
     for (const [plantilla, slug] of Object.entries(PLANTILLAS_EXCLUSIVAS)) {
       expect(PLANTILLAS).toContain(plantilla);
-      expect(sqlPlantillas).toContain(`new.catalog_template = '${plantilla}'`);
-      expect(sqlPlantillas).toContain(`is distinct from '${slug}'`);
+      // 0155: el trigger lee un mapa plantilla -> slug.
+      expect(sqlPlantillas).toContain(`"${plantilla}": "${slug}"`);
     }
   });
   it('claves de catalog_attributes de la portada', () => {

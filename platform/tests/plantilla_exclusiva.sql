@@ -1,4 +1,4 @@
--- Test de la 0152: la plantilla `cochi` es exclusiva del tenant con slug 'cochi'.
+-- Test de la 0152 y la 0155: `cochi` es exclusiva del tenant cochi y `gsp` del tenant gsptecnole.
 -- Correr (DESPUES de aplicar la 0152) cada vez que se toque el trigger
 -- settings_plantilla_exclusiva o la lista de plantillas.
 --
@@ -63,6 +63,33 @@ begin
     raise exception 'PLANTILLA_EXCLUSIVA FALLA: el insert de otro tenant con cochi no fue rechazado (codigo: %)', v_codigo;
   end if;
 
+  -- 0155: gsp solo en gsptecnole (otro tenant y Cochi rechazados; gsptecnole puede)
+  v_bloqueado := false;
+  begin
+    insert into public.settings (tenant_id, catalog_template) values (v_otro, 'gsp');
+  exception when others then
+    get stacked diagnostics v_codigo = returned_sqlstate;
+    v_bloqueado := (v_codigo = '42501');
+  end;
+  if not v_bloqueado then
+    raise exception 'PLANTILLA_EXCLUSIVA FALLA: otro tenant pudo poner gsp (codigo: %)', v_codigo;
+  end if;
+  v_bloqueado := false;
+  begin
+    update public.settings set catalog_template = 'gsp' where tenant_id = v_cochi;
+  exception when others then
+    get stacked diagnostics v_codigo = returned_sqlstate;
+    v_bloqueado := (v_codigo = '42501');
+  end;
+  if not v_bloqueado then
+    raise exception 'PLANTILLA_EXCLUSIVA FALLA: Cochi pudo poner gsp (codigo: %)', v_codigo;
+  end if;
+  update public.settings s set catalog_template = 'gsp'
+    from public.tenants t where t.id = s.tenant_id and t.slug = 'gsptecnole';
+  if not found then
+    raise exception 'PLANTILLA_EXCLUSIVA FALLA: gsptecnole no pudo poner gsp';
+  end if;
+
   -- pop y default siguen
   insert into public.settings (tenant_id, catalog_template) values (v_otro, 'pop');
   update public.settings set catalog_template = 'default' where tenant_id = v_otro;
@@ -71,6 +98,6 @@ begin
     raise exception 'PLANTILLA_EXCLUSIVA FALLA: default no quedo (%)', v_valor;
   end if;
 
-  raise exception 'PLANTILLA_EXCLUSIVA OK: cochi solo en el tenant cochi; pop y default siguen';
+  raise exception 'PLANTILLA_EXCLUSIVA OK: cochi solo en cochi, gsp solo en gsptecnole; pop y default siguen';
 end
 $test$;
