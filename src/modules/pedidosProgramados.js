@@ -137,3 +137,34 @@ export function entregaReal(fechaISO, hora) {
     diaSiguiente: true,
   };
 }
+
+/**
+ * La hora de un pedido programado, tal como la nota la guarda:
+ * `[Hora programada: 14:00]`. La fecha vive en `orders.delivery_date` (un dia
+ * de calendario, sin hora); la hora solo viaja en la nota, que puede llevar
+ * otros tags antes. Devuelve "HH:MM" o null.
+ */
+export function horaProgramadaDeNota(note) {
+  const m = /\[Hora programada:\s*(\d{1,2}):(\d{2})\s*\]/i.exec(String(note || ''));
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  if (h > 23 || min > 59) return null;
+  return `${dos(h)}:${dos(min)}`;
+}
+
+/**
+ * Si la entrega (dia de calendario + hora opcional) todavia no llego, en la
+ * zona del negocio. `deliveryDate` es YYYY-MM-DD, NO un instante: convertirlo
+ * con `new Date()` lo lleva a medianoche UTC y corre la hora. Sin `hhmm`, solo
+ * es futuro un dia posterior a hoy (hoy mismo sin hora no es programado).
+ */
+export function esProgramadoFuturo({ deliveryDate, hhmm, ahora = new Date(), timezone }) {
+  const dia = String(deliveryDate || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return false;
+  const { iso, minutos } = fechaYMinutos(ahora, timezone);
+  if (dia !== iso) return dia > iso;
+  if (!hhmm) return false;
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m > minutos;
+}

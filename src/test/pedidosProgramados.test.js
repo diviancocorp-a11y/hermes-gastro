@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   leadHoras, textoAnticipacion, fechaYMinutos, estadoDelLocal, horasDisponibles, entregaReal, LEAD_MAX_HORAS,
+  horaProgramadaDeNota, esProgramadoFuturo,
 } from '../modules/pedidosProgramados';
 
 const TZ = 'America/Argentina/Buenos_Aires'; // UTC-3 todo el año
@@ -130,5 +131,45 @@ describe('textoAnticipacion', () => {
   it('sin horas validas devuelve vacio', () => {
     expect(textoAnticipacion(0)).toBe('');
     expect(textoAnticipacion('abc')).toBe('');
+  });
+});
+
+describe('horaProgramadaDeNota', () => {
+  it('lee la hora aunque la nota traiga otros tags antes', () => {
+    expect(horaProgramadaDeNota('[Pago justo] [Hora programada: 14:00] PRUEBA')).toBe('14:00');
+  });
+  it('normaliza a dos digitos', () => {
+    expect(horaProgramadaDeNota('[Hora programada: 9:30]')).toBe('09:30');
+  });
+  it('sin tag, vacia o con hora imposible da null', () => {
+    expect(horaProgramadaDeNota('sin hora')).toBeNull();
+    expect(horaProgramadaDeNota(null)).toBeNull();
+    expect(horaProgramadaDeNota('[Hora programada: 25:00]')).toBeNull();
+  });
+});
+
+describe('esProgramadoFuturo (America/Caracas, UTC-4)', () => {
+  const CCS = 'America/Caracas';
+  const caso = (ahora, extra = {}) => esProgramadoFuturo({
+    deliveryDate: '2026-12-04', hhmm: '14:00', ahora: new Date(ahora), timezone: CCS, ...extra,
+  });
+  it('un dia antes, de madrugada: es programado', () => {
+    expect(caso('2026-12-03T05:00:00Z')).toBe(true);
+  });
+  it('21:00 del 3 en Caracas (ya es 4 en UTC): sigue siendo programado', () => {
+    expect(caso('2026-12-04T01:00:00Z')).toBe(true);
+  });
+  it('15:00 del 4, pasada la hora: ya no es programado', () => {
+    expect(caso('2026-12-04T19:00:00Z')).toBe(false);
+  });
+  it('el mismo dia pero antes de la hora: programado', () => {
+    expect(caso('2026-12-04T15:00:00Z')).toBe(true);
+  });
+  it('sin hora: hoy no es programado, un dia posterior si', () => {
+    expect(caso('2026-12-04T15:00:00Z', { hhmm: null })).toBe(false);
+    expect(caso('2026-12-03T15:00:00Z', { hhmm: null })).toBe(true);
+  });
+  it('fecha ausente no es programado', () => {
+    expect(caso('2026-12-03T15:00:00Z', { deliveryDate: null })).toBe(false);
   });
 });

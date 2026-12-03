@@ -11,6 +11,7 @@
 
 import { supabase } from '../lib/supabase';
 import { setOrderStatus } from './platformAdmin';
+import { esProgramadoFuturo, horaProgramadaDeNota, fechaYMinutos } from '../modules/pedidosProgramados';
 
 // Literal a proposito: check-supabase-columns solo resuelve constantes de
 // modulo con string literal.
@@ -44,7 +45,7 @@ function traducir(msg) {
  * pantalla haciendo N+1 pedidos cada vez que refresca, y el KDS refresca cada
  * pocos segundos toda la noche.
  */
-export async function fetchTicketsDeCocina(tenantId, { branchId = null } = {}) {
+export async function fetchTicketsDeCocina(tenantId, { branchId = null, timezone } = {}) {
   exigirTenant(tenantId, 'fetchTicketsDeCocina');
   let q = supabase
     .from('orders')
@@ -59,7 +60,7 @@ export async function fetchTicketsDeCocina(tenantId, { branchId = null } = {}) {
   const { data, error } = await q.order('kitchen_at');
   if (error) { console.error('fetchTicketsDeCocina:', error.message); return []; }
   const ahora = new Date();
-  return (data || []).map(f => normalizarTicket(f, ahora));
+  return (data || []).map(f => normalizarTicket(f, ahora, timezone));
 }
 
 /**
@@ -165,9 +166,15 @@ export async function avanzarPedido(tenantId, order, next) {
  * El orden importa: un pedido programado puede ser ademas de delivery, y lo
  * que la cocina necesita saber primero es que no sale ahora.
  */
-export function zonaDelTicket(ticket, ahora = new Date()) {
-  const programado = ticket?.delivery_date
-    && new Date(ticket.delivery_date).getTime() > ahora.getTime();
+export function zonaDelTicket(ticket, ahora = new Date(), timezone) {
+  // `delivery_date` es un dia de calendario y la hora viaja en la nota: se
+  // compara en la zona del negocio, no como instante UTC.
+  const programado = ticket?.delivery_date && esProgramadoFuturo({
+    deliveryDate: ticket.delivery_date,
+    hhmm: horaProgramadaDeNota(ticket.note),
+    ahora,
+    timezone,
+  });
   if (programado) return 'programado';
   // `envio` y nada mas. La columna es NOT NULL con default 'retiro' (0012) y
   // el Zod solo acepta esos dos valores, asi que "tiene delivery" es cierto
@@ -176,6 +183,24 @@ export function zonaDelTicket(ticket, ahora = new Date()) {
   if (ticket?.delivery === 'envio') return 'delivery';
   if (ticket?.resource_id) return 'salon';
   return 'mostrador';
+}
+
+/**
+ * Para cuando se pidio un programado, como lo lee la cocina: "14:00" si es hoy
+ * en la zona del negocio, "vie 4 · 14:00" si es otro dia, "vie 4" si la nota no
+ * trae hora. El dia sale del texto YYYY-MM-DD, nunca de `new Date()` sobre el:
+ * es un dia de calendario, no un instante.
+ */
+export function textoDeProgramado(ticket, ahora = new Date(), timezone) {
+  const dia = String(ticket?.delivery_date || '').slice(0, 10);
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dia);
+  if (!m) return '';
+  const hhmm = horaProgramadaDeNota(ticket.note);
+  if (dia === fechaYMinutos(ahora, timezone).iso && hhmm) return hhmm;
+  const etiqueta = new Intl.DateTimeFormat('es-AR', {
+    weekday: 'short', day: 'numeric', timeZone: 'UTC',
+  }).format(new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))));
+  return hhmm ? `${etiqueta} · ${hhmm}` : etiqueta;
 }
 
 /** Minutos que lleva el ticket EN COCINA, no desde que entro el pedido. */
@@ -297,8 +322,8 @@ export function tocaLaEstacion(ticket, estacionId) {
  * numero de ticket, que se asigna al bajar a cocina (0073) y se reinicia con
  * el servicio para que siga siendo gritable.
  */
-export function tituloDelTicket(ticket, ahora = new Date()) {
-  const zona = zonaDelTicket(ticket, ahora);
+export function tituloDelTicket(ticket, ahora = new Date(), timezone) {
+  const zona = zonaDelTicket(ticket, ahora, timezone);
   if (zona === 'salon' && ticket.resource_nombre) return ticket.resource_nombre;
   const n = ticket.ticket_number;
   if (!n) return 'Sin número';
@@ -314,7 +339,7 @@ export function tituloDelTicket(ticket, ahora = new Date()) {
  * por el cronometro, y recalcular el titulo de veinte tickets sesenta veces
  * por minuto es trabajo tirado.
  */
-export function normalizarTicket(fila, ahora = new Date()) {
+export function normalizarTicket(fila, ahora = new Date(), timezone) {
   const t = {
     ...fila,
     resource_nombre: fila.resources?.name || null,
@@ -325,7 +350,7 @@ export function normalizarTicket(fila, ahora = new Date()) {
       (a, b) => (!!a.ready_at - !!b.ready_at)
         || String(a.created_at || '').localeCompare(String(b.created_at || ''))),
   };
-  t.titulo = tituloDelTicket(t, ahora);
+  t.titulo = tituloDelTicket(t, ahora, timezone);
   return t;
 }
 
@@ -345,7 +370,7 @@ export function etiquetaDePasador(ticket, { anchoCols = 32, ahora = new Date(), 
     return izq + ' '.repeat(hueco) + der;
   };
   const corte = '-'.repeat(anchoCols);
-  const zona = zonaDelTicket(ticket, ahora);
+  const zona = zonaDelTicket(ticket, ahora, timezone);
   const hora = new Intl.DateTimeFormat('es-AR', {
     hour: '2-digit', minute: '2-digit', hour12: false, timeZone: timezone || undefined,
   }).format(ahora);
@@ -354,7 +379,7 @@ export function etiquetaDePasador(ticket, { anchoCols = 32, ahora = new Date(), 
     linea(
       (ZONAS_ETIQUETA[zona] || 'TICKET').toLocaleUpperCase('es-AR'),
       ticket.ticket_number ? `TICKET ${ticket.ticket_number}` : ''),
-    ticket.titulo || tituloDelTicket(ticket, ahora),
+    ticket.titulo || tituloDelTicket(ticket, ahora, timezone),
   ];
 
   const sub = [];
