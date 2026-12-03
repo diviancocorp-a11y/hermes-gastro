@@ -10,7 +10,26 @@ vi.mock('../lib/supabase', () => {
 });
 
 import { supabase } from '../lib/supabase';
-import { avanzarPedido, fetchTicketsDeCocina } from '../services/platformKds';
+import { avanzarPedido, fetchTicketsDeCocina, cambioTocaCocina } from '../services/platformKds';
+
+describe('cambioTocaCocina', () => {
+  const enCocina = { id: 'o1', kitchen_at: '2026-12-03T05:00:00Z' };
+  const fuera = { id: 'o2', kitchen_at: null };
+
+  it('preparar siempre recarga: el pedido baja a cocina', () => {
+    expect(cambioTocaCocina(fuera, 'preparing')).toBe(true);
+  });
+  it('cancelar un pedido que ya bajo lo saca del KDS: recarga', () => {
+    expect(cambioTocaCocina(enCocina, 'cancelled')).toBe(true);
+  });
+  it('listo sobre uno en cocina cierra el ticket: recarga', () => {
+    expect(cambioTocaCocina(enCocina, 'active')).toBe(true);
+  });
+  it('cancelar uno que nunca bajo no toca la cocina', () => {
+    expect(cambioTocaCocina(fuera, 'cancelled')).toBe(false);
+    expect(cambioTocaCocina(undefined, 'cancelled')).toBe(false);
+  });
+});
 
 beforeEach(() => {
   vi.clearAllMocks();

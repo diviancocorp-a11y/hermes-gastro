@@ -156,6 +156,16 @@ export async function avanzarPedido(tenantId, order, next) {
   return setOrderStatus(order.id, next);
 }
 
+/**
+ * Si un cambio de estado cambia lo que lista la cocina, y hay que recargarla.
+ * Preparar baja el pedido; cualquier cambio sobre uno que ya bajo (Listo,
+ * Cancelar, Anular) lo saca o lo cambia. Sin recargar, un pedido cancelado
+ * seguia en el KDS hasta el refresco periodico.
+ */
+export function cambioTocaCocina(order, next) {
+  return next === 'preparing' || !!order?.kitchen_at;
+}
+
 /* ────────────────────── Reglas de la pantalla ─────────────────────── */
 
 /**

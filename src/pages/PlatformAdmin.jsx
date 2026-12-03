@@ -76,7 +76,7 @@ import { VerCatalogo } from '../components/admin/platform/TopbarNegocio';
 import { AvisoDePrueba } from '../components/admin/platform/BloqueoDePlan';
 import { planEfectivo, planTieneFuncion, diasDePrueba } from '../modules/planes';
 import {
-  fetchTicketsDeCocina, marcarPlato, cerrarTicket, etiquetaDePasador, avanzarPedido,
+  fetchTicketsDeCocina, marcarPlato, cerrarTicket, etiquetaDePasador, avanzarPedido, cambioTocaCocina,
 } from '../services/platformKds';
 import {
   fetchSectores, guardarSector, guardarEstacion, desactivarSector,
@@ -994,12 +994,13 @@ export default function PlatformAdmin() {
       return true;
     }
     // Preparar baja el pedido a cocina y Listo cierra su ticket (sin esto el
-    // KDS no lo veia nunca): se recarga lo que esas RPC tocaron.
+    // KDS no lo veia nunca); cancelar uno que ya bajo lo saca: se recarga lo
+    // que esas acciones tocaron.
     const pedido = orders.find(o => o.id === id);
     const res = await avanzarPedido(tenantId, pedido || { id }, next);
     if (res === true) {
       setOrders(list => list.map(o => (o.id === id ? { ...o, status: next } : o)));
-      if (next === PlatformOrderStatus.PREPARING || (next === PlatformOrderStatus.ACTIVE && pedido?.kitchen_at)) {
+      if (cambioTocaCocina(pedido, next)) {
         loadOrders();
         loadCocina();
       }
@@ -1029,9 +1030,13 @@ export default function PlatformAdmin() {
     // no tiene que quedar como rechazo sin atrapar.
     Promise.resolve(loadIngs()).catch(() => {});
     Promise.resolve(loadCaja()).catch(() => {});
+    // Cobrado antes de cocinar y todavia en el KDS: la anulacion lo saca.
+    if (cambioTocaCocina(order, PlatformOrderStatus.CANCELLED)) {
+      Promise.resolve(loadCocina()).catch(() => {});
+    }
     msg('Pedido anulado');
     return res;
-  }, [loadCaja, loadIngs, msg]);
+  }, [loadCaja, loadCocina, loadIngs, msg]);
 
   useEffect(() => {
     if (!turno?.id || !yoEnElEquipo?.id) { setMiEsperado(null); return; }
