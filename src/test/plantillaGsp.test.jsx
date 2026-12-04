@@ -347,6 +347,8 @@ describe('plantilla gsp: hero con intro automatica', () => {
     expect(css).toContain('.gsp-hero__texto:not(:focus-within) .gsp-hero__acciones { pointer-events: none; }');
     expect(css).toContain('.gsp-hero__texto:not(:focus-within) > :not(h1) { transition-duration: 500ms; transition-delay: 500ms; }');
     expect(css).toContain('.gsp-hero__texto:focus-within::before { transition: none; }');
+    expect(css).toContain('animation: gsp-habilitar-acciones 1000ms step-end;');
+    expect(css).toContain('from { pointer-events: none; }');
     expect(css).toContain('translateY(var(--ds-space-4))');
     expect(css).not.toContain('gsp-hero--scroll');
     expect(css).not.toContain('var(--p)');

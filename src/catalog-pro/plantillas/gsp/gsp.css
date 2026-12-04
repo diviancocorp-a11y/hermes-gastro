@@ -166,6 +166,15 @@
   .plantilla-gsp .gsp-hero--texto .gsp-hero__texto:not(:focus-within)::before { transition: opacity 600ms var(--ds-motion-ease-standard); }
   .plantilla-gsp .gsp-hero--texto .gsp-hero__texto:not(:focus-within) > * { transition: opacity 600ms var(--ds-motion-ease-standard), transform 600ms var(--ds-motion-ease-standard); }
   .plantilla-gsp .gsp-hero--texto .gsp-hero__texto:not(:focus-within) > :not(h1) { transition-duration: 500ms; transition-delay: 500ms; }
+  .plantilla-gsp .gsp-hero--intro.gsp-hero--texto .gsp-hero__texto:not(:focus-within) .gsp-hero__acciones {
+    animation: gsp-habilitar-acciones 1000ms step-end;
+  }
+}
+
+/* Evita activar acciones invisibles durante el retraso y la entrada. El foco cancela la espera. */
+@keyframes gsp-habilitar-acciones {
+  from { pointer-events: none; }
+  to { pointer-events: auto; }
 }
 
 .plantilla-gsp .gsp-hero--texto .gsp-hero__texto:focus-within > *,
