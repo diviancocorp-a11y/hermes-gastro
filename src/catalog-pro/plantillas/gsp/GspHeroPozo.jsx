@@ -17,8 +17,8 @@ import posterEscritorio from "./assets/hero-pozo-poster-16x9.webp";
 import posterMovil from "./assets/hero-pozo-poster-9x16.webp";
 
 // Video de la escena (reemplaza al SVG). Forma: { src, srcMovil, poster, posterMovil } | null.
-// Se "scrubea" con el scroll: currentTime = p * duration. Sale de Blender
-// (scripts/gsp-blender-secuencia.py); como codificarlo, en LEEME.md.
+// Se "scrubea" con el scroll: currentTime = p * duration. Fotorrealista (Gemini + Kling en
+// fal); el movil es un recorte del mismo 16:9. Como se hizo y como codificarlo, en LEEME.md.
 export const VIDEO_HERO = {
   src: videoEscritorio,
   srcMovil: videoMovil,

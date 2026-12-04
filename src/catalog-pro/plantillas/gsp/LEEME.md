@@ -33,7 +33,13 @@ una pantalla en su estado final.
 
 ### El video de la escena
 
-El video se "scrubea" con el scroll (`currentTime = p * duration`). Hoy sale de Blender:
+El video se "scrubea" con el scroll (`currentTime = p * duration`). Hoy es fotorrealista
+(4/dic/2026, 720p, 9 s): cuadros clave hechos en Gemini, animados con Kling 4.0 en fal (un
+puente de 3 s torre limpia -> erupcion y el clip principal de 6 s), y editado con ffmpeg
+(sacudon en cada impacto, negro puro entre 6,45 y 6,75 s, saturacion a la mitad en la parte
+de dia). Las fuentes y los cuadros quedan fuera del repo, en `platform/brand/gsp-hero/`.
+El movil NO es un vertical generado: es un recorte 480x716 del mismo 16:9, centrado en la
+torre (`-vf crop=480:716:618:0`). La version anterior salia de Blender:
 `scripts/gsp-blender-secuencia.py` renderiza 120 cuadros (5 s a 24 fps) por formato, con la
 misma camara fija y el crudo animado con trayectorias fijas (al ir para atras no cambia nada).
 
@@ -52,7 +58,7 @@ ffmpeg -framerate 24 -i 9x16/%04d.png -an -c:v libx264 -profile:v high -g 1 -bf 
 Si el video viene de otro lado (fal, Higgsfield), el mismo comando con `-i entrada.mp4` y
 `-vf scale=1600:-2` (900 para el vertical). Comprobar que todos los cuadros son I:
 `ffprobe -v error -select_streams v -show_entries frame=pict_type -of csv hero-16x9.mp4 | sort | uniq -c`.
-Objetivo de peso: menos de 4 MB el de escritorio y 2 MB el movil (hoy 1.5 y 1.9 MB).
+Objetivo de peso: menos de 4 MB el de escritorio y 2 MB el movil (hoy 3.6 y 1.6 MB).
 
 Los archivos van en `assets/` (`hero-pozo-16x9.mp4`, `hero-pozo-9x16.mp4` y sus posters
 webp, el primer cuadro) y se importan en `GspHeroPozo.jsx`:
@@ -62,5 +68,6 @@ export const VIDEO_HERO = { src, srcMovil, poster, posterMovil };   // null = es
 ```
 
 Sin autoplay, sin loop y sin controles; la fuente movil se usa hasta 700 px. Si el video
-falla, vuelve a la escena SVG. Con reduced-motion no se carga. El video debe terminar en
-negro (el color del hero).
+falla, vuelve a la escena SVG. Con reduced-motion no se carga. El video tiene que pasar por
+negro cerca de p = 0.72 (cuando entra el h1, ver `FASES`) y terminar oscuro, para que el
+texto se lea encima.
