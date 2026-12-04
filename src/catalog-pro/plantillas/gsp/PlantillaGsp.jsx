@@ -7,11 +7,12 @@ import "./gsp.css";
 import { CONTACTO, EMPRESA, EQUIPO, SERVICIOS } from "./contenido";
 import { Foto } from "./GspPartes";
 import GspFausto from "./GspFausto";
+import GspFichaFausto from "./GspFichaFausto";
 import GspHeroPozo from "./GspHeroPozo";
 import GspContacto from "./GspContacto";
-import { numeroWhatsapp } from "./gspContactoUtil";
+import { numeroWhatsapp, OPCION_FAUSTO } from "./gspContactoUtil";
 
-const FUENTES_URL = "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap";
+const FICHA_FAUSTO = "ficha-fausto";
 
 const NAV = [
   { id: "servicios", texto: "Servicios" },
@@ -23,16 +24,21 @@ const NAV = [
 function leerSlug() {
   try {
     const s = new URLSearchParams(window.location.search).get("servicio");
-    return SERVICIOS.some((x) => x.slug === s) ? s : null;
+    return s === FICHA_FAUSTO || SERVICIOS.some((x) => x.slug === s) ? s : null;
   } catch { return null; }
 }
 
 // Misma ruta y mismos parametros (ej. ?tenant=), cambiando solo `servicio`.
-function urlCon(slug, ancla) {
+function urlCon(slug, ancla, interesFausto = false) {
   const p = new URLSearchParams(window.location.search);
   if (slug) p.set("servicio", slug); else p.delete("servicio");
+  if (interesFausto) p.set("interes", "fausto"); else p.delete("interes");
   const q = p.toString();
   return `${window.location.pathname}${q ? `?${q}` : ""}${ancla ? `#${ancla}` : ""}`;
+}
+
+function leerInteres() {
+  return new URLSearchParams(window.location.search).get("interes") === "fausto" ? OPCION_FAUSTO : "";
 }
 
 // La intro del hero (avanza con el scroll) corre solo si la carga entra arriba de todo, en el inicio,
@@ -48,29 +54,27 @@ function puedeAnimarIntro() {
 const esClicNormal = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
 export default function PlantillaGsp({ settings = {} }) {
-  const [slug, setSlug] = useState(leerSlug);
+  const [ruta, setRuta] = useState(() => ({ slug: leerSlug() }));
+  const { slug } = ruta;
+  const [servicioContacto, setServicioContacto] = useState(leerInteres);
   const [menu, setMenu] = useState(false);
   const [intro, setIntro] = useState(puedeAnimarIntro);
-  const pendiente = useRef(null); // { ancla } tras navegar con pushState
+  const pendiente = useRef(window.location.hash ? { ancla: window.location.hash.slice(1) } : null);
   const tituloRef = useRef(null);
   const numero = numeroWhatsapp(settings?.whatsapp, CONTACTO.whatsapp);
   const headerRef = useRef(null);
   const menuBtnRef = useRef(null);
   const tituloBase = useRef(typeof document !== "undefined" ? document.title : "");
 
-  // Fuentes (lista cerrada de la plataforma), un solo <link> con limpieza.
-  useEffect(() => {
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = FUENTES_URL;
-    link.setAttribute("data-gsp-fuentes", "1");
-    document.head.appendChild(link);
-    return () => { link.remove(); };
-  }, []);
-
   // Atras / adelante del navegador.
   useEffect(() => {
-    const alVolver = () => { setSlug(leerSlug()); setIntro(false); pendiente.current = { ancla: null }; };
+    const alVolver = () => {
+      pendiente.current = { ancla: window.location.hash.slice(1) };
+      setRuta({ slug: leerSlug() });
+      setServicioContacto(leerInteres());
+      setIntro(false);
+      setMenu(false);
+    };
     window.addEventListener("popstate", alVolver);
     return () => window.removeEventListener("popstate", alVolver);
   }, []);
@@ -79,7 +83,7 @@ export default function PlantillaGsp({ settings = {} }) {
   useEffect(() => {
     const base = tituloBase.current;
     const s = slug ? SERVICIOS.find((x) => x.slug === slug) : null;
-    document.title = s ? `${s.titulo} — ${EMPRESA.nombre}` : base;
+    document.title = slug === FICHA_FAUSTO ? `Ficha técnica de Fausto Valve — ${EMPRESA.nombre}` : s ? `${s.titulo} — ${EMPRESA.nombre}` : base;
     return () => { document.title = base; };
   }, [slug]);
 
@@ -110,25 +114,27 @@ export default function PlantillaGsp({ settings = {} }) {
     pendiente.current = null;
     const destino = p.ancla ? document.getElementById(p.ancla) : null;
     if (destino) {
-      try { destino.scrollIntoView(); } catch { /* jsdom */ }
+      destino.scrollIntoView?.();
+      if (p.ancla === "contacto") document.getElementById("contacto-h")?.focus({ preventScroll: true });
     } else {
       try { window.scrollTo(0, 0); } catch { /* jsdom */ }
       tituloRef.current?.focus({ preventScroll: true });
     }
-  }, [slug]);
+  }, [ruta]);
 
-  const navegar = useCallback((nuevo, ancla = null) => {
-    window.history.pushState({}, "", urlCon(nuevo, ancla));
+  const navegar = useCallback((nuevo, ancla = null, interesFausto = false) => {
+    window.history.pushState({}, "", urlCon(nuevo, ancla, interesFausto));
     pendiente.current = { ancla };
     setIntro(false);
-    setSlug(nuevo);
+    setRuta({ slug: nuevo });
+    if (interesFausto) setServicioContacto(OPCION_FAUSTO);
     setMenu(false);
   }, []);
 
-  const alClicServicio = (destino, ancla = null) => (e) => {
+  const alClicServicio = (destino, ancla = null, interesFausto = false) => (e) => {
     if (!esClicNormal(e)) return;
     e.preventDefault();
-    navegar(destino, ancla);
+    navegar(destino, ancla, interesFausto);
   };
 
   // Logo: en el inicio solo sube; en el detalle vuelve al inicio.
@@ -150,13 +156,16 @@ export default function PlantillaGsp({ settings = {} }) {
 
   const servicio = slug ? SERVICIOS.find((s) => s.slug === slug) : null;
 
+  const evaluacion = { href: urlCon(null, "contacto", true), onClick: alClicServicio(null, "contacto", true) };
+  const ficha = { href: urlCon(FICHA_FAUSTO), onClick: alClicServicio(FICHA_FAUSTO) };
+
   return (
     <div className="cp-root plantilla-gsp">
       <a className="gsp-salto" href="#gsp-principal">Saltar al contenido</a>
       <header className="gsp-header" ref={headerRef}>
         <div className="gsp-wrap gsp-header__fila">
           <a className="gsp-logo" href={urlCon(null)} onClick={alClicLogo} aria-label={`${EMPRESA.nombre}, inicio`}>
-            <Foto nombre="logo-gsp" prioridad />
+            <Foto nombre="logo-gsp-blanco" prioridad alt="" />
           </a>
           <button
             type="button" className="gsp-menu-btn" ref={menuBtnRef} aria-expanded={menu} aria-controls="gsp-nav"
@@ -177,8 +186,14 @@ export default function PlantillaGsp({ settings = {} }) {
         </div>
       </header>
 
-      <div id="gsp-principal">
-        {servicio ? (
+      <div id="gsp-principal" tabIndex={-1}>
+        {slug === FICHA_FAUSTO ? (
+          <GspFichaFausto
+            tituloRef={tituloRef}
+            volver={{ href: urlCon(null, "fausto"), onClick: alClicServicio(null, "fausto") }}
+            evaluacion={evaluacion}
+          />
+        ) : servicio ? (
           <DetalleServicio servicio={servicio} tituloRef={tituloRef} alClic={alClicServicio} numero={numero} />
         ) : (
           <>
@@ -206,7 +221,7 @@ export default function PlantillaGsp({ settings = {} }) {
               </div>
             </section>
 
-            <GspFausto />
+            <GspFausto evaluacion={evaluacion} ficha={ficha} prioridadFoto={window.location.hash === "#fausto"} />
 
             <section id="equipo" className="gsp-equipo" aria-labelledby="equipo-h">
               <div className="gsp-wrap">
@@ -227,7 +242,7 @@ export default function PlantillaGsp({ settings = {} }) {
               </div>
             </section>
 
-            <GspContacto numero={numero} />
+            <GspContacto numero={numero} servicio={servicioContacto} alCambiarServicio={setServicioContacto} />
           </>
         )}
       </div>

@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import PlantillaGsp from '../catalog-pro/plantillas/gsp/PlantillaGsp';
+import _PlantillaGsp from '../catalog-pro/plantillas/gsp/PlantillaGsp';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { CONTACTO, EMPRESA, SERVICIOS } from '../catalog-pro/plantillas/gsp/contenido';
 import { FASES, fasesDeProgreso, progresoDeScroll, ALTO_HEADER_PX } from '../catalog-pro/plantillas/gsp/gspHeroFases';
 import { VIDEO_HERO } from '../catalog-pro/plantillas/gsp/GspHeroPozo';
 
-const pintar = (settings = { whatsapp: '+58 412 555 01 02' }) => render(<PlantillaGsp settings={settings} />);
+const pintar = (settings = { whatsapp: '+58 412 555 01 02' }) => render(<_PlantillaGsp settings={settings} />);
 
 beforeEach(() => {
   window.history.replaceState({}, '', '/');
@@ -36,12 +36,53 @@ describe('plantilla gsp: inicio', () => {
     expect(SERVICIOS).toHaveLength(5);
   });
 
-  it('el grafico tiene su tabla equivalente', () => {
+  it('muestra las cifras antes de abrir el detalle mensual', () => {
     pintar();
+    expect(screen.getByText('+20', { exact: false })).toBeTruthy();
+    expect(screen.getByText('+358', { exact: false })).toBeTruthy();
+    const detalle = screen.getByText('Ver producción mensual del caso');
+    expect(detalle.parentElement.open).toBe(false);
+    fireEvent.click(detalle);
+    expect(detalle.parentElement.open).toBe(true);
     const tabla = document.querySelector('.gsp-detalles table');
     expect(tabla).toBeTruthy();
     expect(tabla.querySelectorAll('tbody tr')).toHaveLength(8);
     for (const svg of document.querySelectorAll('svg.gsp-grafico__svg')) expect(svg.querySelector('desc').textContent).toMatch(/mes 3/);
+  });
+});
+
+describe('plantilla gsp: ficha Fausto', () => {
+  it('abre la ficha directa, permite descargar e imprimir y vuelve a Fausto', () => {
+    window.history.replaceState({}, '', '/?tenant=gsptecnole&servicio=ficha-fausto');
+    const imprimir = vi.spyOn(window, 'print').mockImplementation(() => {});
+    pintar();
+    expect(screen.getByRole('heading', { level: 1, name: 'Fausto Valve' })).toBeTruthy();
+    expect(screen.getByText('300 psi')).toBeTruthy();
+    expect(screen.getByText('5.000 ft')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Seguimiento mensual' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Descargar PDF' }).getAttribute('download')).toBe('fausto-valve-ficha-tecnica.pdf');
+    fireEvent.click(screen.getByRole('button', { name: 'Imprimir / Guardar PDF' }));
+    expect(imprimir).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('link', { name: 'Volver a Fausto Valve' }));
+    expect(window.location.search).toBe('?tenant=gsptecnole');
+    expect(window.location.hash).toBe('#fausto');
+  });
+
+  it('preselecciona Fausto en contacto desde la portada y la ficha', () => {
+    pintar();
+    const solicitar = () => fireEvent.click(screen.getByRole('link', { name: 'Solicitar evaluación técnica' }));
+    solicitar();
+    const servicio = screen.getByLabelText('Servicio de interés');
+    expect(servicio.value).toBe('Fausto Valve');
+    expect(document.activeElement.id).toBe('contacto-h');
+    fireEvent.change(servicio, { target: { value: SERVICIOS[0].titulo } });
+    solicitar();
+    expect(servicio.value).toBe('Fausto Valve');
+    fireEvent.click(screen.getByRole('link', { name: 'Consultar ficha técnica' }));
+    expect(document.activeElement.id).toBe('gsp-h1');
+    solicitar();
+    expect(window.location.search).toBe('?interes=fausto');
+    expect(screen.getByLabelText('Servicio de interés').value).toBe('Fausto Valve');
   });
 });
 

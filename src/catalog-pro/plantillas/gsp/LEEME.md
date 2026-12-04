@@ -10,8 +10,14 @@ la usa el tenant `gsptecnole` (ver `PLANTILLAS_EXCLUSIVAS`).
 - **Pantalla:** `PlantillaGsp.jsx`; `GspFausto.jsx` (seccion Fausto Valve),
   `GspContacto.jsx` + `gspContactoUtil.js` (formulario que abre WhatsApp),
   `GspPartes.jsx` (imagen y grafico de barras SVG con tabla equivalente).
-- **Estilos:** `gsp.css`, todo bajo `.plantilla-gsp`. Tipografia: Bebas Neue
-  (titulos y cifras) y DM Sans (texto), ambas de la lista cerrada de la plataforma.
+- **Ficha de Fausto:** `?servicio=ficha-fausto`, con `GspFichaFausto.jsx` y
+  datos de `FAUSTO`. El PDF de `assets/fausto-valve-ficha-tecnica.pdf` sale de
+  imprimir esa vista en Chromium en A4 (márgenes de 13 mm arriba y abajo,
+  14 mm a los lados y fondos habilitados). Volver a exportarlo si cambia la ficha.
+- **Estilos:** `gsp.css`, todo bajo `.plantilla-gsp`. Tipografía local en WOFF2, con licencias OFL junto a los binarios. Saira 600
+  para títulos, IBM Plex Sans para texto e IBM Plex Mono 400 para datos. Los
+  logos de cabecera y ficha son derivados raster del PNG aprobado. El fénix
+  pequeño de la portada Fausto deriva de `fausto-valve-fenix-propuesta.png`.
 - El formulario no guarda nada: arma un texto y abre `wa.me` (numero de
   `settings.whatsapp`, o el de `CONTACTO`).
 - Test: `src/test/plantillaGsp.test.jsx`.
