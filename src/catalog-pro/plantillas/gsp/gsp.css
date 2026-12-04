@@ -168,6 +168,9 @@
   .plantilla-gsp .gsp-hero--texto .gsp-hero__texto:not(:focus-within) > :not(h1) { transition-duration: 500ms; transition-delay: 500ms; }
 }
 
+.plantilla-gsp .gsp-hero--texto .gsp-hero__texto:focus-within > *,
+.plantilla-gsp .gsp-hero--texto .gsp-hero__texto:focus-within::before { transition: none; }
+
 /* Franja de foto justo debajo del hero */
 .plantilla-gsp .gsp-franja img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 38%; }
 @media (min-width: 900px) { .plantilla-gsp .gsp-franja img { aspect-ratio: 21 / 8; } }
