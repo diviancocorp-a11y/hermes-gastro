@@ -1,17 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import PlantillaGsp from '../catalog-pro/plantillas/gsp/PlantillaGsp';
+import _PlantillaGsp from '../catalog-pro/plantillas/gsp/PlantillaGsp';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { CONTACTO, EMPRESA, SERVICIOS } from '../catalog-pro/plantillas/gsp/contenido';
-import { FASES, fasesDeProgreso, progresoDeScroll, ALTO_HEADER_PX } from '../catalog-pro/plantillas/gsp/gspHeroFases';
-import { VIDEO_HERO } from '../catalog-pro/plantillas/gsp/GspHeroPozo';
+import _GspHeroPozo, { CLAVE_INTRO_VISTA, TITULO_EN_S, VIDEO_HERO } from '../catalog-pro/plantillas/gsp/GspHeroPozo';
 
-const pintar = (settings = { whatsapp: '+58 412 555 01 02' }) => render(<PlantillaGsp settings={settings} />);
+const pintar = (settings = { whatsapp: '+58 412 555 01 02' }) => render(<_PlantillaGsp settings={settings} />);
 
 beforeEach(() => {
   window.history.replaceState({}, '', '/');
   window.scrollTo = vi.fn();
+  window.sessionStorage.clear();
+  // jsdom no implementa play(): el hero lo pide al montar la intro.
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
@@ -26,6 +28,16 @@ describe('plantilla gsp: inicio', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
+  it('destaca Fausto inmediatamente después del hero', () => {
+    pintar();
+    const hero = document.querySelector('.gsp-hero');
+    const fausto = document.getElementById('fausto');
+    expect(hero.nextElementSibling).toBe(fausto);
+    expect(fausto.nextElementSibling.className).toBe('gsp-franja');
+    expect(within(hero).getByRole('link', { name: 'Conocer Fausto Valve' }).getAttribute('href')).toBe('#fausto');
+    expect(document.getElementById('contacto').classList.contains('cp-root')).toBe(true);
+  });
+
   it('lista los 5 servicios con enlace real ?servicio=<slug>', () => {
     pintar();
     const seccion = document.getElementById('servicios');
@@ -36,12 +48,55 @@ describe('plantilla gsp: inicio', () => {
     expect(SERVICIOS).toHaveLength(5);
   });
 
-  it('el grafico tiene su tabla equivalente', () => {
+  it('muestra las cifras antes de abrir el detalle mensual', () => {
     pintar();
+    expect(screen.getByText('+20', { exact: false })).toBeTruthy();
+    expect(screen.getByText('+358', { exact: false })).toBeTruthy();
+    const detalle = screen.getByText('Ver producción mensual del caso');
+    expect(detalle.parentElement.open).toBe(false);
+    fireEvent.click(detalle);
+    expect(detalle.parentElement.open).toBe(true);
     const tabla = document.querySelector('.gsp-detalles table');
     expect(tabla).toBeTruthy();
     expect(tabla.querySelectorAll('tbody tr')).toHaveLength(8);
     for (const svg of document.querySelectorAll('svg.gsp-grafico__svg')) expect(svg.querySelector('desc').textContent).toMatch(/mes 3/);
+  });
+});
+
+describe('plantilla gsp: ficha Fausto', () => {
+  it('abre la ficha directa, permite descargar e imprimir y vuelve a Fausto', () => {
+    window.history.replaceState({}, '', '/?tenant=gsptecnole&servicio=ficha-fausto');
+    const imprimir = vi.spyOn(window, 'print').mockImplementation(() => {});
+    pintar();
+    expect(screen.getByRole('heading', { level: 1, name: 'Fausto Valve' })).toBeTruthy();
+    expect(screen.getByText('300 psi')).toBeTruthy();
+    expect(screen.getByText('5.000 ft')).toBeTruthy();
+    expect(screen.getByText('Mensual', { exact: true })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Seguimiento mensual' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Descargar PDF' }).getAttribute('download')).toBe('fausto-valve-ficha-tecnica.pdf');
+    fireEvent.click(screen.getByRole('button', { name: 'Imprimir / Guardar PDF' }));
+    expect(imprimir).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('link', { name: 'Volver a Fausto Valve' }));
+    expect(window.location.search).toBe('?tenant=gsptecnole');
+    expect(window.location.hash).toBe('#fausto');
+    expect(document.activeElement.id).toBe('fausto-h');
+  });
+
+  it('preselecciona Fausto en contacto desde la portada y la ficha', () => {
+    pintar();
+    const solicitar = () => fireEvent.click(screen.getByRole('link', { name: 'Solicitar evaluación técnica' }));
+    solicitar();
+    const servicio = screen.getByLabelText('Servicio de interés');
+    expect(servicio.value).toBe('Fausto Valve');
+    expect(document.activeElement.id).toBe('contacto-h');
+    fireEvent.change(servicio, { target: { value: SERVICIOS[0].titulo } });
+    solicitar();
+    expect(servicio.value).toBe('Fausto Valve');
+    fireEvent.click(screen.getByRole('link', { name: 'Consultar ficha técnica' }));
+    expect(document.activeElement.id).toBe('gsp-h1');
+    solicitar();
+    expect(window.location.search).toBe('?interes=fausto');
+    expect(screen.getByLabelText('Servicio de interés').value).toBe('Fausto Valve');
   });
 });
 
@@ -189,41 +244,33 @@ describe('plantilla gsp: correcciones de auditoria', () => {
   });
 });
 
-describe('plantilla gsp: hero guiado por el scroll', () => {
-  const mm = (reduce, corto = false) => vi.fn().mockImplementation((q) => ({
-    matches: (reduce && q.includes('prefers-reduced-motion')) || (corto && q.includes('max-height')), media: q,
+describe('plantilla gsp: hero con intro automatica', () => {
+  const mm = (reduce, movil = false) => vi.fn().mockImplementation((q) => ({
+    matches: (reduce && q.includes('prefers-reduced-motion')) || (movil && q.includes('max-width: 700px')), media: q,
     addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {},
   }));
-  const ALTO = 1920; // seccion alta
-  const VH = 800;
-  // top de la seccion para un progreso dado (escenario sticky de VH - header)
-  const topPara = (p) => ALTO_HEADER_PX - p * (ALTO - (VH - ALTO_HEADER_PX));
-  let top;
-  const orig = {};
-  beforeEach(() => {
-    Object.assign(orig, { alto: window.innerHeight, raf: window.requestAnimationFrame, caf: window.cancelAnimationFrame });
-    window.matchMedia = mm(false);
-    window.innerHeight = VH;
-    window.requestAnimationFrame = (cb) => { cb(0); return 1; };
-    window.cancelAnimationFrame = () => {};
-    top = topPara(0);
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function rect() {
-      return this.classList.contains('gsp-hero') ? { top, height: ALTO, bottom: top + ALTO, left: 0, right: 0, width: 0, x: 0, y: top } : { top: 0, height: 0, bottom: 0, left: 0, right: 0, width: 0, x: 0, y: 0 };
-    });
-  });
-  afterEach(() => {
-    delete window.matchMedia;
-    window.innerHeight = orig.alto;
-    window.requestAnimationFrame = orig.raf;
-    window.cancelAnimationFrame = orig.caf;
-  });
+  beforeEach(() => { window.matchMedia = mm(false); });
+  afterEach(() => { delete window.matchMedia; vi.useRealTimers(); });
 
   const hero = () => document.querySelector('.gsp-hero');
-  const p = () => Number(hero().style.getPropertyValue('--p'));
+  const video = () => document.querySelector('.gsp-hero video');
+  const imagenFinal = () => document.querySelector('.gsp-pozo img');
+  const saltar = () => screen.queryByRole('button', { name: 'Saltar intro' });
+  const enSegundo = (s) => {
+    Object.defineProperty(video(), 'currentTime', { configurable: true, value: s });
+    fireEvent.timeUpdate(video());
+  };
+  const esFinal = () => {
+    expect(video()).toBeNull();
+    expect(imagenFinal()).toBeTruthy();
+    expect(hero().className).toContain('gsp-hero--listo');
+    expect(hero().className).not.toContain('gsp-hero--intro');
+    expect(saltar()).toBeNull();
+  };
 
-  it('el h1 y la bajada estan en el DOM desde el primer render, sin aria-hidden; la torre es decorativa', () => {
+  it('el h1 y la bajada estan en el DOM desde el primer render, sin aria-hidden; la escena es decorativa', () => {
     pintar();
-    expect(hero().className).toContain('gsp-hero--scroll');
+    expect(hero().className).toContain('gsp-hero--intro');
     const h1 = screen.getByRole('heading', { level: 1 });
     expect(h1.textContent).toBe('Más de 20 años de experiencia');
     expect(h1.closest('[aria-hidden]')).toBeNull();
@@ -231,70 +278,213 @@ describe('plantilla gsp: hero guiado por el scroll', () => {
     expect(document.querySelector('.gsp-pozo').getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('--p se calcula con el scroll (rect mockeado) y se rebobina al volver', () => {
+  it('el video arranca solo: autoplay, mudo, inline, sin loop ni controles, fuente de escritorio y poster del primer cuadro', () => {
     pintar();
-    expect(p()).toBe(0);
-    top = topPara(0.5);
-    act(() => { window.dispatchEvent(new Event('scroll')); });
-    expect(p()).toBeCloseTo(0.5, 3);
-    top = topPara(1);
-    act(() => { window.dispatchEvent(new Event('scroll')); });
-    expect(p()).toBe(1);
-    top = topPara(0.25);
-    act(() => { window.dispatchEvent(new Event('scroll')); });
-    expect(p()).toBeCloseTo(0.25, 3);
+    const v = video();
+    expect(v).toBeTruthy();
+    expect(v.hasAttribute('autoplay')).toBe(true);
+    expect(v.muted).toBe(true);
+    expect(v.hasAttribute('playsinline')).toBe(true);
+    expect(v.getAttribute('preload')).toBe('auto');
+    expect(v.hasAttribute('loop')).toBe(false);
+    expect(v.hasAttribute('controls')).toBe(false);
+    // Sin <source media>: el que no coincide dispara error y React lo sube al onError del video.
+    expect(v.querySelectorAll('source')).toHaveLength(0);
+    expect(v.getAttribute('src')).toBe(VIDEO_HERO.src);
+    expect(v.getAttribute('poster')).toBe(VIDEO_HERO.poster);
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
   });
 
-  it('el foco en un CTA con p bajo lleva el scroll al final; con p alto no', () => {
-    const scrollTo = vi.fn();
-    window.scrollTo = scrollTo;
-    pintar();
-    act(() => { screen.getByRole('link', { name: 'Ver servicios' }).focus(); });
-    expect(scrollTo).toHaveBeenCalledTimes(1);
-    const destino = scrollTo.mock.calls[0][1];
-    expect(destino).toBeCloseTo(window.scrollY + (top - ALTO_HEADER_PX) + (ALTO - (VH - ALTO_HEADER_PX)), 0);
-    scrollTo.mockClear();
-    top = topPara(0.97);
-    act(() => { window.dispatchEvent(new Event('scroll')); });
-    act(() => { screen.getByRole('link', { name: 'Contactar' }).focus(); });
-    expect(scrollTo).not.toHaveBeenCalled();
-  });
-
-  it('el enlace Saltar animacion lleva al final', () => {
-    const scrollTo = vi.fn();
-    window.scrollTo = scrollTo;
-    pintar();
-    fireEvent.click(screen.getByRole('link', { name: 'Saltar animación' }));
-    expect(scrollTo).toHaveBeenCalledTimes(1);
-    expect(scrollTo.mock.calls[0][1]).toBeCloseTo(window.scrollY + (top - ALTO_HEADER_PX) + (ALTO - (VH - ALTO_HEADER_PX)), 0);
-  });
-
-  it('las acciones no reciben clics hasta que el texto se ve (clase gsp-hero--texto)', () => {
-    pintar();
-    expect(hero().className).not.toContain('gsp-hero--texto');
-    top = topPara(0.85);
-    act(() => { window.dispatchEvent(new Event('scroll')); });
-    expect(hero().className).toContain('gsp-hero--texto');
-    top = topPara(0.3);
-    act(() => { window.dispatchEvent(new Event('scroll')); });
-    expect(hero().className).not.toContain('gsp-hero--texto');
-    const css = readFileSync(resolve(__dirname, '../catalog-pro/plantillas/gsp/gsp.css'), 'utf8');
-    expect(css).toContain('.gsp-hero--scroll:not(.gsp-hero--texto) .gsp-hero__acciones { pointer-events: none; }');
-  });
-
-  it('con alto chico (max-height: 600px) se apaga el modo scroll y queda el estado final', () => {
+  it('en telefono el video y el poster son los verticales', () => {
     window.matchMedia = mm(false, true);
     pintar();
-    expect(hero().className).toContain('gsp-hero--listo');
-    expect(hero().className).not.toContain('gsp-hero--scroll');
+    expect(video().getAttribute('src')).toBe(VIDEO_HERO.srcMovil);
+    expect(video().getAttribute('poster')).toBe(VIDEO_HERO.posterMovil);
   });
 
-  it('con prefers-reduced-motion queda en estado final y sin seccion alta', () => {
+  it('cruzar el breakpoint no cambia la fuente ni el cuadro de una intro en curso', () => {
+    pintar();
+    const original = video();
+    window.matchMedia = mm(false, true);
+    enSegundo(7);
+    expect(video()).toBe(original);
+    expect(video().getAttribute('src')).toBe(VIDEO_HERO.src);
+    expect(video().getAttribute('poster')).toBe(VIDEO_HERO.poster);
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
+    fireEvent.ended(video());
+    esFinal();
+    expect(imagenFinal().getAttribute('src')).toBe(VIDEO_HERO.final);
+  });
+
+  it('el texto se oculta al inicio y entra cuando el video llega al negro', () => {
+    pintar();
+    expect(TITULO_EN_S).toBe(6.45);
+    expect(hero().className).not.toContain('gsp-hero--texto');
+    act(() => { enSegundo(3); });
+    expect(hero().className).not.toContain('gsp-hero--texto');
+    act(() => { enSegundo(6.5); });
+    expect(hero().className).toContain('gsp-hero--texto');
+    // sigue el video y el boton hasta que termina
+    expect(video()).toBeTruthy();
+    expect(saltar()).toBeTruthy();
+  });
+
+  it('al terminar se desmonta el video, con el cuadro ya cargado y el texto en la misma transición', () => {
+    pintar();
+    const cuadro = imagenFinal();
+    const titulo = screen.getByRole('heading', { level: 1 });
+    enSegundo(7);
+    fireEvent.ended(video());
+    esFinal();
+    expect(imagenFinal()).toBe(cuadro);
+    expect(cuadro.getAttribute('src')).toBe(VIDEO_HERO.final);
+    expect(screen.getByRole('heading', { level: 1 })).toBe(titulo);
+    expect(hero().classList.contains('gsp-hero--texto')).toBe(true);
+  });
+
+  it('bloquea clics bajo el texto oculto y aplica la entrada solo fuera de focus-within', () => {
+    const css = readFileSync(resolve(__dirname, '../catalog-pro/plantillas/gsp/gsp.css'), 'utf8');
+    expect(css).toContain('.gsp-hero__texto:not(:focus-within) .gsp-hero__acciones { pointer-events: none; }');
+    expect(css).toContain('.gsp-hero__texto:not(:focus-within) > :not(h1) { transition-duration: 500ms; transition-delay: 500ms; }');
+    expect(css).toContain('.gsp-hero__texto:focus-within::before { transition: none; }');
+    expect(css).toContain('animation: gsp-habilitar-acciones 1000ms step-end;');
+    expect(css).toContain('from { pointer-events: none; }');
+    expect(css).toContain('translateY(var(--ds-space-4))');
+    expect(css).not.toContain('gsp-hero--scroll');
+    expect(css).not.toContain('var(--p)');
+  });
+
+  it('espera hasta cinco segundos si el video nunca arranca', () => {
+    vi.useFakeTimers();
+    pintar();
+    act(() => vi.advanceTimersByTime(4999));
+    expect(video()).toBeTruthy();
+    act(() => vi.advanceTimersByTime(1));
+    esFinal();
+  });
+
+  it('si reproduce y se congela, sale a los 16 s desde el montaje y recupera el foco', () => {
+    vi.useFakeTimers();
+    pintar();
+    const titulo = screen.getByRole('heading', { level: 1 });
+    const foco = vi.spyOn(titulo, 'focus');
+    saltar().focus();
+    act(() => vi.advanceTimersByTime(4000));
+    fireEvent.playing(video());
+    act(() => vi.advanceTimersByTime(11999));
+    expect(video()).toBeTruthy();
+    act(() => vi.advanceTimersByTime(1));
+    esFinal();
+    expect(foco).toHaveBeenCalledWith({ preventScroll: true });
+    expect(document.activeElement).toBe(titulo);
+  });
+
+  it.each(['ended', 'error'])('recupera el foco en el h1 si Saltar intro lo tenía al recibir %s', (evento) => {
+    vi.useFakeTimers();
+    pintar();
+    const titulo = screen.getByRole('heading', { level: 1 });
+    const foco = vi.spyOn(titulo, 'focus');
+    saltar().focus();
+    fireEvent[evento](video());
+    esFinal();
+    expect(foco).toHaveBeenCalledWith({ preventScroll: true });
+    expect(document.activeElement).toBe(titulo);
+  });
+
+  it('limpia los temporizadores y el frame al desmontar una intro en curso', () => {
+    vi.useFakeTimers();
+    const programar = vi.spyOn(globalThis, 'setTimeout');
+    const cancelar = vi.spyOn(globalThis, 'clearTimeout');
+    const cuadro = vi.spyOn(window, 'requestAnimationFrame');
+    const cancelarCuadro = vi.spyOn(window, 'cancelAnimationFrame');
+    const { unmount } = render(<_GspHeroPozo animar />);
+    const timer = (ms) => programar.mock.results[programar.mock.calls.findIndex(([, espera]) => espera === ms)].value;
+    unmount();
+    expect(cancelar).toHaveBeenCalledWith(timer(5000));
+    expect(cancelar).toHaveBeenCalledWith(timer(16000));
+    expect(cancelarCuadro).toHaveBeenCalledWith(cuadro.mock.results[0].value);
+  });
+
+  it('Saltar intro se ve durante la intro y lleva al estado final con el foco en el titulo', () => {
+    pintar();
+    const boton = saltar();
+    expect(boton).toBeTruthy();
+    expect(boton.className).toContain('gsp-saltar-intro');
+    fireEvent.click(boton);
+    esFinal();
+    expect(imagenFinal().getAttribute('src')).toBe(VIDEO_HERO.final);
+    expect(imagenFinal().getAttribute('alt')).toBe('');
+    expect(document.activeElement.id).toBe('gsp-h1');
+  });
+
+  it('la intro se marca vista en la sesion: la segunda visita va directo al estado final', () => {
+    pintar();
+    expect(video()).toBeTruthy();
+    expect(window.sessionStorage.getItem(CLAVE_INTRO_VISTA)).toBe('1');
+    cleanup();
+    pintar();
+    esFinal();
+  });
+
+  it('si sessionStorage falla (Safari privado) la intro corre igual', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('SecurityError'); });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('SecurityError'); });
+    pintar();
+    expect(video()).toBeTruthy();
+  });
+
+  it('con prefers-reduced-motion no hay video: imagen del cuadro final y texto visible', () => {
     window.matchMedia = mm(true);
     pintar();
-    expect(hero().className).toContain('gsp-hero--listo');
-    expect(hero().className).not.toContain('gsp-hero--scroll');
-    expect(screen.queryByRole('link', { name: 'Saltar animación' })).toBeNull();
+    esFinal();
+    expect(hero().className).not.toContain('gsp-hero--texto');
+    expect(imagenFinal().getAttribute('src')).toBe(VIDEO_HERO.final);
+  });
+
+  it('termina al activar reduced-motion y no se reanuda al desactivarlo', () => {
+    const movimiento = new EventTarget();
+    vi.spyOn(movimiento, 'removeEventListener');
+    window.matchMedia.mockImplementation((q) => q.includes('prefers-reduced-motion') ? movimiento : { matches: false });
+    const cambiar = (matches) => act(() => movimiento.dispatchEvent(Object.assign(new Event('change'), { matches })));
+    pintar();
+    cambiar(false);
+    expect(video()).toBeTruthy();
+    cambiar(true);
+    esFinal();
+    expect(movimiento.removeEventListener).toHaveBeenCalledWith('change', expect.any(Function));
+    cambiar(false);
+    esFinal();
+  });
+
+  it('en telefono el estado final usa el cuadro vertical', () => {
+    window.matchMedia = mm(true, true);
+    pintar();
+    expect(imagenFinal().getAttribute('src')).toBe(VIDEO_HERO.finalMovil);
+  });
+
+  it('si play() se rechaza (iOS en modo ahorro) queda el estado final', async () => {
+    HTMLMediaElement.prototype.play.mockRejectedValue(new Error('NotAllowedError'));
+    await act(async () => { pintar(); });
+    esFinal();
+  });
+
+  it('si el video falla queda el estado final', () => {
+    pintar();
+    act(() => { fireEvent.error(video()); });
+    esFinal();
+  });
+
+  it('el foco en un CTA oculto revela todo de inmediato; con el texto ya visible no cambia nada', () => {
+    pintar();
+    act(() => { screen.getByRole('link', { name: 'Conocer Fausto Valve' }).focus(); });
+    esFinal();
+    cleanup();
+    window.sessionStorage.clear();
+    pintar();
+    act(() => { enSegundo(7); });
+    act(() => { screen.getByRole('link', { name: 'Contactar' }).focus(); });
+    expect(video()).toBeTruthy();
+    expect(hero().className).toContain('gsp-hero--texto');
   });
 
   it('con ?servicio= no hay hero y al volver al inicio queda en estado final', () => {
@@ -303,41 +493,31 @@ describe('plantilla gsp: hero guiado por el scroll', () => {
     expect(hero()).toBeNull();
     act(() => { window.history.replaceState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); });
     expect(hero().className).toContain('gsp-hero--listo');
+    expect(video()).toBeNull();
   });
 
   it('con #ancla en la URL queda en estado final', () => {
     window.history.replaceState({}, '', '/#contacto');
     pintar();
-    expect(hero().className).toContain('gsp-hero--listo');
+    esFinal();
   });
 
-  it('con la intro, la escena es el video: mudo, sin autoplay, loop ni controles, con la fuente de escritorio', () => {
+  it('un cambio de hash durante la intro muestra el cuadro final', () => {
     pintar();
-    const video = document.querySelector('.gsp-hero video');
-    expect(video).toBeTruthy();
-    expect(video.muted).toBe(true);
-    expect(video.hasAttribute('autoplay')).toBe(false);
-    expect(video.hasAttribute('loop')).toBe(false);
-    expect(video.hasAttribute('controls')).toBe(false);
-    // Sin <source media>: el que no coincide dispara error y React lo sube al onError del video.
-    expect(video.querySelectorAll('source')).toHaveLength(0);
-    expect(video.getAttribute('src')).toBe(VIDEO_HERO.src);
+    act(() => {
+      window.history.replaceState({}, '', '/#fausto');
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    esFinal();
   });
 
-  it('en telefono el video es el vertical', () => {
-    window.matchMedia = vi.fn().mockImplementation((q) => ({
-      matches: q.includes('max-width: 700px'), media: q,
-      addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {},
-    }));
-    pintar();
-    expect(document.querySelector('.gsp-hero video').getAttribute('src')).toBe(VIDEO_HERO.srcMovil);
-  });
-
-  it('sin la intro (reduced-motion) no se carga el video: queda la escena SVG en estado final', () => {
-    window.matchMedia = mm(true);
-    pintar();
-    expect(document.querySelector('video')).toBeNull();
-    expect(document.querySelector('.gsp-pozo svg')).toBeTruthy();
+  it('animar=false detiene la intro y volver a true no la reinicia', async () => {
+    const { rerender } = render(<_GspHeroPozo animar />);
+    expect(video()).toBeTruthy();
+    await act(async () => rerender(<_GspHeroPozo animar={false} />));
+    esFinal();
+    rerender(<_GspHeroPozo animar />);
+    esFinal();
   });
 
   it('la foto de campo esta en una franja debajo del hero, con su alt', () => {
@@ -345,37 +525,5 @@ describe('plantilla gsp: hero guiado por el scroll', () => {
     const franja = document.querySelector('.gsp-franja img');
     expect(franja.getAttribute('alt')).toMatch(/Operario de GSP Tecnole/);
     expect(hero().contains(franja)).toBe(false);
-  });
-});
-
-describe('plantilla gsp: mapeo puro de fases', () => {
-  it('progresoDeScroll: 0 al inicio, 1 al final, y 1 si la seccion no es mas alta que el escenario', () => {
-    expect(progresoDeScroll(72, 1920, 728)).toBe(0);
-    expect(progresoDeScroll(72 - (1920 - 728), 1920, 728)).toBe(1);
-    expect(progresoDeScroll(0, 700, 728)).toBe(1);
-  });
-
-  it('fasesDeProgreso respeta los tramos pedidos', () => {
-    const f0 = fasesDeProgreso(0);
-    expect(f0).toMatchObject({ chorro: 0, tinta: 0, h1: 0, bajada: 0, fondoPapel: 1, deslizar: 1 });
-    expect(fasesDeProgreso(0.2).chorro).toBeCloseTo(0.5, 5);
-    expect(fasesDeProgreso(0.35).chorro).toBe(1);
-    expect(fasesDeProgreso(0.5).tinta).toBeCloseTo(15 / 35, 5);
-    expect(fasesDeProgreso(0.7).fondoPapel).toBe(0);
-    expect(fasesDeProgreso(0.7).h1).toBe(0);
-    expect(fasesDeProgreso(0.8).h1).toBeCloseTo(0.5, 5);
-    expect(fasesDeProgreso(0.88).h1).toBe(1);
-    expect(fasesDeProgreso(0.95).bajada).toBe(1);
-    expect(fasesDeProgreso(1).torreOpacidad).toBeCloseTo(0.28, 5);
-    expect(fasesDeProgreso(0.08).deslizar).toBe(0);
-  });
-
-  it('gsp.css usa los mismos tramos que gspHeroFases.js', () => {
-    const css = readFileSync(resolve(__dirname, '../catalog-pro/plantillas/gsp/gsp.css'), 'utf8');
-    for (const k of ['chorro', 'tinta', 'fondo', 'torre', 'h1', 'bajada', 'deslizar']) {
-      const [a, b] = FASES[k];
-      const nombre = k === 'deslizar' ? 'desl' : k;
-      expect(css).toContain(`--t-${nombre}: clamp(0, calc((var(--p) - ${a.toFixed(2)}) / ${(b - a).toFixed(2)}), 1)`);
-    }
   });
 });

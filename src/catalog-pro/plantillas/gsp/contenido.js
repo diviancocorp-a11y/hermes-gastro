@@ -80,8 +80,8 @@ export const SERVICIOS = [
 
 export const FAUSTO = {
   nombre: "Fausto Valve",
-  lema: "Reanimar, Recuperar, Reinventar",
-  tecnologiaPropia: "Tecnología propia de GSP Tecnole",
+  titular: "Recuperación de producción en pozos maduros",
+  bajada: "Tecnología insignia de GSP Tecnole, de desarrollo propio y patentada, para optimizar la producción intermitente.",
   queEs:
     "Mecanismo patentado que optimiza la producción en pozos que ya no son económicamente rentables en yacimientos maduros. Abre y cierra el pozo de forma autónoma (producción intermitente) según la presión de línea y la presión de cabezal.",
   comoFunciona: [
@@ -97,11 +97,6 @@ export const FAUSTO = {
     "Resistente: acero AISI 304/316",
     "Se puede reinstalar en otros pozos",
   ],
-  beneficios: [
-    "Aumento de producción",
-    "Optimización de recursos",
-    "Disminución de producción diferida",
-  ],
   candidatos: [
     "Pozos que acumulan presión en cabezal",
     "Pozos con obstrucción en tubería",
@@ -110,11 +105,11 @@ export const FAUSTO = {
     "Producción de gas con ahogamiento por líquido",
   ],
   resultado: {
-    titulo: "Resultado real en campo",
-    lugar: "Pozo en yacimiento maduro, Venezuela",
+    titulo: "Caso de campo",
+    lugar: "Venezuela",
     destacados: [
-      { valor: "+20", unidad: "BPD", texto: "producción promedio de petróleo" },
-      { valor: "+358", unidad: "MPCD", texto: "producción promedio de gas" },
+      { valor: "+20", unidad: "BPD", texto: "Petróleo · promedio" },
+      { valor: "+358", unidad: "MPCD", texto: "Gas · promedio" },
     ],
     acumulado: { meses: 8, petroleo: "4.060 BP", gas: "85.740 MPC" },
     // Historial mensual de la presentacion (meses 1 y 2: antes de la instalacion).
@@ -129,13 +124,17 @@ export const FAUSTO = {
       { mes: 8, bpd: 17, mpc: 377 },
     ],
   },
-  requisitos: [
-    "Presión de cabezal mínima de 300 psi",
-    "Profundidad mínima de 5.000 ft",
-    "Pozos con caja de choque",
-    "Punto de conexión para manómetro en cabezal y línea de producción",
-    "Facilidades de prueba y medición",
-  ],
+  requisitos: {
+    valores: [
+      { etiqueta: "Presión mínima de cabezal", valor: "300 psi" },
+      { etiqueta: "Profundidad mínima", valor: "5.000 ft" },
+    ],
+    campo: [
+      "Caja de choque",
+      "Punto de conexión para manómetro en cabezal y línea de producción",
+      "Facilidades de prueba y medición",
+    ],
+  },
   despliegue: [
     "Levantamiento técnico",
     "Simulación",
@@ -146,6 +145,7 @@ export const FAUSTO = {
   ],
   seguimiento: {
     titulo: "Seguimiento mensual",
+    frecuencia: "Mensual",
     pasos: [
       { titulo: "Revisión", texto: "Revisión mensual del funcionamiento de la Fausto Valve." },
       { titulo: "Recalibración", texto: "Reajuste de los parámetros de operación cuando hace falta, para mantener el mayor caudal." },

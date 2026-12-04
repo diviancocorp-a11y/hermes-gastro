@@ -11,6 +11,30 @@
 
 ---
 
+## 4/dic/2026 — GSP Tecnole: intro automática y Fausto Valve
+
+Ricky eligió la opción B en Claude: video automático en la primera carga,
+desplazamiento libre y cuadro de noche al terminar. El material y el avance
+de Claude se integraron en `claude/gsp-tecnole`. Solo cambia la plantilla
+exclusiva de GSP. La tanda incluye la portada oscura, la ficha técnica y
+Fausto Valve antes de los servicios. No precisa migraciones ni un nuevo deploy
+de funciones.
+
+- La intro dura 9,04 s. El título entra al llegar al negro y se puede saltar.
+  Sin reproducción se usa el último cuadro, que también se muestra en visitas
+  siguientes de la misma sesión y con movimiento reducido.
+- En producción antes del cambio, el tramo animado medía 1.688 px en una
+  pantalla de 390 × 844 y 1.920 px en una de 1280 × 800. El nuevo hero ocupa
+  una pantalla y deja libre el desplazamiento desde el arranque.
+- Los MP4 pesan 1,73 MB y 0,92 MB (antes 3,61 MB y 1,56 MB para el corte
+  fotorrealista con scroll). Las fuentes de vídeo quedan locales en
+  `platform/brand/gsp-hero/`. La exportación y la reproducción están descritas
+  en `src/catalog-pro/plantillas/gsp/LEEME.md`.
+- Las confirmaciones del cliente sobre contacto, nombre del pozo y gravedad
+  API siguen en `PENDIENTES_DE_CONFIRMAR` de `contenido.js`.
+
+---
+
 ## 6/nov/2026 — Cobro recurrente con Mercado Pago: decisiones (Claude)
 
 Sin codigo todavia. Via y decisiones de Ricky en `docs/plataforma/COBRO-SUSCRIPCION.md`:

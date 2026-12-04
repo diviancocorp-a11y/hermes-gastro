@@ -5,8 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { CONTACTO, SERVICIOS } from "./contenido";
 import { OPCION_FAUSTO, OPCION_OTRO, armarTexto, urlWhatsapp } from "./gspContactoUtil";
 
-export default function GspContacto({ numero, servicioInicial = "", titulo = "Contacto", nivel = 2 }) {
+export default function GspContacto({ numero, servicioInicial = "", titulo = "Contacto", nivel = 2, servicio, alCambiarServicio }) {
   const [v, setV] = useState({ nombre: "", empresa: "", telefono: "", servicio: servicioInicial, mensaje: "" });
+  const servicioElegido = servicio ?? v.servicio;
   const [errores, setErrores] = useState({});
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState("");
@@ -30,7 +31,7 @@ export default function GspContacto({ numero, servicioInicial = "", titulo = "Co
     const primero = ["nombre", "mensaje"].find((k) => err[k]);
     if (primero) { form.elements.namedItem(primero)?.focus(); return; }
     setEnviando(true);
-    const url = urlWhatsapp(numero, armarTexto({ ...v, servicio: v.servicio || OPCION_OTRO }));
+    const url = urlWhatsapp(numero, armarTexto({ ...v, servicio: servicioElegido || OPCION_OTRO }));
     window.open(url, "_blank", "noopener,noreferrer");
     setAviso(url);
     timer.current = setTimeout(() => setEnviando(false), 3000);
@@ -39,10 +40,10 @@ export default function GspContacto({ numero, servicioInicial = "", titulo = "Co
   const H = `h${nivel}`;
   const mostrar = CONTACTO.horario;
   return (
-    <section className="gsp-contacto" id="contacto" aria-labelledby="contacto-h">
+    <section className="cp-root gsp-contacto" id="contacto" aria-labelledby="contacto-h">
       <div className="gsp-wrap gsp-contacto__grid">
         <div className="gsp-contacto__form">
-          <H id="contacto-h" className="gsp-h2">{titulo}</H>
+          <H id="contacto-h" className="gsp-h2" tabIndex={-1}>{titulo}</H>
           <form onSubmit={enviar} noValidate>
             <div className="gsp-campo">
               <label htmlFor="gsp-nombre">Nombre (obligatorio)</label>
@@ -64,7 +65,7 @@ export default function GspContacto({ numero, servicioInicial = "", titulo = "Co
             </div>
             <div className="gsp-campo">
               <label htmlFor="gsp-servicio">Servicio de interés</label>
-              <select id="gsp-servicio" name="servicio" value={v.servicio} onChange={cambia("servicio")}>
+              <select id="gsp-servicio" name="servicio" value={servicioElegido} onChange={alCambiarServicio ? (e) => alCambiarServicio(e.target.value) : cambia("servicio")}>
                 <option value="">Seleccione un servicio</option>
                 {SERVICIOS.map((s) => <option key={s.slug} value={s.titulo}>{s.titulo}</option>)}
                 <option value={OPCION_FAUSTO}>{OPCION_FAUSTO}</option>
