@@ -40,7 +40,7 @@ export default function GspContacto({ numero, servicioInicial = "", titulo = "Co
   const H = `h${nivel}`;
   const mostrar = CONTACTO.horario;
   return (
-    <section className="gsp-contacto" id="contacto" aria-labelledby="contacto-h">
+    <section className="cp-root gsp-contacto" id="contacto" aria-labelledby="contacto-h">
       <div className="gsp-wrap gsp-contacto__grid">
         <div className="gsp-contacto__form">
           <H id="contacto-h" className="gsp-h2" tabIndex={-1}>{titulo}</H>

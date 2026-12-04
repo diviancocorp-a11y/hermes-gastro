@@ -15,8 +15,8 @@ import { numeroWhatsapp, OPCION_FAUSTO } from "./gspContactoUtil";
 const FICHA_FAUSTO = "ficha-fausto";
 
 const NAV = [
-  { id: "servicios", texto: "Servicios" },
   { id: "fausto", texto: "Fausto Valve" },
+  { id: "servicios", texto: "Servicios" },
   { id: "equipo", texto: "Equipo" },
   { id: "contacto", texto: "Contacto" },
 ];
@@ -107,7 +107,7 @@ export default function PlantillaGsp({ settings = {} }) {
     };
   }, [menu]);
 
-  // Tras navegar: scroll arriba (o a la ancla) y foco al h1.
+  // Tras navegar: scroll al destino y foco al encabezado correspondiente.
   useEffect(() => {
     const p = pendiente.current;
     if (!p) return;
@@ -115,7 +115,9 @@ export default function PlantillaGsp({ settings = {} }) {
     const destino = p.ancla ? document.getElementById(p.ancla) : null;
     if (destino) {
       destino.scrollIntoView?.();
-      if (p.ancla === "contacto") document.getElementById("contacto-h")?.focus({ preventScroll: true });
+      if (p.ancla === "contacto" || p.ancla === "fausto") {
+        document.getElementById(`${p.ancla}-h`)?.focus({ preventScroll: true });
+      }
     } else {
       try { window.scrollTo(0, 0); } catch { /* jsdom */ }
       tituloRef.current?.focus({ preventScroll: true });
@@ -198,6 +200,8 @@ export default function PlantillaGsp({ settings = {} }) {
         ) : (
           <>
             <GspHeroPozo animar={intro} tituloRef={tituloRef} />
+            <GspFausto evaluacion={evaluacion} ficha={ficha} prioridadFoto={window.location.hash === "#fausto"} />
+
             <div className="gsp-franja">
               <Foto nombre="campo-operario" />
             </div>
@@ -220,8 +224,6 @@ export default function PlantillaGsp({ settings = {} }) {
                 </ul>
               </div>
             </section>
-
-            <GspFausto evaluacion={evaluacion} ficha={ficha} prioridadFoto={window.location.hash === "#fausto"} />
 
             <section id="equipo" className="gsp-equipo" aria-labelledby="equipo-h">
               <div className="gsp-wrap">

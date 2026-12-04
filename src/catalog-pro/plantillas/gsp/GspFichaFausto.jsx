@@ -32,6 +32,7 @@ export default function GspFichaFausto({ tituloRef, volver, evaluacion }) {
                 {FAUSTO.requisitos.valores.map(({ etiqueta, valor }) => (
                   <div key={etiqueta}><dt>{etiqueta}</dt><dd>{valor}</dd></div>
                 ))}
+                <div><dt>Seguimiento</dt><dd>{FAUSTO.seguimiento.frecuencia}</dd></div>
               </dl>
               <h3>Verificación en campo</h3>
               <Lista items={FAUSTO.requisitos.campo} />

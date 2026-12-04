@@ -81,7 +81,7 @@ export const SERVICIOS = [
 export const FAUSTO = {
   nombre: "Fausto Valve",
   titular: "Recuperación de producción en pozos maduros",
-  bajada: "Tecnología patentada de GSP Tecnole. La desarrollamos y fabricamos para optimizar la producción intermitente.",
+  bajada: "Tecnología insignia de GSP Tecnole, de desarrollo propio y patentada, para optimizar la producción intermitente.",
   queEs:
     "Mecanismo patentado que optimiza la producción en pozos que ya no son económicamente rentables en yacimientos maduros. Abre y cierra el pozo de forma autónoma (producción intermitente) según la presión de línea y la presión de cabezal.",
   comoFunciona: [
@@ -145,6 +145,7 @@ export const FAUSTO = {
   ],
   seguimiento: {
     titulo: "Seguimiento mensual",
+    frecuencia: "Mensual",
     pasos: [
       { titulo: "Revisión", texto: "Revisión mensual del funcionamiento de la Fausto Valve." },
       { titulo: "Recalibración", texto: "Reajuste de los parámetros de operación cuando hace falta, para mantener el mayor caudal." },

@@ -232,7 +232,7 @@ export default function GspHeroPozo({ animar, tituloRef }) {
             <h1 id="gsp-h1" ref={tituloRef} tabIndex={-1}>{EMPRESA.experiencia}</h1>
             <p className="gsp-hero__bajada">{EMPRESA.bajada}</p>
             <div className="gsp-hero__acciones">
-              <a className="gsp-btn gsp-btn--vivo" href="#servicios">Ver servicios</a>
+              <a className="gsp-btn gsp-btn--vivo" href="#fausto">Conocer Fausto Valve</a>
               <a className="gsp-btn gsp-btn--blanco" href="#contacto">Contactar</a>
             </div>
           </div>

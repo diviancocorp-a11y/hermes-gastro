@@ -11,7 +11,7 @@ export default function GspFausto({ evaluacion, ficha, prioridadFoto }) {
       <div className="gsp-fausto__portada">
         <div className="gsp-wrap gsp-fausto__portada-grid">
           <div className="gsp-fausto__presentacion">
-            <h2 id="fausto-h">
+            <h2 id="fausto-h" tabIndex={-1}>
               <span className="gsp-fausto__nombre" translate="no">
                 <Foto nombre="fausto-fenix" />
                 {FAUSTO.nombre}

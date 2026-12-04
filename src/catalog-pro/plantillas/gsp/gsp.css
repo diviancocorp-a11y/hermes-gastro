@@ -92,7 +92,7 @@
 .plantilla-gsp .gsp-logo { display: flex; align-items: center; min-height: var(--g-touch); flex: none; }
 .plantilla-gsp .gsp-logo img { width: clamp(138px, 17vw, 184px); }
 .plantilla-gsp .gsp-menu-btn {
-  min-height: 44px; min-width: 44px; padding: 0 20px; border: 0; border-radius: 0;
+  min-height: var(--g-touch); min-width: 44px; padding: 0 20px; border: 0; border-radius: 0;
   background: var(--g-tinta); color: var(--g-papel); font-family: var(--g-texto); font-weight: 700; font-size: 1rem; cursor: pointer;
 }
 .plantilla-gsp .gsp-nav { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--g-tinta); padding: 8px var(--g-gut) 24px; }

@@ -26,6 +26,16 @@ describe('plantilla gsp: inicio', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
+  it('destaca Fausto inmediatamente después del hero', () => {
+    pintar();
+    const hero = document.querySelector('.gsp-hero');
+    const fausto = document.getElementById('fausto');
+    expect(hero.nextElementSibling).toBe(fausto);
+    expect(fausto.nextElementSibling.className).toBe('gsp-franja');
+    expect(within(hero).getByRole('link', { name: 'Conocer Fausto Valve' }).getAttribute('href')).toBe('#fausto');
+    expect(document.getElementById('contacto').classList.contains('cp-root')).toBe(true);
+  });
+
   it('lista los 5 servicios con enlace real ?servicio=<slug>', () => {
     pintar();
     const seccion = document.getElementById('servicios');
@@ -59,6 +69,7 @@ describe('plantilla gsp: ficha Fausto', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Fausto Valve' })).toBeTruthy();
     expect(screen.getByText('300 psi')).toBeTruthy();
     expect(screen.getByText('5.000 ft')).toBeTruthy();
+    expect(screen.getByText('Mensual', { exact: true })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Seguimiento mensual' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Descargar PDF' }).getAttribute('download')).toBe('fausto-valve-ficha-tecnica.pdf');
     fireEvent.click(screen.getByRole('button', { name: 'Imprimir / Guardar PDF' }));
@@ -66,6 +77,7 @@ describe('plantilla gsp: ficha Fausto', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Volver a Fausto Valve' }));
     expect(window.location.search).toBe('?tenant=gsptecnole');
     expect(window.location.hash).toBe('#fausto');
+    expect(document.activeElement.id).toBe('fausto-h');
   });
 
   it('preselecciona Fausto en contacto desde la portada y la ficha', () => {
@@ -290,7 +302,7 @@ describe('plantilla gsp: hero guiado por el scroll', () => {
     const scrollTo = vi.fn();
     window.scrollTo = scrollTo;
     pintar();
-    act(() => { screen.getByRole('link', { name: 'Ver servicios' }).focus(); });
+    act(() => { screen.getByRole('link', { name: 'Conocer Fausto Valve' }).focus(); });
     expect(scrollTo).toHaveBeenCalledTimes(1);
     const destino = scrollTo.mock.calls[0][1];
     expect(destino).toBeCloseTo(window.scrollY + (top - ALTO_HEADER_PX) + (ALTO - (VH - ALTO_HEADER_PX)), 0);
