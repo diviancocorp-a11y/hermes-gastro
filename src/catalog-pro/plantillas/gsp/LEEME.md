@@ -24,9 +24,10 @@ la usa el tenant `gsptecnole` (ver `PLANTILLAS_EXCLUSIVAS`).
 
 ## Hero con torre de perforación (intro automática)
 
-`GspHeroPozo.jsx` ocupa una pantalla y deja que la página se desplace libremente.
-El video se reproduce al cargar, una vez por sesión, silenciado, en línea,
-sin bucle ni controles.
+`GspHeroPozo.jsx` ocupa una pantalla. El video se reproduce al cargar, una
+vez por sesión, silenciado, en línea y sin bucle. Mientras corre, la portada
+permanece arriba. «Saltar intro» desbloquea el desplazamiento, igual que el
+final del video o una salida de respaldo.
 `PlantillaGsp.jsx` habilita la intro al entrar arriba de la portada, sin ancla
 y con el movimiento permitido. Los enlaces de detalle (`?servicio=<slug>`)
 abren su propia vista. Al volver del detalle o navegar con Atrás/Adelante,
@@ -38,9 +39,10 @@ arriba de la portada sin ancla. Para ver directamente la portada estática,
 abrirla con un ancla o activar `prefers-reduced-motion: reduce`.
 
 «Saltar intro» muestra el último cuadro como imagen, revela el texto y lleva
-el foco al título. También se usa el estado estático si el texto todavía
-oculto recibe foco, si `play()` falla, si cambia el ancla o se activa el
-movimiento reducido. También se usa si pasan 5 s sin que el video arranque
+el foco al título. Durante la intro, la navegación y las acciones del catálogo
+se habilitan al terminar o al saltar. El estado estático también se usa si
+`play()` falla, si cambia el ancla, si se activa el movimiento reducido,
+si pasan 5 s sin que el video arranque
 o si la intro sigue activa a los 16 s. Al terminar, el video se retira y deja
 visible la imagen del último cuadro, que se carga desde el principio. Si el
 botón tenía foco al desaparecer, el foco pasa al título.

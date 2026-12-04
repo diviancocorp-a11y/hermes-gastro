@@ -4,7 +4,7 @@ import _PlantillaGsp from '../catalog-pro/plantillas/gsp/PlantillaGsp';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { CONTACTO, EMPRESA, SERVICIOS } from '../catalog-pro/plantillas/gsp/contenido';
-import _GspHeroPozo, { CLAVE_INTRO_VISTA, TITULO_EN_S, VIDEO_HERO } from '../catalog-pro/plantillas/gsp/GspHeroPozo';
+import { CLAVE_INTRO_VISTA, TITULO_EN_S, VIDEO_HERO } from '../catalog-pro/plantillas/gsp/GspHeroPozo';
 
 const pintar = (settings = { whatsapp: '+58 412 555 01 02' }) => render(<_PlantillaGsp settings={settings} />);
 
@@ -12,6 +12,7 @@ beforeEach(() => {
   window.history.replaceState({}, '', '/');
   window.scrollTo = vi.fn();
   window.sessionStorage.clear();
+  window.sessionStorage.setItem(CLAVE_INTRO_VISTA, '1');
   // jsdom no implementa play(): el hero lo pide al montar la intro.
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
 });
@@ -32,7 +33,7 @@ describe('plantilla gsp: inicio', () => {
     pintar();
     const hero = document.querySelector('.gsp-hero');
     const fausto = document.getElementById('fausto');
-    expect(hero.nextElementSibling).toBe(fausto);
+    expect(hero.nextElementSibling.firstElementChild).toBe(fausto);
     expect(fausto.nextElementSibling.className).toBe('gsp-franja');
     expect(within(hero).getByRole('link', { name: 'Conocer Fausto Valve' }).getAttribute('href')).toBe('#fausto');
     expect(document.getElementById('contacto').classList.contains('cp-root')).toBe(true);
@@ -249,7 +250,10 @@ describe('plantilla gsp: hero con intro automatica', () => {
     matches: (reduce && q.includes('prefers-reduced-motion')) || (movil && q.includes('max-width: 700px')), media: q,
     addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {},
   }));
-  beforeEach(() => { window.matchMedia = mm(false); });
+  beforeEach(() => {
+    window.matchMedia = mm(false);
+    window.sessionStorage.removeItem(CLAVE_INTRO_VISTA);
+  });
   afterEach(() => { delete window.matchMedia; vi.useRealTimers(); });
 
   const hero = () => document.querySelector('.gsp-hero');
@@ -266,6 +270,8 @@ describe('plantilla gsp: hero con intro automatica', () => {
     expect(hero().className).toContain('gsp-hero--listo');
     expect(hero().className).not.toContain('gsp-hero--intro');
     expect(saltar()).toBeNull();
+    expect(document.querySelector('.plantilla-gsp [inert]')).toBeNull();
+    expect(document.querySelector('.gsp-salto').hidden).toBe(false);
   };
 
   it('el h1 y la bajada estan en el DOM desde el primer render, sin aria-hidden; la escena es decorativa', () => {
@@ -342,13 +348,10 @@ describe('plantilla gsp: hero con intro automatica', () => {
     expect(hero().classList.contains('gsp-hero--texto')).toBe(true);
   });
 
-  it('bloquea clics bajo el texto oculto y aplica la entrada solo fuera de focus-within', () => {
+  it('conserva la entrada escalonada del texto e interrumpe la transición al recibir foco', () => {
     const css = readFileSync(resolve(__dirname, '../catalog-pro/plantillas/gsp/gsp.css'), 'utf8');
-    expect(css).toContain('.gsp-hero__texto:not(:focus-within) .gsp-hero__acciones { pointer-events: none; }');
-    expect(css).toContain('.gsp-hero__texto:not(:focus-within) > :not(h1) { transition-duration: 500ms; transition-delay: 500ms; }');
+    expect(css).toContain('.gsp-hero--intro.gsp-hero--texto .gsp-hero__texto:not(:focus-within) > :not(h1) { transition-duration: 500ms; transition-delay: 500ms; }');
     expect(css).toContain('.gsp-hero__texto:focus-within::before { transition: none; }');
-    expect(css).toContain('animation: gsp-habilitar-acciones 1000ms step-end;');
-    expect(css).toContain('from { pointer-events: none; }');
     expect(css).toContain('translateY(var(--ds-space-4))');
     expect(css).not.toContain('gsp-hero--scroll');
     expect(css).not.toContain('var(--p)');
@@ -397,9 +400,10 @@ describe('plantilla gsp: hero con intro automatica', () => {
     const cancelar = vi.spyOn(globalThis, 'clearTimeout');
     const cuadro = vi.spyOn(window, 'requestAnimationFrame');
     const cancelarCuadro = vi.spyOn(window, 'cancelAnimationFrame');
-    const { unmount } = render(<_GspHeroPozo animar />);
+    const { unmount } = pintar();
     const timer = (ms) => programar.mock.results[programar.mock.calls.findIndex(([, espera]) => espera === ms)].value;
     unmount();
+    expect(hero()).toBeNull();
     expect(cancelar).toHaveBeenCalledWith(timer(5000));
     expect(cancelar).toHaveBeenCalledWith(timer(16000));
     expect(cancelarCuadro).toHaveBeenCalledWith(cuadro.mock.results[0].value);
@@ -474,17 +478,18 @@ describe('plantilla gsp: hero con intro automatica', () => {
     esFinal();
   });
 
-  it('el foco en un CTA oculto revela todo de inmediato; con el texto ya visible no cambia nada', () => {
+  it('solo deja Saltar intro disponible hasta que termina el video, incluso con el título visible', () => {
     pintar();
-    act(() => { screen.getByRole('link', { name: 'Conocer Fausto Valve' }).focus(); });
+    const disponibles = () => [...document.querySelectorAll(
+      '.plantilla-gsp :is(a[href], button, input, select, textarea, summary, [tabindex])',
+    )].filter((elemento) => !elemento.closest('[inert], [hidden]'));
+    expect(disponibles()).toEqual([saltar()]);
+    enSegundo(7);
+    expect(disponibles()).toEqual([saltar()]);
+    fireEvent.ended(video());
     esFinal();
-    cleanup();
-    window.sessionStorage.clear();
-    pintar();
-    act(() => { enSegundo(7); });
-    act(() => { screen.getByRole('link', { name: 'Contactar' }).focus(); });
-    expect(video()).toBeTruthy();
-    expect(hero().className).toContain('gsp-hero--texto');
+    expect(disponibles()).toContain(screen.getByRole('link', { name: 'Conocer Fausto Valve' }));
+    expect(disponibles()).toContain(screen.getByRole('link', { name: 'Saltar al contenido' }));
   });
 
   it('con ?servicio= no hay hero y al volver al inicio queda en estado final', () => {
@@ -502,22 +507,25 @@ describe('plantilla gsp: hero con intro automatica', () => {
     esFinal();
   });
 
-  it('un cambio de hash durante la intro muestra el cuadro final', () => {
+  it('un cambio de hash libera la intro y vuelve a llevar al ancla al quedar disponible', () => {
     pintar();
+    const fausto = document.getElementById('fausto');
+    fausto.scrollIntoView = vi.fn(() => expect(hero().classList.contains('gsp-hero--intro')).toBe(false));
     act(() => {
       window.history.replaceState({}, '', '/#fausto');
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     });
     esFinal();
+    expect(fausto.scrollIntoView).toHaveBeenCalledOnce();
+    expect(document.activeElement.id).toBe('fausto-h');
   });
 
-  it('animar=false detiene la intro y volver a true no la reinicia', async () => {
-    const { rerender } = render(<_GspHeroPozo animar />);
+  it('Atrás o Adelante durante la intro libera el documento sin reiniciar el video', () => {
+    pintar();
     expect(video()).toBeTruthy();
-    await act(async () => rerender(<_GspHeroPozo animar={false} />));
+    act(() => window.dispatchEvent(new PopStateEvent('popstate')));
     esFinal();
-    rerender(<_GspHeroPozo animar />);
-    esFinal();
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 
   it('la foto de campo esta en una franja debajo del hero, con su alt', () => {
