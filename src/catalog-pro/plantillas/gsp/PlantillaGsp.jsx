@@ -41,12 +41,14 @@ function leerInteres() {
   return new URLSearchParams(window.location.search).get("interes") === "fausto" ? OPCION_FAUSTO : "";
 }
 
-// La intro del hero (avanza con el scroll) corre solo si la carga entra arriba de todo, en el inicio,
-// sin #ancla y sin pedir menos movimiento. Volver desde el detalle ya no la repite.
+// La intro del hero (video que se reproduce solo) corre solo si la carga entra arriba de todo, en el
+// inicio, sin #ancla y sin pedir menos movimiento. Volver desde el detalle ya no la repite, y
+// GspHeroPozo la saltea si ya se vio en la sesion. El alto chico ya no la apaga: el hero mide una
+// pantalla y el contenido crece si no entra.
 function puedeAnimarIntro() {
   try {
     if (leerSlug() || window.location.hash || window.scrollY > 2) return false;
-    if (typeof window.matchMedia === "function" && (window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.matchMedia("(max-height: 600px)").matches)) return false;
+    if (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
     return true;
   } catch { return false; }
 }

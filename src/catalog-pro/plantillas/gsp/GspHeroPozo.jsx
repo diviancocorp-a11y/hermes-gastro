@@ -1,38 +1,55 @@
 // src/catalog-pro/plantillas/gsp/GspHeroPozo.jsx
-// Hero de la portada: una torre de perforacion terrestre expulsa un chorro de petroleo que
-// tine de negro el hero; recien ahi aparece el titulo. La animacion avanza con el SCROLL
-// (no con un reloj): la seccion es alta y el escenario queda sticky. Un solo camino en JS
-// (scroll pasivo + rAF) escribe --p en la raiz y el CSS mapea las fases con calc/clamp.
-// Al volver hacia arriba se rebobina. Scroll nativo, sin preventDefault.
+// Hero de la portada: un video de la torre de perforacion (erupcion, el crudo pega en la
+// lente, negro, torre de noche) que se reproduce SOLO al cargar, una vez por sesion. La
+// seccion mide una pantalla y la pagina se scrollea libre mientras corre. El titulo entra
+// en el negro del video (TITULO_EN_S); bajada y acciones, medio segundo despues.
 //
 // El h1, la bajada y los CTAs estan en el DOM desde el primer render. Sin la intro
-// (reduced-motion, ?servicio=, #ancla, volver del detalle, sin JS) el CSS base ya es el
-// estado final: una pantalla, negro, torre tenue, texto visible.
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+// (reduced-motion, ?servicio=, #ancla, volver del detalle, intro ya vista, play() rechazado,
+// error del video) el hero queda en su estado final: el ultimo cuadro como imagen y el
+// texto visible. Si VIDEO_HERO es null, la escena SVG hace de respaldo.
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EMPRESA } from "./contenido";
-import { ALTO_HEADER_PX, FASES, progresoDeScroll } from "./gspHeroFases";
 import videoEscritorio from "./assets/hero-pozo-16x9.mp4";
 import videoMovil from "./assets/hero-pozo-9x16.mp4";
 import posterEscritorio from "./assets/hero-pozo-poster-16x9.webp";
 import posterMovil from "./assets/hero-pozo-poster-9x16.webp";
+import finalEscritorio from "./assets/hero-pozo-final-16x9.webp";
+import finalMovil from "./assets/hero-pozo-final-9x16.webp";
 
-// Video de la escena (reemplaza al SVG). Forma: { src, srcMovil, poster, posterMovil } | null.
-// Se "scrubea" con el scroll: currentTime = p * duration. Fotorrealista (Gemini + Kling en
-// fal); el movil es un recorte del mismo 16:9. Como se hizo y como codificarlo, en LEEME.md.
+// Video de la escena. Forma: { src, srcMovil, poster, posterMovil, final, finalMovil } | null.
+// poster = primer cuadro; final = ultimo cuadro (torre de noche), el estado final sin video.
+// Fotorrealista (Gemini + Kling en fal); el movil es un recorte del mismo 16:9. Ver LEEME.md.
 export const VIDEO_HERO = {
   src: videoEscritorio,
   srcMovil: videoMovil,
   poster: posterEscritorio,
   posterMovil,
+  final: finalEscritorio,
+  finalMovil,
 };
 
-// Torre de perforacion terrestre generica (viewBox 200 x 400, suelo en y=380).
+// Atado a la edicion del video: el negro puro va de 6,45 a 6,75 s. Si se reedita, mover esto.
+export const TITULO_EN_S = 6.45;
+// Si el video no arranca en este tiempo (red lenta), se pasa al estado final.
+const ESPERA_ARRANQUE_MS = 5000;
+// Plazo desde el montaje, incluso si el video llega a reproducirse y se congela.
+const LIMITE_INTRO_MS = 16000;
+export const CLAVE_INTRO_VISTA = "gsp-intro-vista";
+
+function introVista() {
+  try { return window.sessionStorage.getItem(CLAVE_INTRO_VISTA) === "1"; } catch { return false; }
+}
+function marcarIntroVista() {
+  try { window.sessionStorage.setItem(CLAVE_INTRO_VISTA, "1"); } catch { /* Safari privado */ }
+}
+
+// Torre de perforacion terrestre generica (viewBox 200 x 400, suelo en y=380). Solo respaldo sin video.
 const SUELO = 380;
 const PISO = 340; // mesa de perforacion
 const CORONA = 60;
 const xi = (y) => 72 + (20 * (PISO - y)) / (PISO - CORONA); // pata izquierda del mastil
 const NIVELES = [340, 300, 262, 226, 192, 160, 130, 102, 78, 60];
-const PUNTO_JET = 46; // y de la boca del chorro (sobre el bloque corona)
 
 function celosia() {
   const d = [];
@@ -64,21 +81,10 @@ const FINO = [
   "M18 380 L18 352 L52 352 L52 380 M14 352 L56 352 M26 380 L26 364 L36 364 L36 380 M41 358 L47 358 L47 364 L41 364 Z", // caseta
 ].join(" ");
 
-const GOTAS = [4.5, 5, 3.5, 4, 3.5, 4];
-
-// La tinta es un div redondo (lo compone la GPU) y va en GspHeroPozo; el SVG trae torre, chorro y gotas.
-// Capa visual de la escena en SVG inline (sin imagenes ni librerias). Intercambiable por video.
+// Escena SVG inline, quieta: torre tenue sobre la tinta. Solo se usa si VIDEO_HERO es null.
 function EscenaSvg() {
   return (
     <svg className="gsp-pozo__svg" viewBox="0 0 200 400" preserveAspectRatio="xMidYMax meet" focusable="false">
-      <g className="gsp-pozo__chorro">
-        <path d="M95 46 C96 -2 92 -52 97 -102 C99 -132 92 -152 100 -190 C108 -152 101 -132 103 -102 C108 -52 104 -2 105 46 Z" />
-        <path d="M97 44 C80 -12 60 -62 40 -88 C62 -50 84 2 101 46 Z" />
-        <path d="M103 44 C120 -12 140 -62 160 -88 C138 -50 116 2 99 46 Z" />
-      </g>
-      {GOTAS.map((r, i) => (
-        <circle key={i} className="gsp-pozo__gota" cx="100" cy={PUNTO_JET - 4} r={r} />
-      ))}
       <g className="gsp-pozo__torre">
         <path d={CELOSIA} />
         <path className="gsp-pozo__fuerte" d={FUERTE} />
@@ -90,144 +96,124 @@ function EscenaSvg() {
 
 const esMovil = () => typeof window.matchMedia === "function" && window.matchMedia("(max-width: 700px)").matches;
 
-const headerPx = (el) => parseFloat(getComputedStyle(el).getPropertyValue("--g-header")) || ALTO_HEADER_PX;
-
 export default function GspHeroPozo({ animar, tituloRef }) {
-  const [permitido] = useState(Boolean(animar)); // la intro se decide al montar y no cambia
-  const [cabe, setCabe] = useState(true); // el contenido entra en el escenario fijo
+  const [enIntro, setEnIntro] = useState(() => Boolean(animar && VIDEO_HERO && !introVista()));
   const [textoVisible, setTextoVisible] = useState(false);
-  const [videoFallo, setVideoFallo] = useState(false);
-  const porScroll = permitido && cabe;
-  const heroRef = useRef(null);
-  const escenarioRef = useRef(null);
-  const grillaRef = useRef(null);
-  const objetivoRef = useRef(null);
+  // Una misma variante para video, póster y cuadro final durante todo el montaje.
+  const [movil] = useState(esMovil);
   const videoRef = useRef(null);
-  const pRef = useRef(permitido ? 0 : 1);
-  const ultimoRef = useRef(-1);
-  const aplicarRef = useRef(null);
-  const conVideo = porScroll && Boolean(VIDEO_HERO) && !videoFallo;
+  const saltarRef = useRef(null);
+  const enfocarTituloRef = useRef(false);
 
-  // Con alto chico (laptop baja, telefono apaisado) el contenido no entra en el escenario fijo:
-  // se apaga el modo scroll y queda el estado final. Se reevalua en cada resize.
+  const aFinal = useCallback(() => {
+    if (saltarRef.current && document.activeElement === saltarRef.current) {
+      enfocarTituloRef.current = true;
+    }
+    setTextoVisible(true);
+    setEnIntro(false);
+  }, []);
+
   useLayoutEffect(() => {
-    if (!permitido) return undefined;
-    const medir = () => {
-      const el = heroRef.current;
-      if (!el) return;
-      const corto = typeof window.matchMedia === "function" && window.matchMedia("(max-height: 600px)").matches;
-      let ok = !corto;
-      const g = grillaRef.current;
-      const esc = escenarioRef.current;
-      if (ok && g && g.offsetHeight + 112 > window.innerHeight - headerPx(el)) ok = false;
-      if (ok && esc && esc.scrollHeight > esc.clientHeight + 1) ok = false;
-      setCabe(ok);
-    };
-    medir();
-    window.addEventListener("resize", medir);
-    return () => window.removeEventListener("resize", medir);
-  }, [permitido]);
+    if (enIntro || !enfocarTituloRef.current) return;
+    enfocarTituloRef.current = false;
+    tituloRef?.current?.focus({ preventScroll: true });
+  }, [enIntro, tituloRef]);
 
   useEffect(() => {
-    if (!porScroll) return undefined;
-    const el = heroRef.current;
-    let raf = 0;
-    let programado = false;
-    const aplicar = () => {
-      programado = false;
-      const r = el.getBoundingClientRect();
-      const hdr = headerPx(el);
-      const esc = escenarioRef.current;
-      const p = progresoDeScroll(r.top, r.height, (esc && esc.offsetHeight) || window.innerHeight - hdr, hdr);
-      if (Math.abs(p - ultimoRef.current) < 0.0005) return;
-      ultimoRef.current = p;
-      pRef.current = p;
-      el.style.setProperty("--p", String(Math.round(p * 10000) / 10000));
-      setTextoVisible(p >= FASES.bajada[0]);
-      const v = videoRef.current;
-      if (v && v.readyState >= 1 && v.duration) {
-        const t = p * v.duration;
-        if (Math.abs(t - v.currentTime) > 1 / 30) {
-          if (v.seeking) objetivoRef.current = t; // se aplica en seeked
-          else v.currentTime = t;
-        }
-      }
-    };
-    aplicarRef.current = aplicar;
-    const pedir = () => { if (!programado) { programado = true; raf = requestAnimationFrame(aplicar); } };
-    aplicar();
-    window.addEventListener("scroll", pedir, { passive: true });
-    window.addEventListener("resize", pedir);
-    return () => {
-      window.removeEventListener("scroll", pedir);
-      window.removeEventListener("resize", pedir);
-      if (programado) cancelAnimationFrame(raf);
-      aplicarRef.current = null;
-    };
-  }, [porScroll]);
+    if (!enIntro) return undefined;
+    let activo = true;
+    const finalizarSiActivo = () => { if (activo) aFinal(); };
+    const movimiento = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!animar || movimiento?.matches) {
+      queueMicrotask(finalizarSiActivo);
+      return () => { activo = false; };
+    }
 
-  // Lleva el scroll al final de la seccion (p = 1).
-  const irAlFinal = () => {
-    const el = heroRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const hdr = headerPx(el);
-    const esc = escenarioRef.current;
-    const recorrido = r.height - ((esc && esc.offsetHeight) || window.innerHeight - hdr);
-    try { window.scrollTo(0, window.scrollY + r.top - hdr + recorrido); } catch { /* jsdom */ }
-  };
+    marcarIntroVista();
+    const video = videoRef.current;
+    const espera = setTimeout(aFinal, ESPERA_ARRANQUE_MS);
+    const limite = setTimeout(aFinal, LIMITE_INTRO_MS);
+    const alReproducir = () => clearTimeout(espera);
+    const alCambiarMovimiento = (e) => { if (e.matches) aFinal(); };
 
-  const saltar = (e) => {
-    e.preventDefault();
-    irAlFinal();
-  };
+    video.addEventListener("playing", alReproducir, { once: true });
+    window.addEventListener("hashchange", aFinal);
+    if (movimiento?.addEventListener) movimiento.addEventListener("change", alCambiarMovimiento);
+    else movimiento?.addListener?.(alCambiarMovimiento);
 
-  // Un usuario de teclado nunca enfoca algo invisible: si el foco entra al contenido antes de que se vea, va al final.
-  const alEnfocar = () => { if (porScroll && pRef.current < FASES.bajada[1]) irAlFinal(); };
-
-  const alTerminarSeek = (e) => {
-    const v = e.currentTarget;
-    const t = objetivoRef.current;
-    objetivoRef.current = null;
-    if (t != null && Math.abs(t - v.currentTime) > 1 / 30) v.currentTime = t;
-  };
-
-  const alCargarVideo = (e) => {
-    const v = e.currentTarget;
-    // iOS: el primer play() habilita el scrub; se pausa de inmediato.
     try {
-      const pr = v.play();
-      if (pr && typeof pr.then === "function") pr.then(() => v.pause()).catch(() => {});
-    } catch { /* sin play() */ }
-    ultimoRef.current = -1;
-    aplicarRef.current?.();
-  };
+      video.play()?.catch(finalizarSiActivo);
+    } catch { queueMicrotask(finalizarSiActivo); }
 
-  const clases = ["gsp-hero", "gsp-hero--pozo", porScroll ? "gsp-hero--scroll" : "gsp-hero--listo", conVideo ? "gsp-hero--video" : "", porScroll && textoVisible ? "gsp-hero--texto" : ""].filter(Boolean).join(" ");
-  const poster = VIDEO_HERO ? (esMovil() ? VIDEO_HERO.posterMovil : VIDEO_HERO.poster) || VIDEO_HERO.poster : undefined;
-  // La fuente se elige aca y no con <source media>: el navegador dispara `error` en el <source> que no
-  // coincide con el media, React lo sube hasta el onError del <video> y en escritorio se perdia el video.
-  const fuenteVideo = VIDEO_HERO ? (esMovil() ? VIDEO_HERO.srcMovil : VIDEO_HERO.src) || VIDEO_HERO.src : undefined;
+    return () => {
+      activo = false;
+      clearTimeout(espera);
+      clearTimeout(limite);
+      video.removeEventListener("playing", alReproducir);
+      window.removeEventListener("hashchange", aFinal);
+      if (movimiento?.removeEventListener) movimiento.removeEventListener("change", alCambiarMovimiento);
+      else movimiento?.removeListener?.(alCambiarMovimiento);
+    };
+  }, [enIntro, animar, aFinal]);
+
+  // Mira el reloj del video en cada cuadro hasta el negro. timeupdate es el respaldo.
+  useEffect(() => {
+    if (!enIntro || textoVisible || typeof window.requestAnimationFrame !== "function") return undefined;
+    let raf = 0;
+    const mirar = () => {
+      const v = videoRef.current;
+      if (v && v.currentTime >= TITULO_EN_S) { setTextoVisible(true); return; }
+      raf = window.requestAnimationFrame(mirar);
+    };
+    raf = window.requestAnimationFrame(mirar);
+    return () => window.cancelAnimationFrame(raf);
+  }, [enIntro, textoVisible]);
+
+  const alAvanzar = (e) => { if (e.currentTarget.currentTime >= TITULO_EN_S) setTextoVisible(true); };
+  const saltar = () => {
+    enfocarTituloRef.current = true;
+    aFinal();
+  };
+  const alEnfocar = () => { if (enIntro && !textoVisible) aFinal(); };
+
+  // Elegir el src directamente evita errores de <source media> que React propaga al video.
+  const poster = movil ? VIDEO_HERO?.posterMovil : VIDEO_HERO?.poster;
+  const fuenteVideo = movil ? VIDEO_HERO?.srcMovil : VIDEO_HERO?.src;
+  const imagenFinal = movil ? VIDEO_HERO?.finalMovil : VIDEO_HERO?.final;
+
+  const clases = [
+    "cp-root", "gsp-hero", "gsp-hero--pozo",
+    enIntro ? "gsp-hero--intro" : "gsp-hero--listo",
+    VIDEO_HERO ? "gsp-hero--video" : "",
+    textoVisible ? "gsp-hero--texto" : "",
+  ].filter(Boolean).join(" ");
 
   return (
-    <section ref={heroRef} className={clases} aria-labelledby="gsp-h1">
-      <div className="gsp-hero__escenario" ref={escenarioRef}>
-        {porScroll && <a className="gsp-saltar-anim" href="#servicios" onClick={saltar}>Saltar animación</a>}
-        {porScroll && !conVideo && <div className="gsp-hero__papel" aria-hidden="true" />}
+    <section className={clases} aria-labelledby="gsp-h1">
+      <div className="gsp-hero__escenario">
+        {/* Primero en el orden de tabulacion; se ve abajo a la derecha, fuera del texto. */}
+        {enIntro && (
+          <button type="button" className="gsp-btn gsp-btn--tinta gsp-saltar-intro" ref={saltarRef} onClick={saltar}>Saltar intro</button>
+        )}
         <div className="gsp-pozo" aria-hidden="true">
-          {conVideo ? (
-            <video
-              ref={videoRef} className="gsp-pozo__video" muted playsInline preload="auto" poster={poster}
-              src={fuenteVideo} onLoadedMetadata={alCargarVideo} onSeeked={alTerminarSeek} onError={() => setVideoFallo(true)}
-            />
+          {VIDEO_HERO ? (
+            <>
+              {/* El cuadro se carga detrás del video y ya está montado cuando éste sale. */}
+              <img className="gsp-pozo__medio" src={imagenFinal} alt="" fetchPriority="high" />
+              {enIntro && (
+                <video
+                  ref={videoRef} className="gsp-pozo__medio" autoPlay muted playsInline preload="auto" poster={poster}
+                  src={fuenteVideo} onTimeUpdate={alAvanzar} onEnded={aFinal} onError={aFinal}
+                />
+              )}
+            </>
           ) : (
             <div className="gsp-pozo__escena">
-              <div className="gsp-pozo__tinta" />
               <EscenaSvg />
             </div>
           )}
         </div>
-        <div className="gsp-wrap gsp-hero__grid" ref={grillaRef} onFocus={alEnfocar}>
+        <div className="gsp-wrap gsp-hero__grid" onFocus={alEnfocar}>
           <div className="gsp-hero__texto">
             <h1 id="gsp-h1" ref={tituloRef} tabIndex={-1}>{EMPRESA.experiencia}</h1>
             <p className="gsp-hero__bajada">{EMPRESA.bajada}</p>
@@ -237,7 +223,6 @@ export default function GspHeroPozo({ animar, tituloRef }) {
             </div>
           </div>
         </div>
-        {porScroll && <p className="gsp-deslizar" aria-hidden="true">Deslice</p>}
       </div>
     </section>
   );
