@@ -13,8 +13,9 @@
 
 ## 4/dic/2026 — GSP Tecnole: intro automática y Fausto Valve
 
-Ricky eligió la opción B en Claude: video automático en la primera carga,
-desplazamiento libre y cuadro de noche al terminar. El material y el avance
+Ricky eligió la intro automática en la primera carga con cuadro de noche al
+terminar. Después pidió mantener la portada fija durante la reproducción y
+habilitar el desplazamiento al terminar o al pulsar «Saltar intro». El avance
 de Claude se integraron en `claude/gsp-tecnole`. Solo cambia la plantilla
 exclusiva de GSP. La tanda incluye la portada oscura, la ficha técnica y
 Fausto Valve antes de los servicios. No precisa migraciones ni un nuevo deploy
@@ -24,8 +25,9 @@ de funciones.
   Sin reproducción se usa el último cuadro, que también se muestra en visitas
   siguientes de la misma sesión y con movimiento reducido.
 - En producción antes del cambio, el tramo animado medía 1.688 px en una
-  pantalla de 390 × 844 y 1.920 px en una de 1280 × 800. El nuevo hero ocupa
-  una pantalla y deja libre el desplazamiento desde el arranque.
+  pantalla de 390 × 844 y 1.920 px en una de 1280 × 800. La intro actual ocupa
+  una pantalla. La línea base anterior al bloqueo permitía bajar 430 px
+  durante el video en ambos tamaños.
 - Los MP4 pesan 1,73 MB y 0,92 MB (antes 3,61 MB y 1,56 MB para el corte
   fotorrealista con scroll). Las fuentes de vídeo quedan locales en
   `platform/brand/gsp-hero/`. La exportación y la reproducción están descritas

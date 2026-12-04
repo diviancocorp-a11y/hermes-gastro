@@ -1,7 +1,7 @@
 // src/catalog-pro/plantillas/gsp/GspHeroPozo.jsx
 // Hero de la portada: un video de la torre de perforacion (erupcion, el crudo pega en la
 // lente, negro, torre de noche) que se reproduce SOLO al cargar, una vez por sesion. La
-// seccion mide una pantalla y la pagina se scrollea libre mientras corre. El titulo entra
+// pagina queda arriba mientras corre la intro. El titulo entra
 // en el negro del video (TITULO_EN_S); bajada y acciones, medio segundo despues.
 //
 // El h1, la bajada y los CTAs estan en el DOM desde el primer render. Sin la intro
@@ -37,9 +37,6 @@ const ESPERA_ARRANQUE_MS = 5000;
 const LIMITE_INTRO_MS = 16000;
 export const CLAVE_INTRO_VISTA = "gsp-intro-vista";
 
-function introVista() {
-  try { return window.sessionStorage.getItem(CLAVE_INTRO_VISTA) === "1"; } catch { return false; }
-}
 function marcarIntroVista() {
   try { window.sessionStorage.setItem(CLAVE_INTRO_VISTA, "1"); } catch { /* Safari privado */ }
 }
@@ -96,8 +93,7 @@ function EscenaSvg() {
 
 const esMovil = () => typeof window.matchMedia === "function" && window.matchMedia("(max-width: 700px)").matches;
 
-export default function GspHeroPozo({ animar, tituloRef }) {
-  const [enIntro, setEnIntro] = useState(() => Boolean(animar && VIDEO_HERO && !introVista()));
+export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
   const [textoVisible, setTextoVisible] = useState(false);
   // Una misma variante para video, póster y cuadro final durante todo el montaje.
   const [movil] = useState(esMovil);
@@ -110,11 +106,18 @@ export default function GspHeroPozo({ animar, tituloRef }) {
       enfocarTituloRef.current = true;
     }
     setTextoVisible(true);
-    setEnIntro(false);
-  }, []);
+    finalizarIntro();
+  }, [finalizarIntro]);
 
   useLayoutEffect(() => {
-    if (enIntro || !enfocarTituloRef.current) return;
+    if (enIntro) {
+      if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
+      if (document.activeElement?.matches('.skip-to-content[href="#main-content"]')) {
+        saltarRef.current?.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (!enfocarTituloRef.current) return;
     enfocarTituloRef.current = false;
     tituloRef?.current?.focus({ preventScroll: true });
   }, [enIntro, tituloRef]);
@@ -124,7 +127,7 @@ export default function GspHeroPozo({ animar, tituloRef }) {
     let activo = true;
     const finalizarSiActivo = () => { if (activo) aFinal(); };
     const movimiento = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    if (!animar || movimiento?.matches) {
+    if (movimiento?.matches) {
       queueMicrotask(finalizarSiActivo);
       return () => { activo = false; };
     }
@@ -137,7 +140,6 @@ export default function GspHeroPozo({ animar, tituloRef }) {
     const alCambiarMovimiento = (e) => { if (e.matches) aFinal(); };
 
     video.addEventListener("playing", alReproducir, { once: true });
-    window.addEventListener("hashchange", aFinal);
     if (movimiento?.addEventListener) movimiento.addEventListener("change", alCambiarMovimiento);
     else movimiento?.addListener?.(alCambiarMovimiento);
 
@@ -150,11 +152,10 @@ export default function GspHeroPozo({ animar, tituloRef }) {
       clearTimeout(espera);
       clearTimeout(limite);
       video.removeEventListener("playing", alReproducir);
-      window.removeEventListener("hashchange", aFinal);
       if (movimiento?.removeEventListener) movimiento.removeEventListener("change", alCambiarMovimiento);
       else movimiento?.removeListener?.(alCambiarMovimiento);
     };
-  }, [enIntro, animar, aFinal]);
+  }, [enIntro, aFinal]);
 
   // Mira el reloj del video en cada cuadro hasta el negro. timeupdate es el respaldo.
   useEffect(() => {
@@ -174,7 +175,6 @@ export default function GspHeroPozo({ animar, tituloRef }) {
     enfocarTituloRef.current = true;
     aFinal();
   };
-  const alEnfocar = () => { if (enIntro && !textoVisible) aFinal(); };
 
   // Elegir el src directamente evita errores de <source media> que React propaga al video.
   const poster = movil ? VIDEO_HERO?.posterMovil : VIDEO_HERO?.poster;
@@ -213,11 +213,11 @@ export default function GspHeroPozo({ animar, tituloRef }) {
             </div>
           )}
         </div>
-        <div className="gsp-wrap gsp-hero__grid" onFocus={alEnfocar}>
+        <div className="gsp-wrap gsp-hero__grid">
           <div className="gsp-hero__texto">
-            <h1 id="gsp-h1" ref={tituloRef} tabIndex={-1}>{EMPRESA.experiencia}</h1>
+            <h1 id="gsp-h1" ref={tituloRef} tabIndex={enIntro ? undefined : -1}>{EMPRESA.experiencia}</h1>
             <p className="gsp-hero__bajada">{EMPRESA.bajada}</p>
-            <div className="gsp-hero__acciones">
+            <div className="gsp-hero__acciones" inert={enIntro}>
               <a className="gsp-btn gsp-btn--vivo" href="#fausto">Conocer Fausto Valve</a>
               <a className="gsp-btn gsp-btn--blanco" href="#contacto">Contactar</a>
             </div>

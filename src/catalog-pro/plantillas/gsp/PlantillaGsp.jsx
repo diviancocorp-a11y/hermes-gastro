@@ -8,7 +8,7 @@ import { CONTACTO, EMPRESA, EQUIPO, SERVICIOS } from "./contenido";
 import { Foto } from "./GspPartes";
 import GspFausto from "./GspFausto";
 import GspFichaFausto from "./GspFichaFausto";
-import GspHeroPozo from "./GspHeroPozo";
+import GspHeroPozo, { CLAVE_INTRO_VISTA, VIDEO_HERO } from "./GspHeroPozo";
 import GspContacto from "./GspContacto";
 import { numeroWhatsapp, OPCION_FAUSTO } from "./gspContactoUtil";
 
@@ -42,14 +42,16 @@ function leerInteres() {
 }
 
 // La intro del hero (video que se reproduce solo) corre solo si la carga entra arriba de todo, en el
-// inicio, sin #ancla y sin pedir menos movimiento. Volver desde el detalle ya no la repite, y
-// GspHeroPozo la saltea si ya se vio en la sesion. El alto chico ya no la apaga: el hero mide una
-// pantalla y el contenido crece si no entra.
+// inicio, sin #ancla, con movimiento permitido y una sola vez por sesion.
+function introVista() {
+  try { return window.sessionStorage.getItem(CLAVE_INTRO_VISTA) === "1"; } catch { return false; }
+}
+
 function puedeAnimarIntro() {
   try {
     if (leerSlug() || window.location.hash || window.scrollY > 2) return false;
     if (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-    return true;
+    return Boolean(VIDEO_HERO && !introVista());
   } catch { return false; }
 }
 
@@ -60,7 +62,8 @@ export default function PlantillaGsp({ settings = {} }) {
   const { slug } = ruta;
   const [servicioContacto, setServicioContacto] = useState(leerInteres);
   const [menu, setMenu] = useState(false);
-  const [intro, setIntro] = useState(puedeAnimarIntro);
+  const [enIntro, setEnIntro] = useState(puedeAnimarIntro);
+  const finalizarIntro = useCallback(() => setEnIntro(false), []);
   const pendiente = useRef(window.location.hash ? { ancla: window.location.hash.slice(1) } : null);
   const tituloRef = useRef(null);
   const numero = numeroWhatsapp(settings?.whatsapp, CONTACTO.whatsapp);
@@ -74,12 +77,17 @@ export default function PlantillaGsp({ settings = {} }) {
       pendiente.current = { ancla: window.location.hash.slice(1) };
       setRuta({ slug: leerSlug() });
       setServicioContacto(leerInteres());
-      setIntro(false);
+      finalizarIntro();
       setMenu(false);
     };
     window.addEventListener("popstate", alVolver);
-    return () => window.removeEventListener("popstate", alVolver);
-  }, []);
+    // El ancla puede llegar mientras el documento esta fijo. Se desplaza tras liberar el bloqueo.
+    if (enIntro) window.addEventListener("hashchange", alVolver);
+    return () => {
+      window.removeEventListener("popstate", alVolver);
+      if (enIntro) window.removeEventListener("hashchange", alVolver);
+    };
+  }, [enIntro, finalizarIntro]);
 
   // Titulo del documento: el del detalle, y el de antes al volver.
   useEffect(() => {
@@ -129,11 +137,11 @@ export default function PlantillaGsp({ settings = {} }) {
   const navegar = useCallback((nuevo, ancla = null, interesFausto = false) => {
     window.history.pushState({}, "", urlCon(nuevo, ancla, interesFausto));
     pendiente.current = { ancla };
-    setIntro(false);
+    finalizarIntro();
     setRuta({ slug: nuevo });
     if (interesFausto) setServicioContacto(OPCION_FAUSTO);
     setMenu(false);
-  }, []);
+  }, [finalizarIntro]);
 
   const alClicServicio = (destino, ancla = null, interesFausto = false) => (e) => {
     if (!esClicNormal(e)) return;
@@ -165,8 +173,8 @@ export default function PlantillaGsp({ settings = {} }) {
 
   return (
     <div className="cp-root plantilla-gsp">
-      <a className="gsp-salto" href="#gsp-principal">Saltar al contenido</a>
-      <header className="gsp-header" ref={headerRef}>
+      <a className="gsp-salto" href="#gsp-principal" hidden={enIntro}>Saltar al contenido</a>
+      <header className="gsp-header" ref={headerRef} inert={enIntro}>
         <div className="gsp-wrap gsp-header__fila">
           <a className="gsp-logo" href={urlCon(null)} onClick={alClicLogo} aria-label={`${EMPRESA.nombre}, inicio`}>
             <Foto nombre="logo-gsp-blanco" prioridad alt="" />
@@ -190,7 +198,7 @@ export default function PlantillaGsp({ settings = {} }) {
         </div>
       </header>
 
-      <div id="gsp-principal" tabIndex={-1}>
+      <div id="gsp-principal" tabIndex={enIntro ? undefined : -1}>
         {slug === FICHA_FAUSTO ? (
           <GspFichaFausto
             tituloRef={tituloRef}
@@ -201,57 +209,59 @@ export default function PlantillaGsp({ settings = {} }) {
           <DetalleServicio servicio={servicio} tituloRef={tituloRef} alClic={alClicServicio} numero={numero} />
         ) : (
           <>
-            <GspHeroPozo animar={intro} tituloRef={tituloRef} />
-            <GspFausto evaluacion={evaluacion} ficha={ficha} prioridadFoto={window.location.hash === "#fausto"} />
+            <GspHeroPozo enIntro={enIntro} finalizarIntro={finalizarIntro} tituloRef={tituloRef} />
+            <div inert={enIntro}>
+              <GspFausto evaluacion={evaluacion} ficha={ficha} prioridadFoto={window.location.hash === "#fausto"} />
 
-            <div className="gsp-franja">
-              <Foto nombre="campo-operario" />
+              <div className="gsp-franja">
+                <Foto nombre="campo-operario" />
+              </div>
+
+              <section id="servicios" className="gsp-servicios" aria-labelledby="servicios-h">
+                <div className="gsp-wrap">
+                  <h2 id="servicios-h" className="gsp-h2">Servicios</h2>
+                  <ul className="gsp-servicios__lista">
+                    {SERVICIOS.map((s) => (
+                      <li key={s.slug} className="gsp-servicio">
+                        <Foto nombre={s.imagen} />
+                        <div className="gsp-servicio__texto">
+                          <h3>
+                            <a href={urlCon(s.slug)} onClick={alClicServicio(s.slug)}>{s.titulo}</a>
+                          </h3>
+                          <p>{s.resumen}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
+
+              <section id="equipo" className="gsp-equipo" aria-labelledby="equipo-h">
+                <div className="gsp-wrap">
+                  <h2 id="equipo-h" className="gsp-h2">Equipo</h2>
+                  <Foto nombre="equipo-gsp" className="gsp-equipo__foto" />
+                  <ul className="gsp-equipo__lista">
+                    {EQUIPO.map((p) => (
+                      <li key={p.nombre}>
+                        <Foto nombre={p.foto} className="gsp-retrato" alt="" />
+                        <div>
+                          <h3>{p.nombre}</h3>
+                          <p className="gsp-equipo__cargo">{p.cargo}</p>
+                          <p>{p.texto}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
+
+              <GspContacto numero={numero} servicio={servicioContacto} alCambiarServicio={setServicioContacto} />
             </div>
-
-            <section id="servicios" className="gsp-servicios" aria-labelledby="servicios-h">
-              <div className="gsp-wrap">
-                <h2 id="servicios-h" className="gsp-h2">Servicios</h2>
-                <ul className="gsp-servicios__lista">
-                  {SERVICIOS.map((s) => (
-                    <li key={s.slug} className="gsp-servicio">
-                      <Foto nombre={s.imagen} />
-                      <div className="gsp-servicio__texto">
-                        <h3>
-                          <a href={urlCon(s.slug)} onClick={alClicServicio(s.slug)}>{s.titulo}</a>
-                        </h3>
-                        <p>{s.resumen}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </section>
-
-            <section id="equipo" className="gsp-equipo" aria-labelledby="equipo-h">
-              <div className="gsp-wrap">
-                <h2 id="equipo-h" className="gsp-h2">Equipo</h2>
-                <Foto nombre="equipo-gsp" className="gsp-equipo__foto" />
-                <ul className="gsp-equipo__lista">
-                  {EQUIPO.map((p) => (
-                    <li key={p.nombre}>
-                      <Foto nombre={p.foto} className="gsp-retrato" alt="" />
-                      <div>
-                        <h3>{p.nombre}</h3>
-                        <p className="gsp-equipo__cargo">{p.cargo}</p>
-                        <p>{p.texto}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </section>
-
-            <GspContacto numero={numero} servicio={servicioContacto} alCambiarServicio={setServicioContacto} />
           </>
         )}
       </div>
 
-      <footer className="gsp-footer">
+      <footer className="gsp-footer" inert={enIntro}>
         <div className="gsp-wrap gsp-footer__fila">
           <div>
             <p className="gsp-footer__nombre" translate="no">{EMPRESA.razonSocial}</p>

@@ -14,6 +14,7 @@
 //   - el catalogo de cada negocio real: su get_catalog (el que pide la pagina)
 //     responde con productos, el titulo es el biz_name de ESE negocio, el tema
 //     salio de los settings reales y hay al menos un producto a la vista
+//   - en GSP, que el hero bloquee el desplazamiento y lo libere al saltar
 //   - que las fotos de esos productos respondan (test aparte)
 //   - con credenciales, el panel de un negocio de prueba: login y panel
 //   - en todos, que no haya errores JS sin atrapar
@@ -102,6 +103,29 @@ test.describe('catalogo', () => {
   })
 
   for (const slug of TENANTS) {
+    if (slug === 'gsptecnole') {
+      test('gsptecnole: mantiene la portada fija hasta saltar la intro', async ({ page }) => {
+        const errores = juntarErrores(page)
+        const data = await abrirCatalogo(page, slug)
+        expect(data?.settings?.biz_name).toBeTruthy()
+
+        const saltar = page.getByRole('button', { name: 'Saltar intro' })
+        await expect(saltar).toBeVisible()
+        await page.keyboard.press('PageDown')
+        await expect(page.locator('.gsp-hero--intro')).toBeVisible()
+        expect(await page.evaluate(() => window.scrollY)).toBe(0)
+
+        await saltar.click()
+        await expect(saltar).toHaveCount(0)
+        await expect(page.getByRole('heading', { name: 'Más de 20 años de experiencia' })).toBeFocused()
+        await expect(page.locator('#fausto')).toBeVisible()
+        await page.keyboard.press('PageDown')
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+        expect(errores, 'errores JS sin atrapar en GSP').toEqual([])
+      })
+      continue
+    }
+
     test(`${slug}: muestra su negocio y sus productos`, async ({ page }) => {
       const errores = juntarErrores(page)
       const data = await abrirCatalogo(page, slug)

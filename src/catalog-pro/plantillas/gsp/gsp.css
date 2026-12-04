@@ -86,6 +86,19 @@
 .plantilla-gsp .gsp-salto { position: absolute; left: 8px; top: -80px; z-index: 30; background: var(--g-tinta); color: var(--g-papel); padding: 12px 16px; font-weight: 700; }
 .plantilla-gsp .gsp-salto:focus { top: 8px; }
 
+/* Fijar el body evita que el viewport se desplace mientras corre el video. */
+html:has(.plantilla-gsp .gsp-hero--intro) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body:has(.plantilla-gsp .gsp-hero--intro) {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  touch-action: pinch-zoom;
+}
+html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"] { display: none; }
+
 /* Header */
 .plantilla-gsp .gsp-header { position: sticky; top: 0; z-index: 20; background: var(--g-tinta); border-bottom: 1px solid var(--g-borde); }
 .plantilla-gsp .gsp-header__fila { display: flex; align-items: center; justify-content: space-between; min-height: calc(var(--g-header) - 1px); gap: 16px; }
@@ -132,18 +145,26 @@
 .plantilla-gsp .gsp-hero__bajada { margin-top: 24px; font-size: 1.25rem; line-height: 1.5; color: var(--g-claro); max-width: 40ch; }
 .plantilla-gsp .gsp-hero__acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .plantilla-gsp .gsp-hero__acciones .gsp-btn { flex: 1 1 160px; }
-/* Saltar intro: visible mientras corre el video, abajo a la derecha dentro del padding del
-   escenario (8px + 48px = los 56px de abajo en movil), lejos del titulo. */
+/* El control sigue dentro del viewport aunque crezca el escenario. */
 .plantilla-gsp .gsp-saltar-intro {
-  position: absolute; z-index: 4; bottom: var(--ds-space-2); inset-inline-end: var(--g-gut);
-  border-color: var(--g-borde); font-size: 0.9375rem;
+  position: fixed;
+  z-index: 21;
+  inset-block-end: calc(env(safe-area-inset-bottom) + var(--ds-space-2));
+  inset-inline-end: calc(env(safe-area-inset-right) + var(--g-gut));
+  min-width: var(--g-touch);
+  border-color: var(--g-divisor);
+  font-size: 0.9375rem;
+}
+.plantilla-gsp .gsp-saltar-intro:focus-visible {
+  outline-color: var(--g-tinta);
+  box-shadow: 0 0 0 var(--ds-space-1) var(--g-papel);
 }
 @media (min-width: 900px) {
   .plantilla-gsp .gsp-hero__escenario { padding-block: 96px; }
   .plantilla-gsp .gsp-pozo { left: 50%; }
   .plantilla-gsp .gsp-hero__texto { max-width: 680px; }
   .plantilla-gsp .gsp-hero__acciones .gsp-btn { flex: 0 0 auto; }
-  .plantilla-gsp .gsp-saltar-intro { bottom: var(--ds-space-6); }
+  .plantilla-gsp .gsp-saltar-intro { inset-block-end: calc(env(safe-area-inset-bottom) + var(--ds-space-6)); }
 }
 /* Con video (o su cuadro final) la escena va a ancho completo; el texto queda a la izquierda. */
 .plantilla-gsp .gsp-hero--video .gsp-pozo { left: 0; }
@@ -160,21 +181,11 @@
 }
 .plantilla-gsp .gsp-hero--intro:not(.gsp-hero--texto) .gsp-hero__texto:not(:focus-within) > * { opacity: 0; transform: translateY(var(--ds-space-4)); }
 .plantilla-gsp .gsp-hero--intro:not(.gsp-hero--texto) .gsp-hero__texto:not(:focus-within)::before { opacity: 0; }
-.plantilla-gsp .gsp-hero--intro:not(.gsp-hero--texto) .gsp-hero__texto:not(:focus-within) .gsp-hero__acciones { pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   /* El h1 y el velo entran en 600ms; bajada y acciones, 500ms después. */
   .plantilla-gsp .gsp-hero--texto .gsp-hero__texto:not(:focus-within)::before { transition: opacity 600ms var(--ds-motion-ease-standard); }
   .plantilla-gsp .gsp-hero--texto .gsp-hero__texto:not(:focus-within) > * { transition: opacity 600ms var(--ds-motion-ease-standard), transform 600ms var(--ds-motion-ease-standard); }
   .plantilla-gsp .gsp-hero--texto .gsp-hero__texto:not(:focus-within) > :not(h1) { transition-duration: 500ms; transition-delay: 500ms; }
-  .plantilla-gsp .gsp-hero--intro.gsp-hero--texto .gsp-hero__texto:not(:focus-within) .gsp-hero__acciones {
-    animation: gsp-habilitar-acciones 1000ms step-end;
-  }
-}
-
-/* Evita activar acciones invisibles durante el retraso y la entrada. El foco cancela la espera. */
-@keyframes gsp-habilitar-acciones {
-  from { pointer-events: none; }
-  to { pointer-events: auto; }
 }
 
 .plantilla-gsp .gsp-hero--texto .gsp-hero__texto:focus-within > *,
