@@ -95,7 +95,6 @@ body:has(.plantilla-gsp .gsp-hero--intro) {
   position: fixed;
   inset: 0;
   overflow: clip;
-  touch-action: pinch-zoom;
 }
 html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"] { display: none; }
 
@@ -182,10 +181,10 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 .plantilla-gsp .gsp-hero--intro:not(.gsp-hero--texto) .gsp-hero__texto:not(:focus-within) > * { opacity: 0; transform: translateY(var(--ds-space-4)); }
 .plantilla-gsp .gsp-hero--intro:not(.gsp-hero--texto) .gsp-hero__texto:not(:focus-within)::before { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  /* El h1 y el velo entran en 600ms; bajada y acciones, 500ms después. */
-  .plantilla-gsp .gsp-hero--texto .gsp-hero__texto:not(:focus-within)::before { transition: opacity 600ms var(--ds-motion-ease-standard); }
-  .plantilla-gsp .gsp-hero--texto .gsp-hero__texto:not(:focus-within) > * { transition: opacity 600ms var(--ds-motion-ease-standard), transform 600ms var(--ds-motion-ease-standard); }
-  .plantilla-gsp .gsp-hero--texto .gsp-hero__texto:not(:focus-within) > :not(h1) { transition-duration: 500ms; transition-delay: 500ms; }
+  /* La entrada escalonada corre con el video. Al liberar el hero, todo queda visible. */
+  .plantilla-gsp .gsp-hero--intro.gsp-hero--texto .gsp-hero__texto:not(:focus-within)::before { transition: opacity 600ms var(--ds-motion-ease-standard); }
+  .plantilla-gsp .gsp-hero--intro.gsp-hero--texto .gsp-hero__texto:not(:focus-within) > * { transition: opacity 600ms var(--ds-motion-ease-standard), transform 600ms var(--ds-motion-ease-standard); }
+  .plantilla-gsp .gsp-hero--intro.gsp-hero--texto .gsp-hero__texto:not(:focus-within) > :not(h1) { transition-duration: 500ms; transition-delay: 500ms; }
 }
 
 .plantilla-gsp .gsp-hero--texto .gsp-hero__texto:focus-within > *,

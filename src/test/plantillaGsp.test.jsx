@@ -350,7 +350,7 @@ describe('plantilla gsp: hero con intro automatica', () => {
 
   it('conserva la entrada escalonada del texto e interrumpe la transición al recibir foco', () => {
     const css = readFileSync(resolve(__dirname, '../catalog-pro/plantillas/gsp/gsp.css'), 'utf8');
-    expect(css).toContain('.gsp-hero__texto:not(:focus-within) > :not(h1) { transition-duration: 500ms; transition-delay: 500ms; }');
+    expect(css).toContain('.gsp-hero--intro.gsp-hero--texto .gsp-hero__texto:not(:focus-within) > :not(h1) { transition-duration: 500ms; transition-delay: 500ms; }');
     expect(css).toContain('.gsp-hero__texto:focus-within::before { transition: none; }');
     expect(css).toContain('translateY(var(--ds-space-4))');
     expect(css).not.toContain('gsp-hero--scroll');
