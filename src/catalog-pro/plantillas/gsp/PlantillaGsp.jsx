@@ -4,6 +4,8 @@
 // Todo el contenido sale de ./contenido.js. Solo se carga via import() dinamico.
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./gsp.css";
+import "./gsp-landing-aprobada.css";
+import GspServicios from "./GspServicios";
 import usePausarAnimaciones, { prefiereMenosMovimiento } from "../usePausarAnimaciones";
 import { CONTACTO, EMPRESA, EQUIPO, SERVICIOS } from "./contenido";
 import { Foto } from "./GspPartes";
@@ -18,11 +20,10 @@ import { numeroWhatsapp, OPCION_FAUSTO } from "./gspContactoUtil";
 const FICHA_FAUSTO = "ficha-fausto";
 
 const NAV = [
-  { id: "fausto", texto: "Fausto Valve" },
+  { id: "equipo", texto: "Quiénes somos" },
   { id: "servicios", texto: "Servicios" },
-  { id: "equipo", texto: "Equipo" },
+  { id: "fausto", texto: "Fausto Valve" },
 ];
-const NAV_HEADER = [...NAV, { id: "contacto", texto: "Contacto" }];
 
 function leerSlug() {
   try {
@@ -32,16 +33,17 @@ function leerSlug() {
 }
 
 // Misma ruta y mismos parametros (ej. ?tenant=), cambiando solo `servicio`.
-function urlCon(slug, ancla, interesFausto = false) {
+function urlCon(slug, ancla, interes = "") {
   const p = new URLSearchParams(window.location.search);
   if (slug) p.set("servicio", slug); else p.delete("servicio");
-  if (interesFausto) p.set("interes", "fausto"); else p.delete("interes");
+  if (interes) p.set("interes", interes); else p.delete("interes");
   const q = p.toString();
   return `${window.location.pathname}${q ? `?${q}` : ""}${ancla ? `#${ancla}` : ""}`;
 }
 
 function leerInteres() {
-  return new URLSearchParams(window.location.search).get("interes") === "fausto" ? OPCION_FAUSTO : "";
+  const interes = new URLSearchParams(window.location.search).get("interes");
+  return interes === "fausto" ? OPCION_FAUSTO : SERVICIOS.find((s) => s.slug === interes)?.titulo ?? "";
 }
 
 // La intro del hero (video que se reproduce solo) corre solo si la carga entra arriba de todo, en el
@@ -64,6 +66,7 @@ export default function PlantillaGsp({ settings = {} }) {
   const [ruta, setRuta] = useState(() => ({ slug: leerSlug() }));
   const { slug } = ruta;
   const [servicioContacto, setServicioContacto] = useState(leerInteres);
+  const [revisionContacto, renovarContacto] = useState(0);
   const [menu, setMenu] = useState(false);
   const { quieto, alternar } = usePausarAnimaciones();
   const [enIntro, setEnIntro] = useState(() => !quieto && puedeAnimarIntro());
@@ -86,6 +89,7 @@ export default function PlantillaGsp({ settings = {} }) {
       pendiente.current = { ancla: window.location.hash.slice(1) };
       setRuta({ slug: leerSlug() });
       setServicioContacto(leerInteres());
+      renovarContacto((n) => n + 1);
       finalizarIntro();
       setMenu(false);
     };
@@ -141,19 +145,22 @@ export default function PlantillaGsp({ settings = {} }) {
     }
   }, [ruta]);
 
-  const navegar = useCallback((nuevo, ancla = null, interesFausto = false) => {
-    window.history.pushState({}, "", urlCon(nuevo, ancla, interesFausto));
+  const navegar = useCallback((nuevo, ancla = null, interes = "") => {
+    window.history.pushState({}, "", urlCon(nuevo, ancla, interes));
     pendiente.current = { ancla };
     finalizarIntro();
     setRuta({ slug: nuevo });
-    if (interesFausto) setServicioContacto(OPCION_FAUSTO);
+    if (interes) {
+      setServicioContacto(leerInteres());
+      renovarContacto((n) => n + 1);
+    }
     setMenu(false);
   }, [finalizarIntro]);
 
-  const alClicServicio = (destino, ancla = null, interesFausto = false) => (e) => {
+  const alClicServicio = (destino, ancla = null, interes = "") => (e) => {
     if (!esClicNormal(e)) return;
     e.preventDefault();
-    navegar(destino, ancla, interesFausto);
+    navegar(destino, ancla, interes);
   };
 
   // Logo: en el inicio solo sube; en el detalle vuelve al inicio.
@@ -177,7 +184,7 @@ export default function PlantillaGsp({ settings = {} }) {
 
   const servicio = slug ? SERVICIOS.find((s) => s.slug === slug) : null;
 
-  const evaluacion = { href: urlCon(null, "contacto", true), onClick: alClicServicio(null, "contacto", true) };
+  const evaluacion = { href: urlCon(null, "contacto", "fausto"), onClick: alClicServicio(null, "contacto", "fausto") };
   const ficha = { href: urlCon(FICHA_FAUSTO), onClick: alClicServicio(FICHA_FAUSTO) };
 
   return (
@@ -186,7 +193,7 @@ export default function PlantillaGsp({ settings = {} }) {
       <header className={enIntro ? "gsp-header gsp-header--intro" : "gsp-header"}>
         <div className="gsp-wrap gsp-header__fila" ref={headerRef}>
           <a className="gsp-logo" href={urlCon(null)} onClick={alClicLogo} inert={enIntro} aria-label={`${EMPRESA.nombre}, inicio`}>
-            <Foto nombre="logo-gsp-blanco" prioridad alt="" />
+            <Foto nombre="logo-gsp" prioridad alt="" />
           </a>
           <div className="gsp-header__acciones">
             <button
@@ -197,13 +204,11 @@ export default function PlantillaGsp({ settings = {} }) {
             </button>
             <nav id="gsp-nav" className={menu ? "gsp-nav gsp-nav--abierto" : "gsp-nav"} aria-label="Principal" inert={enIntro}>
               <ul>
-                {NAV_HEADER.map(({ id, texto }) => (
+                {NAV.map(({ id, texto }) => (
                   <li key={id}><a {...enlaceNav(id)}>{texto}</a></li>
                 ))}
               </ul>
-              <a className="gsp-btn gsp-btn--verde gsp-nav__cta" href={`https://wa.me/${numero}`} target="_blank" rel="noopener noreferrer">
-                Escríbanos por WhatsApp
-              </a>
+              <a className="gsp-btn gsp-btn--linea gsp-nav__cta" {...enlaceNav("contacto")}>Contacto</a>
             </nav>
           </div>
         </div>
@@ -223,35 +228,16 @@ export default function PlantillaGsp({ settings = {} }) {
           <>
             <GspHeroPozo enIntro={enIntro} finalizarIntro={finalizarIntro} tituloRef={tituloRef} />
             <div inert={enIntro}>
-              <GspFausto evaluacion={evaluacion} ficha={ficha} prioridadFoto={window.location.hash === "#fausto"} />
-
-              <div className="gsp-franja">
-                <Foto nombre="campo-operario" />
-              </div>
-
-              <section id="servicios" className="gsp-servicios" aria-labelledby="servicios-h">
+              <section id="equipo" className="cp-root gsp-equipo" aria-labelledby="equipo-h">
                 <div className="gsp-wrap">
-                  <h2 id="servicios-h" tabIndex={-1} className="gsp-h2">Servicios</h2>
-                  <ul className="gsp-servicios__lista">
-                    {SERVICIOS.map((s) => (
-                      <li key={s.slug} className="gsp-servicio">
-                        <Foto nombre={s.imagen} />
-                        <div className="gsp-servicio__texto">
-                          <h3>
-                            <a href={urlCon(s.slug)} onClick={alClicServicio(s.slug)}>{s.titulo}</a>
-                          </h3>
-                          <p>{s.resumen}</p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </section>
-
-              <section id="equipo" className="gsp-equipo" aria-labelledby="equipo-h">
-                <div className="gsp-wrap">
-                  <h2 id="equipo-h" tabIndex={-1} className="gsp-h2">Equipo</h2>
-                  <Foto nombre="equipo-gsp" className="gsp-equipo__foto" />
+                  <div className="gsp-equipo__presentacion">
+                    <div>
+                      <p className="gsp-editorial__etiqueta">Quiénes somos</p>
+                      <h2 id="equipo-h" tabIndex={-1} className="gsp-h2">Especialistas en producción de pozos</h2>
+                      <p className="gsp-equipo__bajada">{EMPRESA.presentacion}</p>
+                    </div>
+                    <Foto nombre="equipo-gsp" className="gsp-equipo__foto" />
+                  </div>
                   <ul className="gsp-equipo__lista">
                     {EQUIPO.map((p) => (
                       <li key={p.nombre}>
@@ -267,7 +253,13 @@ export default function PlantillaGsp({ settings = {} }) {
                 </div>
               </section>
 
-              <GspContacto numero={numero} servicio={servicioContacto} alCambiarServicio={setServicioContacto} />
+              <GspServicios quieto={quieto}
+                enlaceDetalle={(id) => ({ href: urlCon(id), onClick: alClicServicio(id) })}
+                enlaceConsulta={(s) => ({ href: urlCon(null, "contacto", s.slug), onClick: alClicServicio(null, "contacto", s.slug) })}
+              />
+              <GspFausto quieto={quieto} evaluacion={evaluacion} ficha={ficha} prioridadFoto={window.location.hash === "#fausto"} />
+
+              <GspContacto key={revisionContacto} numero={numero} servicioInicial={servicioContacto} />
             </div>
           </>
         )}

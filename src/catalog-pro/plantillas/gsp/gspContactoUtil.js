@@ -15,11 +15,12 @@ export function numeroWhatsapp(valor, respaldo) {
 
 export const urlWhatsapp =(numero, texto) => `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
 
-export function armarTexto({ nombre, empresa, telefono, servicio, mensaje }) {
+export function armarTexto({ nombre, empresa, telefono, servicio, mensaje, correo = "" }) {
   return [
     `Hola, soy ${nombre.trim()}${empresa.trim() ? ` de ${empresa.trim()}` : ""}.`,
     `Servicio de interés: ${servicio}.`,
     mensaje.trim(),
     telefono.trim() ? `Mi teléfono: ${telefono.trim()}` : "",
+    correo.trim() ? `Mi correo: ${correo.trim()}` : "",
   ].filter(Boolean).join("\n");
 }
