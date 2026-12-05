@@ -146,7 +146,7 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 }
 
 .plantilla-gsp .gsp-preferencias .cp-music::after { content: none; }
-.plantilla-gsp .gsp-preferencias button:hover:not([aria-disabled="true"]) { background: var(--g-acero); }
+.plantilla-gsp .gsp-preferencias button:hover:not([aria-disabled="true"], [aria-pressed="true"]) { background: var(--g-acero); }
 .plantilla-gsp .gsp-preferencias button[aria-pressed="true"] { background: var(--g-suave); color: var(--g-tinta); }
 .plantilla-gsp .gsp-preferencias button[aria-disabled="true"] { cursor: default; }
 
