@@ -70,10 +70,6 @@ export default function PlantillaGsp({ settings = {} }) {
   const { quieto, alternar } = usePausarAnimaciones();
   const [enIntro, setEnIntro] = useState(() => !quieto && puedeAnimarIntro());
   const finalizarIntro = useCallback(() => setEnIntro(false), []);
-  const alternarAnimaciones = () => {
-    alternar();
-    if (enIntro) finalizarIntro();
-  };
   const pendiente = useRef(window.location.hash ? { ancla: window.location.hash.slice(1) } : null);
   const tituloRef = useRef(null);
   const numero = numeroWhatsapp(settings?.whatsapp, CONTACTO.whatsapp);
@@ -186,19 +182,19 @@ export default function PlantillaGsp({ settings = {} }) {
   return (
     <div className={quieto ? "cp-root plantilla-gsp gsp-quieto" : "cp-root plantilla-gsp"}>
       <a className="gsp-salto" href="#gsp-principal" hidden={enIntro}>Saltar al contenido</a>
-      <header className={enIntro ? "gsp-header gsp-header--intro" : "gsp-header"}>
+      <header className={enIntro ? "gsp-header gsp-header--intro" : "gsp-header"} inert={enIntro}>
         <div className="gsp-wrap gsp-header__fila" ref={headerRef}>
-          <a className="gsp-logo" href={urlCon(null)} onClick={alClicLogo} inert={enIntro} aria-label={`${EMPRESA.nombre}, inicio`}>
+          <a className="gsp-logo" href={urlCon(null)} onClick={alClicLogo} aria-label={`${EMPRESA.nombre}, inicio`}>
             <Foto nombre="logo-gsp" prioridad alt="" />
           </a>
           <div className="gsp-header__acciones">
             <button
               type="button" className="gsp-menu-btn" ref={menuBtnRef} aria-expanded={menu} aria-controls="gsp-nav"
-              inert={enIntro} onClick={() => setMenu((m) => !m)}
+              onClick={() => setMenu((m) => !m)}
             >
               {menu ? "Cerrar" : "Menú"}
             </button>
-            <nav id="gsp-nav" className={menu ? "gsp-nav gsp-nav--abierto" : "gsp-nav"} aria-label="Principal" inert={enIntro}>
+            <nav id="gsp-nav" className={menu ? "gsp-nav gsp-nav--abierto" : "gsp-nav"} aria-label="Principal">
               <ul>
                 {NAV.map(({ id, texto }) => (
                   <li key={id}><a {...enlaceNav(id)}>{texto}</a></li>
@@ -206,7 +202,7 @@ export default function PlantillaGsp({ settings = {} }) {
               </ul>
               <a className="gsp-btn gsp-btn--linea gsp-nav__cta" {...enlaceNav("contacto")}>Contacto</a>
             </nav>
-            <GspPreferencias musica={musica} quieto={quieto} alternarAnimaciones={alternarAnimaciones} />
+            <GspPreferencias musica={musica} quieto={quieto} alternarAnimaciones={alternar} />
           </div>
         </div>
       </header>

@@ -36,7 +36,7 @@
   --g-touch: var(--ds-control-height-touch);
   --g-gut: var(--ds-space-4);
   --g-seccion: var(--ds-space-layout-16);
-  --g-header: 72px; /* alto del header: lo leen el CSS del hero y GspHeroPozo */
+  --g-header: 72px; /* alto del header y del espacio reservado durante la intro */
 }
 @media (min-width: 768px) { .plantilla-gsp { --g-gut: var(--ds-space-8); --g-seccion: calc(var(--ds-space-layout-12) + var(--ds-space-layout-16)); } }
 
@@ -100,6 +100,7 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 
 /* Header */
 .plantilla-gsp .gsp-header { position: sticky; top: 0; z-index: 20; background: var(--g-tinta); border-bottom: 1px solid var(--g-borde); }
+.plantilla-gsp .gsp-header--intro { visibility: hidden; }
 .plantilla-gsp .gsp-header__fila { display: flex; align-items: center; justify-content: space-between; min-height: calc(var(--g-header) - 1px); gap: var(--ds-space-2); }
 .plantilla-gsp .gsp-header__fila { padding-inline-end: calc(var(--g-gut) + env(safe-area-inset-right)); }
 .plantilla-gsp .gsp-logo { display: flex; align-items: center; min-height: var(--g-touch); flex: none; }
@@ -155,9 +156,7 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
   .plantilla-gsp .gsp-header__acciones { gap: var(--ds-space-1); }
 }
 
-/* Hero: video de la torre que se reproduce solo al cargar (GspHeroPozo). El estado base es el
-   FINAL (una pantalla, ultimo cuadro o torre SVG tenue, texto visible): sin JS no se oculta nada.
-   `--intro` oculta el texto hasta que el video llega al negro; `--texto` lo hace entrar. */
+/* La intro ocupa el viewport sobre el hero estático. */
 .plantilla-gsp .gsp-hero { position: relative; background: var(--g-tinta); color: var(--g-papel); --g-foco: var(--g-papel); }
 .plantilla-gsp .gsp-hero__escenario {
   position: relative; overflow: hidden; overflow: clip; display: grid; align-items: center;
@@ -220,17 +219,41 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
     linear-gradient(to right, transparent, var(--g-tinta) var(--g-velo-borde), var(--g-tinta) calc(100% - var(--g-velo-borde)), transparent);
   mask-composite: intersect;
 }
-.plantilla-gsp .gsp-hero--intro:not(.gsp-hero--texto) .gsp-hero__texto:not(:focus-within) > * { opacity: 0; transform: translateY(var(--ds-space-4)); }
-.plantilla-gsp .gsp-hero--intro:not(.gsp-hero--texto) .gsp-hero__texto:not(:focus-within)::before { opacity: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  /* La entrada escalonada corre con el video. Al liberar el hero, todo queda visible. */
-  .plantilla-gsp .gsp-hero--intro.gsp-hero--texto .gsp-hero__texto:not(:focus-within)::before { transition: opacity 600ms var(--ds-motion-ease-standard); }
-  .plantilla-gsp .gsp-hero--intro.gsp-hero--texto .gsp-hero__texto:not(:focus-within) > * { transition: opacity 600ms var(--ds-motion-ease-standard), transform 600ms var(--ds-motion-ease-standard); }
-  .plantilla-gsp .gsp-hero--intro.gsp-hero--texto .gsp-hero__texto:not(:focus-within) > :not(h1) { transition-duration: 500ms; transition-delay: 500ms; }
+.plantilla-gsp .gsp-hero--intro .gsp-hero__texto { opacity: 0; }
+.plantilla-gsp .gsp-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--g-tinta);
+  isolation: isolate;
 }
 
-.plantilla-gsp .gsp-hero--texto .gsp-hero__texto:focus-within > *,
-.plantilla-gsp .gsp-hero--texto .gsp-hero__texto:focus-within::before { transition: none; }
+.plantilla-gsp .gsp-compuerta { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+.plantilla-gsp .gsp-compuerta__hoja { position: absolute; inset-block: 0; width: calc(50% + 1px); background: var(--g-papel); }
+.plantilla-gsp .gsp-compuerta__hoja:first-child { inset-inline-start: 0; }
+.plantilla-gsp .gsp-compuerta__hoja:nth-child(2) { inset-inline-end: 0; }
+.plantilla-gsp .gsp-compuerta img { position: relative; display: block; width: min(76vw, 550px); }
+.plantilla-gsp .gsp-compuerta--abierta img { animation: gsp-retirar-intro 260ms 1800ms ease both; }
+.plantilla-gsp .gsp-compuerta--abierta .gsp-compuerta__hoja {
+  animation: gsp-abrir-compuerta 630ms 2060ms cubic-bezier(.64, 0, .28, 1) both;
+}
+.plantilla-gsp .gsp-compuerta--abierta .gsp-compuerta__hoja:first-child { --g-salida: -102%; }
+.plantilla-gsp .gsp-compuerta--abierta .gsp-compuerta__hoja:nth-child(2) { --g-salida: 102%; }
+@keyframes gsp-abrir-compuerta { to { transform: translateX(var(--g-salida)); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .plantilla-gsp .gsp-intro--revelando { background: #050605; animation: gsp-escurrir-petroleo 950ms cubic-bezier(.38, 0, .72, 1) both; }
+
+}
+@keyframes gsp-retirar-intro { to { opacity: 0; } }
+.plantilla-gsp .gsp-intro--revelando video { visibility: hidden; }
+.plantilla-gsp .gsp-hero--intro:has(.gsp-intro--revelando) .gsp-hero__texto { opacity: 1; }
+@keyframes gsp-escurrir-petroleo {
+  0% { clip-path: polygon(0 0, 14% 0, 28% 0, 42% 0, 57% 0, 71% 0, 85% 0, 100% 0, 100% 100%, 0 100%); }
+  36% { clip-path: polygon(0 37%, 14% 31%, 28% 47%, 42% 39%, 57% 54%, 71% 36%, 85% 45%, 100% 31%, 100% 100%, 0 100%); }
+  70% { clip-path: polygon(0 72%, 14% 79%, 28% 87%, 42% 77%, 57% 91%, 71% 79%, 85% 85%, 100% 72%, 100% 100%, 0 100%); }
+  100% { clip-path: polygon(0 100%, 14% 100%, 28% 100%, 42% 100%, 57% 100%, 71% 100%, 85% 100%, 100% 100%, 100% 100%, 0 100%); }
+}
 
 /* Franja de foto justo debajo del hero */
 .plantilla-gsp .gsp-franja img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 38%; }
