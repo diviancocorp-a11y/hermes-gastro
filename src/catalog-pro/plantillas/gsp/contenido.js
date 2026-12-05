@@ -186,5 +186,5 @@ export const PENDIENTES_DE_CONFIRMAR = [
   "Gravedad API mínima (>25° o ≥18°)",
   "Nombre del pozo del resultado (B37-1 o BE37-1)",
   "Si la web incluye la línea de salud y seguridad laboral",
-  "Logo en alta resolución o vector, y fotos del equipo",
+  "Fotos del equipo",
 ];
