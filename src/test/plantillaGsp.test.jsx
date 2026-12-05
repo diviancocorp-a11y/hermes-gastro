@@ -296,6 +296,22 @@ describe('plantilla gsp: formulario de contacto', () => {
     expect(abrir.mock.calls[0][0].startsWith("https://wa.me/" + CONTACTO.whatsapp + "?text=")).toBe(true);
   });
 
+  it('conserva el paso y los datos al volver y avanzar por el historial', () => {
+    pintar();
+    elegirServicio(SERVICIOS[1]);
+    fireEvent.click(screen.getByRole('link', { name: 'Consultar este servicio' }));
+    continuar();
+    completarContacto();
+    const volverA = (url) => act(() => {
+      window.history.replaceState({}, '', url);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    volverA('/#servicios');
+    volverA('/?interes=sensores-de-fondo#contacto');
+    expect(screen.getByLabelText('Nombre').value).toBe('Ana Pérez');
+    expect(screen.getByLabelText('Correo').value).toBe('ana@example.com');
+  });
+
   it('preselecciona el servicio al consultar desde el catálogo', () => {
     pintar();
     elegirServicio(SERVICIOS[1]);

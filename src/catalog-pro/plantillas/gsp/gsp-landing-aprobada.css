@@ -37,7 +37,7 @@
 }
 
 .plantilla-gsp .gsp-equipo__presentacion .gsp-equipo__foto { aspect-ratio: 16 / 9; object-fit: cover; }
-.plantilla-gsp .gsp-equipo__lista { border-top: 1px solid var(--g-borde); margin-top: 38px; padding-top: 24px; }
+.plantilla-gsp .gsp-equipo__lista { border-top: 1px solid var(--g-borde); margin-top: 38px; padding-top: var(--ds-space-6); }
 .plantilla-gsp .gsp-equipo h3 { font-size: clamp(1.35rem, 2vw, 1.65rem); }
 
 .plantilla-gsp .gsp-servicios {
@@ -88,7 +88,7 @@
 .plantilla-gsp .gsp-catalogo__progreso[data-corriendo="true"] { animation-play-state: running; }
 .plantilla-gsp .gsp-catalogo__pausa {
   display: block;
-  min-height: 36px;
+  min-height: var(--g-touch);
   margin-inline-start: auto;
   border: 0;
   background: transparent;

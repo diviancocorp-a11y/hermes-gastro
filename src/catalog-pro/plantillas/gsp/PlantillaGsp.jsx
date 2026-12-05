@@ -65,8 +65,7 @@ const esClicNormal = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shi
 export default function PlantillaGsp({ settings = {} }) {
   const [ruta, setRuta] = useState(() => ({ slug: leerSlug() }));
   const { slug } = ruta;
-  const [servicioContacto, setServicioContacto] = useState(leerInteres);
-  const [revisionContacto, renovarContacto] = useState(0);
+  const [solicitudContacto, setSolicitudContacto] = useState(() => ({ servicio: leerInteres() }));
   const [menu, setMenu] = useState(false);
   const { quieto, alternar } = usePausarAnimaciones();
   const [enIntro, setEnIntro] = useState(() => !quieto && puedeAnimarIntro());
@@ -88,8 +87,8 @@ export default function PlantillaGsp({ settings = {} }) {
     const alVolver = () => {
       pendiente.current = { ancla: window.location.hash.slice(1) };
       setRuta({ slug: leerSlug() });
-      setServicioContacto(leerInteres());
-      renovarContacto((n) => n + 1);
+      const servicio = leerInteres();
+      if (servicio) setSolicitudContacto((anterior) => anterior.servicio === servicio ? anterior : { servicio });
       finalizarIntro();
       setMenu(false);
     };
@@ -150,10 +149,7 @@ export default function PlantillaGsp({ settings = {} }) {
     pendiente.current = { ancla };
     finalizarIntro();
     setRuta({ slug: nuevo });
-    if (interes) {
-      setServicioContacto(leerInteres());
-      renovarContacto((n) => n + 1);
-    }
+    if (interes) setSolicitudContacto({ servicio: leerInteres() });
     setMenu(false);
   }, [finalizarIntro]);
 
@@ -259,7 +255,7 @@ export default function PlantillaGsp({ settings = {} }) {
               />
               <GspFausto quieto={quieto} evaluacion={evaluacion} ficha={ficha} prioridadFoto={window.location.hash === "#fausto"} />
 
-              <GspContacto key={revisionContacto} numero={numero} servicioInicial={servicioContacto} />
+              <GspContacto numero={numero} servicioInicial={solicitudContacto.servicio} solicitud={solicitudContacto} />
             </div>
           </>
         )}

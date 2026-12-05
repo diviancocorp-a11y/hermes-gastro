@@ -45,11 +45,12 @@ function Campo({ nombre, etiqueta, valor, cambiar, error, tipo = "text", opciona
   );
 }
 
-export default function GspContacto({ numero, servicioInicial = "", titulo = "Contacto", nivel = 2 }) {
+export default function GspContacto({ numero, servicioInicial = "", titulo = "Contacto", nivel = 2, solicitud }) {
   const [v, setV] = useState({
     nombre: "", empresa: "", telefono: "", correo: "", servicio: servicioInicial,
     pozo: "", evaluacion: "", otroServicio: "", consulta: "",
   });
+  const [solicitudAplicada, setSolicitudAplicada] = useState(solicitud);
   const [motivo, setMotivo] = useState(() => motivoInicial(servicioInicial));
   const [paso, setPaso] = useState(motivo ? 2 : 1);
   const [errores, setErrores] = useState({});
@@ -59,6 +60,15 @@ export default function GspContacto({ numero, servicioInicial = "", titulo = "Co
   const embudo = useRef(null);
   const focoPendiente = useRef("");
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  if (solicitud !== solicitudAplicada) {
+    setSolicitudAplicada(solicitud);
+    setV((anterior) => ({ ...anterior, servicio: servicioInicial }));
+    setMotivo(motivoInicial(servicioInicial));
+    setPaso(2);
+    setErrores({});
+    setAviso("");
+  }
 
   useEffect(() => {
     if (focoPendiente.current) {
