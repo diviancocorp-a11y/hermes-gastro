@@ -67,6 +67,32 @@ de funciones.
 
 ---
 
+## 5/dic/2026 — Fundación Ciudadanos del Mundo: identidad, tenant y landing (Codex)
+
+### Hecho
+- Nombre confirmado por Ricky: **Fundación Ciudadanos del Mundo**, sin «Cultural». Fundación sin fines de lucro de Venezuela desde 2003; presidenta Milagro Camacho C. Enfoque turismo e intercambio cultural. Ricky administra inicialmente.
+- Logo **Encuentro** aprobado por la presidencia. Manual v1.1 con más color, paleta de cinco colores del logo, fuentes reales Lora + Source Sans 3 y combinación de sans/serif cursiva. PDF y logo en [Drive](https://drive.google.com/drive/folders/1c_53YErkhPXK2wZQlmuIWMet7wHjj936); [manual](https://drive.google.com/file/d/1fWJKe_zOs7BJI-t_Fnyhu7twdIsHFSOq/view). Son documentos de negocio, fuera del repo. Bandera última propuesta: azul arriba, blanco abajo, logo centrado, nombre en arco inferior, sin «Fundación»; falta confirmación final de fabricación.
+- Migración **0157_alta_ciudadanosdelmundo** aplicada vía MCP en esta sesión: tenant `ciudadanosdelmundo`, país VE, estado active, sucursal Principal, Ricky con roles `owner`, sin plan comercial definido. SELECT posterior verificó tenant, settings, sucursal y membresía. Snapshot hasta 0157 (no cambia columnas).
+- Landing en `src/catalog-pro/plantillas/ciudadanos/`, cargada por `Catalog` solo para el slug exacto, antes del flujo de tienda. No se añade otro valor a `catalog_template` ni se alteran sus constraints. El valor técnico `retail` del tenant sigue el precedente GSP; no es su rubro público. Otros tenants conservan catálogo/admin.
+- Contenido: fundación, proyecto «Libertad y Paz» en desarrollo con renders identificados, visión Margarita en etapa de idea, participación por correo, contactos. Sin cobro ficticio ni módulo de donaciones. Fotos de contexto Caracas y Margarita con créditos/licencias; fuentes con OFL en assets.
+
+### Verificado
+- Build local, lint de archivos nuevos, 35 pruebas dirigidas de landing/ruteo/aislamiento, gates de diseño, compatibilidad y definers. Diseño estático: 16 warnings + 5 advisory antes y después, ninguno nuevo.
+- Inspector real a 1440/768/390: cero FAIL, sin overflow, h1 en dos líneas, sin errores de consola. Mezcla tipográfica permitida por identidad aprobada. Avisos restantes: skip-link global preexistente con contraste 4.2:1 y ausencia de vídeo propio. Auditor independiente: P1 de foco corregido; segunda revisión sin hallazgos pendientes.
+- La revisión de autoría y licencias de paisajes confirma Flauta CC BY-SA 3.0 (Caracas) y Wilfredo Rodríguez CC0 (Margarita). No representan actividades de la fundación.
+- Preview de Vercel **READY** del commit `fcb34b8`, [PR #105](https://github.com/diviancocorp-a11y/hermes-gastro/pull/105). Navegador contra el preview real: fuentes cargadas, galería, correo según selección y menú Escape/foco comprobados a 1440 y 390; cero consultas de tienda, cero errores de consola. La URL de acceso temporal se entregó en el chat.
+- CI: lint, typecheck, auditoría de seguridad y Playwright verdes. Suite unitaria completa todavía en curso al documentar. La suite completa local se interrumpió después de unos cinco minutos sin avance ni conteo; no hay evidencia de un test fallido, pero no se declara verificada.
+
+### Pendiente inmediato
+- Rama `codex/fundacion-cdm` en worktree `.claude/worktrees/fundacion-cdm`: terminar la suite completa del CI del PR #105 antes de mergear. Ver `docs/plataforma/FUNDACION-CIUDADANOS-DEL-MUNDO.md`. Preview con `/?tenant=ciudadanosdelmundo`.
+- Ricky revisa la landing antes de autorizar merge/push a main. No se ha publicado su diseño en producción.
+- Próxima etapa: definir gestión de proyectos/donaciones, monedas, medios de pago y permisos; todavía no implementada.
+
+### Archivos y limpieza
+- Assets web dentro de src; manual fuera del repo en Drive; temporales de PDF/capturas en temp del sistema. Fuera de src/docs/platform/scripts solo worktree autorizada y archivos .env ignorados necesarios para levantar el preview local. No se tocaron cambios ajenos del checkout principal.
+
+---
+
 ## 6/nov/2026 — Cobro recurrente con Mercado Pago: decisiones (Claude)
 
 Sin codigo todavia. Via y decisiones de Ricky en `docs/plataforma/COBRO-SUSCRIPCION.md`:

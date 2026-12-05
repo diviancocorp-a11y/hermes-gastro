@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { Suspense, useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon, formatInt, optimizeImage, originalImageUrl, disableImageTransforms, probeImageTransforms, waPhone } from "../lib/utils";
 import { preloadImages } from "../lib/preloadImages";
@@ -50,11 +50,14 @@ import { origenDelEnvio, estimarEnvio, catalogoActivo, esEnvioGratis, evaluarZon
 import { computeAvailability } from "../lib/stockAvailability";
 import { applyTenantHead } from "../lib/tenantHead";
 import { leadHoras, fechaYMinutos, estadoDelLocal, horasDisponibles, entregaReal } from "../modules/pedidosProgramados";
-import { resolveTenantSlug } from "../lib/activeTenant";
+import { getTenantSlugSync, resolveTenantSlug } from "../lib/activeTenant";
+import { lazyReload } from "../lib/lazyReload";
 import useFeature from "../hooks/useFeature";
 import { MonedaCatalogoProvider, useMoneda } from "../catalog-pro/MonedaCatalogo";
 import { redondearMoneda } from "../lib/moneda";
 import { evaluarCupon, mensajeCupon } from "../lib/cupones";
+
+const PlantillaCiudadanos = lazyReload(() => import("../catalog-pro/plantillas/ciudadanos/PlantillaCiudadanos"));
 
 // El provider de moneda necesita `settings`, que se carga adentro: el contenido
 // los avisa hacia arriba y el provider envuelve TODAS las vistas (carga, ficha,
@@ -65,6 +68,14 @@ export default function Catalog() {
   // vive aca (y no en CatalogContenido) para cubrir todos sus early returns.
   const slug = useSlugDelTenant();
   const decoraciones = usePantallasDePlantilla({ plantilla: settingsMoneda?.catalog_template, slug });
+  // La fundacion tiene una portada institucional independiente del catalogo.
+  if ((slug || getTenantSlugSync()) === "ciudadanosdelmundo") {
+    return (
+      <Suspense fallback={<p className="cp-root" role="status">Cargando…</p>}>
+        <PlantillaCiudadanos />
+      </Suspense>
+    );
+  }
   return (
     <MonedaCatalogoProvider settings={settingsMoneda}>
       <PantallasDePlantillaContext.Provider value={decoraciones}>

@@ -1,0 +1,26 @@
+Fundacion Ciudadanos del Mundo - recursos de la landing
+
+logo-encuentro.png: identidad aprobada por la presidencia, creada en esta sesion.
+escultura-noche.png y escultura-frontal.png: referencias aportadas por Ricky de
+la obra propuesta Libertad y Paz, de Milagro Camacho C. No son fotos de una
+obra instalada ni evidencia de un proyecto terminado.
+
+caracas-avila.jpg
+Titulo: Caracas skyline and Avila mountain from my penthouse
+Autor: Flauta
+Licencia: CC BY-SA 3.0
+https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:Caracas_skyline_and_Avila_mountain_from_my_penthouse.JPG
+Fotografia de contexto geografico. Descarga en 1920 px desde Wikimedia Commons.
+La imagen conserva esta licencia; cualquier adaptacion se distribuye bajo ella.
+
+margarita-playa.jpg
+Titulo: Playa El Agua con banistas a lo lejos
+Autor: Wilfredo Rodriguez (Wilfredor)
+Licencia: CC0
+https://creativecommons.org/publicdomain/zero/1.0/
+https://commons.wikimedia.org/wiki/File:Playa_El_Agua_con_banistas_a_lo_lejos.jpg
+Fotografia de contexto geografico. No representa una actividad de la fundacion.
+
+Fuentes: Lora y Source Sans 3, SIL Open Font License 1.1.
+Ver Lora-OFL.txt y SourceSans3-OFL.txt en esta carpeta.

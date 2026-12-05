@@ -1,0 +1,11 @@
+# Fundación Ciudadanos del Mundo
+
+La portada institucional se carga cuando el slug resuelto es exactamente `ciudadanosdelmundo`. En producción, el subdominio `ciudadanosdelmundo.divianco.app` identifica el tenant. En localhost y previews de Vercel, usar `/?tenant=ciudadanosdelmundo`.
+
+`Catalog` carga el componente de la fundación bajo demanda y omite el flujo de tienda para ese slug. Los demás tenants siguen sus rutas habituales. El panel de administración conserva su propia ruta.
+
+La migración de alta sigue el precedente de GSP. El valor técnico `retail` satisface el conjunto cerrado de rubros en la base. En la portada se presenta a la organización como fundación.
+
+El sitio presenta el proyecto de escultura «Libertad y Paz». Sus imágenes están identificadas como propuesta y vista de estudio. Los proyectos de Margarita se presentan como iniciativas en etapa de idea. Para colaborar se ofrecen vías de contacto. DICO todavía no tiene un módulo de donaciones para este tenant.
+
+La autoridad visual es el [manual de marca](https://drive.google.com/file/d/1fWJKe_zOs7BJI-t_Fnyhu7twdIsHFSOq/view).
