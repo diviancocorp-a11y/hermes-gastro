@@ -13,8 +13,8 @@ import faustoCurva from "./assets/fausto-curva.webp";
 import faustoFenix from "./assets/fausto-fenix-blanco.webp";
 import retratoPatete from "./assets/retrato-patete.webp";
 import retratoFaustinelli from "./assets/retrato-faustinelli.webp";
-import logoGsp from "./assets/gsp-logo-principal.webp";
-import logoGspBlanco from "./assets/gsp-logo-blanco.webp";
+import logoGsp from "./assets/gsp-logo-principal.svg";
+import logoGspBlanco from "./assets/gsp-logo-blanco.svg";
 
 export const IMAGENES = {
   "campo-operario": { src: campoOperario, ancho: 1200, alto: 1600, alt: "Operario de GSP Tecnole trabajando sobre el cabezal de un pozo petrolero, con casco blanco y overol azul" },
@@ -29,6 +29,6 @@ export const IMAGENES = {
   "fausto-fenix": { src: faustoFenix, ancho: 128, alto: 128, alt: "" },
   "retrato-patete": { src: retratoPatete, ancho: 480, alto: 480, alt: "Retrato del Ing. Johnny Patete" },
   "retrato-faustinelli": { src: retratoFaustinelli, ancho: 126, alto: 134, alt: "Retrato de Jean Faustinelli" },
-  "logo-gsp-blanco": { src: logoGspBlanco, ancho: 720, alto: 196, alt: "GSP Tecnole, C.A." },
-  "logo-gsp": { src: logoGsp, ancho: 720, alto: 196, alt: "GSP Tecnole, C.A." },
+  "logo-gsp-blanco": { src: logoGspBlanco, ancho: 634, alto: 164, alt: "GSP Tecnole, C.A." },
+  "logo-gsp": { src: logoGsp, ancho: 634, alto: 164, alt: "GSP Tecnole, C.A." },
 };

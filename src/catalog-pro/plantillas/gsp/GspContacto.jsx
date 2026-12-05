@@ -1,109 +1,226 @@
-// src/catalog-pro/plantillas/gsp/GspContacto.jsx
-// Contacto: formulario que arma un texto y abre WhatsApp en pestana nueva.
-// No guarda nada ni llama a ninguna base.
+// Contacto: prepara la consulta para enviarla desde WhatsApp.
 import { useEffect, useRef, useState } from "react";
-import { CONTACTO, SERVICIOS } from "./contenido";
+import { SERVICIOS } from "./contenido";
 import { OPCION_FAUSTO, OPCION_OTRO, armarTexto, urlWhatsapp } from "./gspContactoUtil";
+import "./gsp-contacto-embudo.css";
 
-export default function GspContacto({ numero, servicioInicial = "", titulo = "Contacto", nivel = 2, servicio, alCambiarServicio }) {
-  const [v, setV] = useState({ nombre: "", empresa: "", telefono: "", servicio: servicioInicial, mensaje: "" });
-  const servicioElegido = servicio ?? v.servicio;
+const MOTIVOS = {
+  cotizacion: "Cotizar un servicio",
+  evaluacion: "Evaluar un pozo con Fausto Valve",
+  consulta: "Hacer otra consulta",
+};
+
+const PROYECTOS = {
+  cotizacion: ["Servicio", "¿Qué servicio necesitas?"],
+  evaluacion: ["Pozo", "Cuéntanos sobre el pozo"],
+  consulta: ["Consulta", "¿En qué te podemos ayudar?"],
+};
+
+function motivoInicial(servicio) {
+  if (servicio === OPCION_FAUSTO) return "evaluacion";
+  if (servicio === OPCION_OTRO || SERVICIOS.some((opcion) => opcion.titulo === servicio)) return "cotizacion";
+  return "";
+}
+
+function Campo({ nombre, etiqueta, valor, cambiar, error, tipo = "text", opcional = false, autoComplete, placeholder, children }) {
+  const id = `gsp-${nombre}`;
+  const props = {
+    id,
+    name: nombre,
+    value: valor,
+    onChange: cambiar,
+    required: !opcional,
+    "aria-invalid": Boolean(error),
+    "aria-describedby": error ? `${id}-e` : undefined,
+  };
+
+  return (
+    <div className="gsp-embudo-campo">
+      <label htmlFor={id}>{etiqueta}{opcional && <small> (opcional)</small>}</label>
+      {tipo === "select" ? <select {...props}>{children}</select>
+        : tipo === "textarea" ? <textarea {...props} rows={3} placeholder={placeholder} />
+          : <input {...props} type={tipo} autoComplete={autoComplete} placeholder={placeholder} />}
+      {error && <p className="gsp-embudo-error" id={`${id}-e`}>{error}</p>}
+    </div>
+  );
+}
+
+export default function GspContacto({ numero, servicioInicial = "", titulo = "Contacto", nivel = 2, solicitud }) {
+  const [v, setV] = useState({
+    nombre: "", empresa: "", telefono: "", correo: "", servicio: servicioInicial,
+    pozo: "", evaluacion: "", otroServicio: "", consulta: "",
+  });
+  const [solicitudAplicada, setSolicitudAplicada] = useState(solicitud);
+  const [motivo, setMotivo] = useState(() => motivoInicial(servicioInicial));
+  const [paso, setPaso] = useState(motivo ? 2 : 1);
   const [errores, setErrores] = useState({});
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState("");
   const timer = useRef(null);
+  const embudo = useRef(null);
+  const focoPendiente = useRef("");
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const cambia = (k) => (e) => {
-    setV((a) => ({ ...a, [k]: e.target.value }));
-    if (errores[k]) setErrores((a) => ({ ...a, [k]: undefined }));
+  if (solicitud !== solicitudAplicada) {
+    setSolicitudAplicada(solicitud);
+    setV((anterior) => ({ ...anterior, servicio: servicioInicial }));
+    setMotivo(motivoInicial(servicioInicial));
+    setPaso(2);
+    setErrores({});
+    setAviso("");
+  }
+
+  useEffect(() => {
+    if (focoPendiente.current) {
+      embudo.current?.querySelector(`#${focoPendiente.current}`)?.focus();
+      focoPendiente.current = "";
+    }
+  }, [paso, errores]);
+
+  const ir = (destino) => {
+    focoPendiente.current = "gsp-paso-h";
+    setPaso(destino);
+    setErrores({});
+    setAviso("");
   };
 
+  const cambiar = (nombre) => (e) => {
+    const valor = e.target.value;
+    setV((anterior) => ({ ...anterior, [nombre]: valor }));
+    if (errores[nombre]) setErrores((anterior) => ({ ...anterior, [nombre]: undefined }));
+    if (aviso) setAviso("");
+  };
+
+  const valorServicio = motivoInicial(v.servicio) === "cotizacion" ? v.servicio : "";
+  const mostrarDescripcion = motivo !== "cotizacion" || valorServicio === OPCION_OTRO;
+  const descripcion = motivo === "cotizacion" ? "otroServicio" : motivo;
+  const campo = (nombre) => ({
+    nombre,
+    valor: nombre === "servicio" ? valorServicio : v[nombre],
+    cambiar: cambiar(nombre),
+    error: errores[nombre],
+  });
+
   const enviar = (e) => {
-    const form = e.currentTarget;
     e.preventDefault();
-    if (enviando) return;
+    if (enviando && paso === 3) return;
+
     const err = {};
-    if (!v.nombre.trim()) err.nombre = "Escriba su nombre.";
-    if (!v.mensaje.trim()) err.mensaje = "Cuéntenos en qué podemos ayudarle.";
-    setErrores(err);
-    setAviso("");
-    const primero = ["nombre", "mensaje"].find((k) => err[k]);
-    if (primero) { form.elements.namedItem(primero)?.focus(); return; }
+    if (paso === 2) {
+      if (motivo === "cotizacion" && !valorServicio) err.servicio = "Selecciona un servicio.";
+      if (mostrarDescripcion && motivo !== "evaluacion" && !v[descripcion].trim()) {
+        err[descripcion] = "Escribe una breve descripción.";
+      }
+    } else {
+      if (!v.nombre.trim()) err.nombre = "Escribe tu nombre.";
+      if (!v.empresa.trim()) err.empresa = "Escribe el nombre de tu empresa.";
+      if (!v.correo.trim()) err.correo = "Escribe tu correo.";
+      else if (e.currentTarget.elements.correo.validity.typeMismatch) err.correo = "Escribe un correo válido.";
+    }
+
+    const primero = Object.keys(err)[0];
+    if (primero) {
+      focoPendiente.current = `gsp-${primero}`;
+      setErrores(err);
+      return;
+    }
+    if (paso === 2) {
+      ir(3);
+      return;
+    }
+
+    const mensaje = [
+      motivo === "evaluacion" ? "Quiero solicitar una evaluación de pozo." : "",
+      motivo === "evaluacion" && v.pozo.trim() ? `Pozo: ${v.pozo.trim()}` : "",
+      mostrarDescripcion ? v[descripcion].trim() : "",
+    ].filter(Boolean).join("\n");
+    const destino = motivo === "evaluacion" ? OPCION_FAUSTO : valorServicio;
+    const url = urlWhatsapp(numero, armarTexto({
+      ...v, servicio: motivo === "consulta" ? OPCION_OTRO : destino, mensaje,
+    }));
     setEnviando(true);
-    const url = urlWhatsapp(numero, armarTexto({ ...v, servicio: servicioElegido || OPCION_OTRO }));
     window.open(url, "_blank", "noopener,noreferrer");
     setAviso(url);
     timer.current = setTimeout(() => setEnviando(false), 3000);
   };
 
   const H = `h${nivel}`;
-  const mostrar = CONTACTO.horario;
+  const H2 = `h${Math.min(nivel + 1, 6)}`;
+  const [etapa, pregunta] = paso === 1 ? ["Motivo", "¿Qué necesitas resolver?"]
+    : paso === 2 ? PROYECTOS[motivo] : ["Datos de contacto", "¿Cómo te contactamos?"];
+
   return (
-    <section className="cp-root gsp-contacto" id="contacto" aria-labelledby="contacto-h">
-      <div className="gsp-wrap gsp-contacto__grid">
-        <div className="gsp-contacto__form">
-          <H id="contacto-h" className="gsp-h2" tabIndex={-1}>{titulo}</H>
-          <form onSubmit={enviar} noValidate>
-            <div className="gsp-campo">
-              <label htmlFor="gsp-nombre">Nombre (obligatorio)</label>
-              <input
-                id="gsp-nombre" name="nombre" type="text" autoComplete="name"
-                value={v.nombre} onChange={cambia("nombre")}
-                aria-required="true" aria-invalid={errores.nombre ? "true" : "false"}
-                aria-describedby={errores.nombre ? "gsp-nombre-e" : undefined}
-              />
-              {errores.nombre && <p className="gsp-error" id="gsp-nombre-e">{errores.nombre}</p>}
-            </div>
-            <div className="gsp-campo">
-              <label htmlFor="gsp-empresa">Empresa</label>
-              <input id="gsp-empresa" name="empresa" type="text" autoComplete="organization" value={v.empresa} onChange={cambia("empresa")} />
-            </div>
-            <div className="gsp-campo">
-              <label htmlFor="gsp-telefono">Teléfono</label>
-              <input id="gsp-telefono" name="telefono" type="tel" autoComplete="tel" inputMode="tel" value={v.telefono} onChange={cambia("telefono")} />
-            </div>
-            <div className="gsp-campo">
-              <label htmlFor="gsp-servicio">Servicio de interés</label>
-              <select id="gsp-servicio" name="servicio" value={servicioElegido} onChange={alCambiarServicio ? (e) => alCambiarServicio(e.target.value) : cambia("servicio")}>
-                <option value="">Seleccione un servicio</option>
-                {SERVICIOS.map((s) => <option key={s.slug} value={s.titulo}>{s.titulo}</option>)}
-                <option value={OPCION_FAUSTO}>{OPCION_FAUSTO}</option>
-                <option value={OPCION_OTRO}>{OPCION_OTRO}</option>
-              </select>
-            </div>
-            <div className="gsp-campo">
-              <label htmlFor="gsp-mensaje">Mensaje (obligatorio)</label>
-              <textarea
-                id="gsp-mensaje" name="mensaje" rows={5}
-                value={v.mensaje} onChange={cambia("mensaje")}
-                aria-required="true" aria-invalid={errores.mensaje ? "true" : "false"}
-                aria-describedby={errores.mensaje ? "gsp-mensaje-e" : undefined}
-              />
-              {errores.mensaje && <p className="gsp-error" id="gsp-mensaje-e">{errores.mensaje}</p>}
-            </div>
-            <button type="submit" className="gsp-btn gsp-btn--verde" aria-disabled={enviando}>
-              Enviar por WhatsApp
-            </button>
-            <p className="gsp-aviso" role="status">
-              {aviso ? (
-                <>Se abrió WhatsApp con su mensaje. Si no se abrió, <a href={aviso} target="_blank" rel="noopener noreferrer">ábralo aquí con el mensaje ya armado</a>.</>
-              ) : null}
-            </p>
-          </form>
-        </div>
+    <section className="cp-root gsp-contacto gsp-contacto-embudo" id="contacto" aria-labelledby="contacto-h">
+      <div className="gsp-wrap gsp-contacto-layout">
         <div className="gsp-contacto__datos">
-          <p className="gsp-datos__lead">También puede escribirnos o llamarnos directamente.</p>
+          <H id="contacto-h" className="gsp-h2" tabIndex={-1}>{titulo === "Contacto" ? "Hablemos de tu operación" : titulo}</H>
+          <p className="gsp-datos__lead">Cuéntanos qué servicio necesitas o solicita una evaluación de tu pozo.</p>
           <a className="gsp-btn gsp-btn--tinta" href={`https://wa.me/${numero}`} target="_blank" rel="noopener noreferrer">
-            Escríbanos por WhatsApp
+            Escríbenos por WhatsApp
           </a>
-          <dl className="gsp-datos">
-            <div><dt>WhatsApp</dt><dd>{numero === CONTACTO.whatsapp ? CONTACTO.whatsappVisible : `+${numero}`}</dd></div>
-            <div><dt>Teléfono</dt><dd><a href={`tel:${CONTACTO.telefono.replace(/[^\d+]/g, "")}`}>{CONTACTO.telefono}</a></dd></div>
-            <div><dt>Correo</dt><dd><a href={`mailto:${CONTACTO.email}`}>{CONTACTO.email}</a></dd></div>
-            <div><dt>Dirección</dt><dd>{CONTACTO.direccion}</dd></div>
-            {mostrar ? <div><dt>Horario</dt><dd>{mostrar}</dd></div> : null}
-          </dl>
+        </div>
+        <div className="gsp-embudo" ref={embudo}>
+          <div className="gsp-embudo-etapa" id="gsp-paso">
+            <span>{etapa}</span><span>Paso {paso} de 3</span>
+          </div>
+          <div className="gsp-embudo-progreso" aria-hidden="true">
+            {[1, 2, 3].map((n) => <span key={n} className={n <= paso ? "gsp-embudo-completado" : undefined} />)}
+          </div>
+          <H2 id="gsp-paso-h" tabIndex={-1} aria-describedby="gsp-paso">{pregunta}</H2>
+          {paso === 1 ? (
+            <div className="gsp-embudo-opciones">
+              {Object.entries(MOTIVOS).map(([clave, texto]) => (
+                <button
+                  key={clave} id={`gsp-motivo-${clave}`} type="button" className="gsp-embudo-opcion"
+                  onClick={() => { setMotivo(clave); ir(2); }}
+                >
+                  {texto}<span className="gsp-embudo-flecha" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <form onSubmit={enviar} noValidate aria-labelledby="gsp-paso-h">
+              {paso === 2 ? (
+                <>
+                  {motivo === "cotizacion" && (
+                    <Campo {...campo("servicio")} etiqueta="Servicio de interés" tipo="select">
+                      <option value="" disabled>Selecciona un servicio</option>
+                      {SERVICIOS.map((s) => <option key={s.slug} value={s.titulo}>{s.titulo}</option>)}
+                      <option value={OPCION_OTRO}>{OPCION_OTRO}</option>
+                    </Campo>
+                  )}
+                  {motivo === "evaluacion" && (
+                    <Campo {...campo("pozo")} etiqueta="Ubicación o identificación del pozo" placeholder="Por ejemplo, nombre del pozo o ubicación" opcional />
+                  )}
+                  {mostrarDescripcion && (
+                    <Campo
+                      {...campo(descripcion)}
+                      etiqueta={motivo === "evaluacion" ? "¿Qué necesitas evaluar en el pozo?" : "Descripción de la consulta"}
+                      tipo="textarea" opcional={motivo === "evaluacion"}
+                      placeholder={motivo === "evaluacion" ? "Por ejemplo, qué problema observas en el pozo" : "Describe brevemente qué necesitas."}
+                    />
+                  )}
+                </>
+              ) : (
+                <div className="gsp-embudo-datos">
+                  <Campo {...campo("nombre")} etiqueta="Nombre" autoComplete="name" />
+                  <Campo {...campo("empresa")} etiqueta="Empresa" autoComplete="organization" />
+                  <Campo {...campo("telefono")} etiqueta="Número de teléfono" tipo="tel" autoComplete="tel" opcional />
+                  <Campo {...campo("correo")} etiqueta="Correo" tipo="email" autoComplete="email" />
+                </div>
+              )}
+              {paso === 3 && <p className="gsp-embudo-ayuda">Podrás revisar y enviar tu mensaje en WhatsApp.</p>}
+              <div className="gsp-embudo-acciones">
+                <button type="submit" className="gsp-btn gsp-btn--verde" aria-disabled={paso === 3 && enviando}>
+                  {paso === 2 ? "Continuar" : "Abrir WhatsApp"}
+                </button>
+                <button type="button" className="gsp-embudo-atras" onClick={() => ir(paso - 1)}>Atrás</button>
+              </div>
+              <div className="gsp-embudo-aviso" role="status">
+                {aviso && <a href={aviso} target="_blank" rel="noopener noreferrer">Si WhatsApp no se abrió, abre el mensaje aquí.</a>}
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </section>

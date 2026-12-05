@@ -1,0 +1,143 @@
+/* Dirección editorial de la portada de GSP. */
+.plantilla-gsp .gsp-header {
+  background: linear-gradient(100deg, #fffffff2 0 36%, #e2ece4f2 42%, #38604aef 47%, #234333f5 51%, #15281ff7 100%);
+  backdrop-filter: blur(11px);
+}
+
+.plantilla-gsp .gsp-logo:focus-visible { outline-color: var(--g-verde); }
+.plantilla-gsp .gsp-nav__cta { border-color: var(--g-papel); }
+
+.plantilla-gsp .gsp-equipo {
+  background: linear-gradient(var(--g-tinta), #243238);
+  color: var(--g-papel);
+  padding-block: clamp(5.5rem, 9vw, 8rem) clamp(3rem, 6vw, 5rem);
+}
+
+.plantilla-gsp .gsp-editorial__etiqueta {
+  margin-bottom: var(--ds-space-4);
+  font: 400 0.8125rem / 1.4 var(--g-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.plantilla-gsp .gsp-equipo .gsp-h2,
+.plantilla-gsp .gsp-servicios .gsp-h2 { margin-bottom: 0; line-height: 1.04; }
+
+.plantilla-gsp .gsp-equipo__presentacion {
+  display: grid;
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4.5rem);
+}
+
+.plantilla-gsp .gsp-equipo__bajada {
+  max-width: 43ch;
+  margin-top: var(--ds-space-5, 20px);
+  font-size: 1.125rem;
+  color: var(--g-suave);
+}
+
+.plantilla-gsp .gsp-equipo__presentacion .gsp-equipo__foto { aspect-ratio: 16 / 9; object-fit: cover; }
+.plantilla-gsp .gsp-equipo__lista { border-top: 1px solid var(--g-borde); margin-top: 38px; padding-top: var(--ds-space-6); }
+.plantilla-gsp .gsp-equipo h3 { font-size: clamp(1.35rem, 2vw, 1.65rem); }
+
+.plantilla-gsp .gsp-servicios {
+  --g-foco: var(--g-verde);
+  background: var(--g-suave);
+  color: var(--g-tinta);
+  padding-block: clamp(3rem, 5vw, 4.5rem);
+}
+
+.plantilla-gsp .gsp-catalogo__encabezado { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 26px; }
+.plantilla-gsp .gsp-catalogo__posicion { font: 400 0.9375rem / 1.2 var(--g-mono); white-space: nowrap; }
+.plantilla-gsp .gsp-catalogo__carrusel { display: flex; flex-direction: column; gap: 14px; }
+.plantilla-gsp .gsp-catalogo__panel { order: -1; --g-foco: var(--g-papel); color: var(--g-papel); background: #263b43; }
+.plantilla-gsp .gsp-catalogo__contenido { display: grid; min-height: 340px; animation: gsp-catalogo-entrada 360ms ease both; }
+.plantilla-gsp .gsp-catalogo__contenido img { width: 100%; height: 100%; max-height: 360px; aspect-ratio: 16 / 9; object-fit: cover; }
+.plantilla-gsp .gsp-catalogo__texto { display: grid; align-content: center; gap: 14px; padding: clamp(1.25rem, 3vw, 2.4rem); }
+.plantilla-gsp .gsp-catalogo__texto h3 { font-size: clamp(1.75rem, 3.4vw, 3rem); line-height: 1.04; }
+.plantilla-gsp .gsp-catalogo__texto p { max-width: 40ch; color: var(--g-suave); }
+.plantilla-gsp .gsp-catalogo__texto a:hover,
+.plantilla-gsp .gsp-catalogo__consulta { text-decoration: underline; text-underline-offset: 4px; }
+.plantilla-gsp .gsp-catalogo__consulta { justify-self: start; min-height: var(--g-touch); display: inline-flex; align-items: center; }
+.plantilla-gsp .gsp-catalogo__tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.plantilla-gsp .gsp-catalogo__tabs button {
+  position: relative;
+  min-height: var(--g-touch);
+  border: 0;
+  border-top: 2px solid #52675b70;
+  background: transparent;
+  color: var(--g-tinta);
+  font: inherit;
+  font-size: clamp(0.67rem, 1.35vw, 0.9375rem);
+  text-align: start;
+  cursor: pointer;
+  padding: 4px 0 2px;
+}
+
+.plantilla-gsp .gsp-catalogo__tabs button[aria-selected="true"] { color: #104924; font-weight: 700; }
+.plantilla-gsp .gsp-catalogo__progreso {
+  position: absolute;
+  top: -2px;
+  inset-inline: 0;
+  height: 3px;
+  background: var(--g-verde);
+  animation: gsp-catalogo-progreso 6s linear both paused;
+  transform-origin: left;
+}
+
+.plantilla-gsp .gsp-catalogo__progreso[data-corriendo="true"] { animation-play-state: running; }
+.plantilla-gsp .gsp-catalogo__pausa {
+  display: block;
+  min-height: var(--g-touch);
+  margin-inline-start: auto;
+  border: 0;
+  background: transparent;
+  color: #364f43;
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+@keyframes gsp-catalogo-progreso {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes gsp-catalogo-entrada {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
+.plantilla-gsp .gsp-footer .gsp-footer__franja { background: var(--g-verde); }
+.plantilla-gsp .gsp-footer .gsp-footer__cabecera { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto; gap: 24px; padding-block: 22px; }
+.plantilla-gsp .gsp-footer .gsp-footer__acciones { justify-self: end; width: auto; }
+.plantilla-gsp .gsp-footer .gsp-footer__redes { display: flex; justify-content: end; gap: 12px; }
+.plantilla-gsp .gsp-footer .gsp-footer__invitacion { font-size: clamp(1.7rem, 3.35vw, 2.9rem); }
+.plantilla-gsp .gsp-footer .gsp-footer__contacto dl { grid-template-columns: 1fr; gap: 4px; }
+.plantilla-gsp .gsp-footer .gsp-footer__capsula:is(:hover, :focus-visible) { width: auto; min-width: var(--g-touch); padding-inline: 9px; background: #104924; }
+
+@media (min-width: 768px) {
+  .plantilla-gsp .gsp-equipo__presentacion { grid-template-columns: 1fr 1fr; }
+  .plantilla-gsp .gsp-catalogo__contenido { grid-template-columns: 0.77fr 1.23fr; }
+}
+
+@media (max-width: 767px) {
+  .plantilla-gsp .gsp-header { background: linear-gradient(100deg, #fffffff7 0 42%, #e0ebe3f2 52%, #2b523cf5 66%, #15281ff7 100%); }
+  .plantilla-gsp .gsp-catalogo__contenido { min-height: 0; }
+  .plantilla-gsp .gsp-footer .gsp-footer__cabecera { grid-template-columns: minmax(0, 1fr) auto; gap: 14px 10px; }
+  .plantilla-gsp .gsp-footer .gsp-footer__invitacion { grid-column: 1 / -1; grid-row: 2; }
+  .plantilla-gsp .gsp-footer .gsp-footer__marca img { width: min(100%, 138px); }
+  .plantilla-gsp .gsp-footer .gsp-footer__redes { gap: 5px; }
+  .plantilla-gsp .gsp-footer .gsp-footer__capsula:is(:hover, :focus-visible) { width: var(--g-touch); padding-inline: 0; }
+  .plantilla-gsp .gsp-footer .gsp-footer__capsula:is(:hover, :focus-visible) span { max-width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plantilla-gsp .gsp-catalogo__contenido,
+  .plantilla-gsp .gsp-catalogo__progreso { animation: none; }
+}
+
+.plantilla-gsp.gsp-quieto .gsp-catalogo__contenido,
+.plantilla-gsp.gsp-quieto .gsp-catalogo__progreso { animation: none; }

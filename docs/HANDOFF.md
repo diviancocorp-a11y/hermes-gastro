@@ -11,6 +11,20 @@
 
 ---
 
+## 5/dic/2026 — GSP Tecnole: logo final y transición de la portada (propuesta)
+
+La entrega de vectorización está en la Biblioteca de empresas. La rama
+`codex/gsp-logo-transicion` incorpora los SVG oficiales en cabecera, pie y
+ficha, y reexporta el PDF técnico con el mismo texto. El blanco va sobre
+oscuro y la versión principal sobre claro.
+
+La vista previa propone un fundido del cuadro final del hero hacia Negro
+Petróleo y de ahí a Azul Acero en la entrada a Fausto Valve. La distancia
+del final del hero al título pasa de 24 a 56 px en móvil (390 × 844) y de
+64 a 112 px en escritorio (1280 × 800). El ancla `#fausto` va al contenido.
+
+---
+
 ## 5/dic/2026 — GSP Tecnole: música y pie de página
 
 El panel lateral de Preferencias se despliega para manejar la música y las

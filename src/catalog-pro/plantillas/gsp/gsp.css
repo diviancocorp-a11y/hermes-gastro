@@ -237,6 +237,14 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 }
 /* Con video (o su cuadro final) la escena va a ancho completo; el texto queda a la izquierda. */
 .plantilla-gsp .gsp-hero--video .gsp-pozo { left: 0; }
+.plantilla-gsp .gsp-hero--listo.gsp-hero--video .gsp-pozo::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: clamp(var(--ds-space-8), 5vw, var(--ds-space-layout-16));
+  background: linear-gradient(to bottom, transparent, var(--g-tinta));
+}
 /* Velo de tinta localizado en el texto, con bordes difusos sobre la foto. */
 .plantilla-gsp .gsp-hero--video .gsp-hero__texto { position: relative; isolation: isolate; }
 .plantilla-gsp .gsp-hero--video .gsp-hero__texto::before {
@@ -284,6 +292,17 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 
 /* Fausto: portada de campo y evidencia */
 .plantilla-gsp .gsp-fausto { background: var(--g-tinta); color: var(--g-papel); --g-foco: var(--g-papel); }
+/* El tramo queda fuera de #fausto para que el ancla salte directo a la portada. */
+.plantilla-gsp .gsp-hero + :has(> .gsp-fausto)::before {
+  content: "";
+  display: block;
+  block-size: clamp(var(--ds-space-8), 4vw, var(--ds-space-layout-12));
+  background: linear-gradient(to bottom, var(--g-tinta), var(--g-acero));
+}
+.plantilla-gsp .gsp-fausto__portada { background: var(--g-acero); }
+.plantilla-gsp .gsp-fausto__portada .gsp-btn--verde { border-color: var(--g-claro); }
+.plantilla-gsp .gsp-fausto__portada .gsp-btn--verde:hover { background: var(--g-tinta); }
+.plantilla-gsp .gsp-fausto__portada .gsp-btn--linea:hover { background: var(--g-tinta); border-color: var(--g-papel); }
 .plantilla-gsp .gsp-fausto__portada-grid { display: grid; align-items: stretch; }
 .plantilla-gsp .gsp-fausto__presentacion { padding-block: var(--ds-space-6); }
 .plantilla-gsp .gsp-fausto h2 {

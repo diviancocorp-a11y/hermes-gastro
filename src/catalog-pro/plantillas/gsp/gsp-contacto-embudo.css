@@ -1,0 +1,199 @@
+.plantilla-gsp .gsp-contacto-layout {
+  display: grid;
+  gap: var(--ds-space-8);
+  align-items: start;
+}
+
+.plantilla-gsp .gsp-contacto-embudo .gsp-h2 {
+  margin-bottom: var(--ds-space-4);
+}
+
+.gsp-contacto-embudo .gsp-contacto__datos,
+.gsp-contacto-embudo .gsp-embudo {
+  min-width: 0;
+}
+
+.plantilla-gsp .gsp-embudo {
+  --g-foco: var(--g-suave);
+  background: color-mix(in srgb, var(--g-tinta) 80%, var(--g-verde));
+  border-radius: var(--ds-radius-4);
+  color: var(--g-papel);
+  color-scheme: dark;
+  padding: var(--ds-space-6);
+}
+
+.gsp-embudo-etapa {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  color: var(--g-suave);
+  font-size: var(--ds-type-sm);
+}
+
+.gsp-embudo-progreso {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ds-space-1);
+  margin-block: var(--ds-space-3) var(--ds-space-6);
+}
+
+.gsp-embudo-progreso span {
+  height: var(--ds-space-1);
+  border-radius: var(--ds-radius-pill);
+  background: var(--g-borde);
+}
+
+.gsp-embudo-progreso .gsp-embudo-completado {
+  background: var(--g-suave);
+}
+
+.plantilla-gsp .gsp-embudo #gsp-paso-h {
+  font-size: clamp(var(--ds-type-xl), 3vw, calc(var(--ds-type-lg) * 2));
+  line-height: 1.15;
+  margin-bottom: var(--ds-space-4);
+}
+
+.gsp-embudo-opciones {
+  display: grid;
+  gap: var(--ds-space-2);
+}
+
+.gsp-embudo-opcion,
+.gsp-embudo-atras,
+.gsp-embudo-aviso a {
+  min-height: var(--g-touch);
+  color: inherit;
+  font: inherit;
+}
+
+.gsp-embudo-opcion,
+.gsp-embudo-atras {
+  cursor: pointer;
+  background: transparent;
+}
+
+.gsp-embudo-opcion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid var(--g-divisor);
+  border-radius: var(--ds-radius-3);
+  text-align: start;
+}
+
+.gsp-embudo-opcion:hover {
+  background: color-mix(in srgb, var(--g-tinta) 60%, var(--g-verde));
+}
+
+.gsp-embudo-flecha {
+  flex: 0 0 var(--ds-space-2);
+  height: var(--ds-space-2);
+  border-block-start: 2px solid currentColor;
+  border-inline-end: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.gsp-embudo-campo {
+  display: grid;
+  min-width: 0;
+  gap: var(--ds-space-2);
+  margin-bottom: var(--ds-space-4);
+}
+
+.gsp-embudo-campo label {
+  font-size: var(--ds-type-md);
+  font-weight: 600;
+}
+
+.gsp-embudo-campo small,
+.gsp-embudo-ayuda {
+  color: var(--g-suave);
+  font-size: var(--ds-type-sm);
+  font-weight: 400;
+}
+
+.gsp-embudo-campo :is(input, select, textarea) {
+  width: 100%;
+  min-height: var(--g-touch);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid var(--g-divisor);
+  border-radius: var(--ds-radius-3);
+  background: var(--g-tinta);
+  color: var(--g-papel);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.gsp-embudo-campo select {
+  text-overflow: ellipsis;
+}
+
+.gsp-embudo-campo textarea {
+  resize: vertical;
+}
+
+.gsp-embudo-campo :is(input, textarea)::placeholder {
+  color: var(--g-claro);
+  opacity: 1;
+}
+
+.gsp-embudo-campo [aria-invalid="true"] {
+  border-color: var(--ds-color-feedback-error);
+}
+
+.gsp-embudo-error {
+  color: color-mix(in srgb, var(--ds-color-feedback-error) 40%, var(--g-papel));
+  font-size: var(--ds-type-md);
+}
+
+.gsp-embudo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2) var(--ds-space-4);
+  align-items: center;
+}
+
+.plantilla-gsp .gsp-embudo-acciones .gsp-btn {
+  width: auto;
+  min-width: 0;
+  border-color: var(--g-divisor);
+  border-radius: var(--ds-radius-3);
+}
+
+.gsp-embudo-atras {
+  border: 0;
+  padding-inline: var(--ds-space-3);
+  text-decoration: underline;
+  text-underline-offset: var(--ds-space-1);
+}
+
+.plantilla-gsp .gsp-embudo-ayuda {
+  margin-bottom: var(--ds-space-3);
+}
+
+.gsp-embudo-aviso a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: var(--ds-space-1);
+}
+
+@media (min-width: 900px) {
+  .plantilla-gsp .gsp-contacto-layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--ds-space-layout-16);
+  }
+
+  .plantilla-gsp .gsp-embudo {
+    padding: var(--ds-space-8);
+  }
+
+  .gsp-embudo-datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--ds-space-4);
+  }
+}

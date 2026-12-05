@@ -8,7 +8,6 @@ const EXTERNO = { target: "_blank", rel: "noopener noreferrer" };
 
 export default function GspFooter({ enIntro, numero, secciones, enlaceNav, ficha }) {
   const whatsapp = `https://wa.me/${numero}`;
-  const whatsappVisible = numero === CONTACTO.whatsapp ? CONTACTO.whatsappVisible : "+" + numero;
   const correo = `mailto:${CONTACTO.email}`;
 
   return (
@@ -23,7 +22,6 @@ export default function GspFooter({ enIntro, numero, secciones, enlaceNav, ficha
           <h2 className="gsp-footer__invitacion">Hablemos de su operación.</h2>
 
           <div className="gsp-footer__acciones">
-            <a className="gsp-btn gsp-btn--blanco" {...enlaceNav("contacto")}>Contactar con GSP</a>
             <ul className="gsp-footer__redes" aria-label="Canales de GSP Tecnole">
               <li>
                 <a className="gsp-footer__capsula" href={whatsapp} {...EXTERNO}>
@@ -84,16 +82,8 @@ export default function GspFooter({ enIntro, numero, secciones, enlaceNav, ficha
             <h2>Contacto</h2>
             <dl>
               <div>
-                <dt>WhatsApp</dt>
-                <dd><a href={whatsapp} {...EXTERNO}>{whatsappVisible}</a></dd>
-              </div>
-              <div>
                 <dt>Teléfono</dt>
                 <dd><a href={"tel:+" + soloDigitos(CONTACTO.telefono)}>{CONTACTO.telefono}</a></dd>
-              </div>
-              <div className="gsp-footer__contacto-linea">
-                <dt>Correo</dt>
-                <dd><a href={correo}>{CONTACTO.email}</a></dd>
               </div>
               <div className="gsp-footer__contacto-linea">
                 <dt>Dirección</dt>

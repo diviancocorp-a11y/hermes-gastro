@@ -22,6 +22,7 @@ export const EMPRESA = {
   experiencia: "Más de 20 años de experiencia",
   bajada:
     "Servicios y tecnología para levantamiento artificial y producción de pozos petroleros en Venezuela.",
+  presentacion: "Desde Anaco, Venezuela, GSP Tecnole combina servicios de campo, suministro de equipos y desarrollo de tecnología para producción petrolera.",
   instagram: "gsp_tecnole",
 };
 
@@ -186,5 +187,5 @@ export const PENDIENTES_DE_CONFIRMAR = [
   "Gravedad API mínima (>25° o ≥18°)",
   "Nombre del pozo del resultado (B37-1 o BE37-1)",
   "Si la web incluye la línea de salud y seguridad laboral",
-  "Logo en alta resolución o vector, y fotos del equipo",
+  "Fotos del equipo",
 ];

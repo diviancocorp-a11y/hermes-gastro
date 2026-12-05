@@ -10,6 +10,12 @@ const pintar = (settings = { whatsapp: '+58 412 555 01 02' }) => render(<_Planti
 const preferencias = () => screen.getByRole('button', { name: 'Preferencias' });
 const pausa = () => screen.getByRole('button', { name: 'Pausar animaciones' });
 const abrirPreferencias = () => fireEvent.click(preferencias());
+const elegirServicio = (s) => {
+  const catalogo = within(document.getElementById('servicios'));
+  fireEvent.click(catalogo.getByRole('tab', { name: s.titulo }));
+  return catalogo.getByRole('link', { name: s.titulo });
+};
+
 
 beforeEach(() => {
   window.history.replaceState({}, '', '/');
@@ -33,21 +39,18 @@ describe('plantilla gsp: inicio', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
-  it('destaca Fausto inmediatamente después del hero', () => {
+  it('presenta la empresa y los servicios antes de Fausto Valve', () => {
     pintar();
     const hero = document.querySelector('.gsp-hero');
-    const fausto = document.getElementById('fausto');
-    expect(hero.nextElementSibling.firstElementChild).toBe(fausto);
-    expect(fausto.nextElementSibling.className).toBe('gsp-franja');
-    expect(within(hero).getByRole('link', { name: 'Conocer Fausto Valve' }).getAttribute('href')).toBe('#fausto');
+    expect([...hero.nextElementSibling.children].map((elemento) => elemento.id)).toEqual(['equipo', 'servicios', 'fausto', 'contacto']);
+    expect(within(hero).getByRole('link', { name: 'Ver servicios' }).getAttribute('href')).toBe('#servicios');
     expect(document.getElementById('contacto').classList.contains('cp-root')).toBe(true);
   });
 
   it('lista los 5 servicios con enlace real ?servicio=<slug>', () => {
     pintar();
-    const seccion = document.getElementById('servicios');
     for (const s of SERVICIOS) {
-      const a = within(seccion).getByRole('link', { name: s.titulo });
+      const a = elegirServicio(s);
       expect(a.getAttribute('href')).toBe(`/?servicio=${s.slug}`);
     }
     expect(SERVICIOS).toHaveLength(5);
@@ -55,8 +58,8 @@ describe('plantilla gsp: inicio', () => {
 
   it('muestra las cifras antes de abrir el detalle mensual', () => {
     pintar();
-    expect(screen.getByText('+20', { exact: false })).toBeTruthy();
-    expect(screen.getByText('+358', { exact: false })).toBeTruthy();
+    expect(document.querySelector('.gsp-destacados').textContent).toContain('+20 BPD');
+    expect(document.querySelector('.gsp-destacados').textContent).toContain('+358 MPCD');
     const detalle = screen.getByText('Ver producción mensual del caso');
     expect(detalle.parentElement.open).toBe(false);
     fireEvent.click(detalle);
@@ -115,10 +118,10 @@ describe('plantilla gsp: footer', () => {
     expect(footer.getByRole('img', { name: EMPRESA.nombre })).toBeTruthy();
     expect(footer.getByText(EMPRESA.rubro)).toBeTruthy();
     expect(footer.getByRole('link', { name: 'WhatsApp' }).getAttribute('href')).toBe('https://wa.me/584125550102');
-    expect(footer.getByRole('link', { name: '+584125550102' }).getAttribute('href')).toBe('https://wa.me/584125550102');
+    expect(footer.queryByRole('link', { name: '+584125550102' })).toBeNull();
     expect(footer.getByRole('link', { name: CONTACTO.telefono }).getAttribute('href')).toBe('tel:+582824256990');
     expect(footer.getByText(CONTACTO.direccion)).toBeTruthy();
-    expect(footer.getByRole('link', { name: CONTACTO.email }).getAttribute('href')).toBe(`mailto:${CONTACTO.email}`);
+    expect(footer.getByRole('link', { name: 'Correo' }).getAttribute('href')).toBe(`mailto:${CONTACTO.email}`);
     expect(footer.getByRole('link', { name: 'Instagram' }).getAttribute('href')).toBe(`https://www.instagram.com/${EMPRESA.instagram}/`);
     expect(footer.getByText(EMPRESA.razonSocial)).toBeTruthy();
     expect(footer.getByText(`· RIF ${EMPRESA.rif}`)).toBeTruthy();
@@ -130,7 +133,7 @@ describe('plantilla gsp: footer', () => {
     const footer = within(screen.getByRole('contentinfo'));
     const href = 'https://wa.me/' + CONTACTO.whatsapp;
     expect(footer.getByRole('link', { name: 'WhatsApp' }).getAttribute('href')).toBe(href);
-    expect(footer.getByRole('link', { name: CONTACTO.whatsappVisible }).getAttribute('href')).toBe(href);
+    expect(footer.queryByRole('link', { name: CONTACTO.whatsappVisible })).toBeNull();
   });
 
   it('enlaza la ficha técnica desde el pie sin perder el tenant', () => {
@@ -144,10 +147,9 @@ describe('plantilla gsp: footer', () => {
 
   it.each([
     [SERVICIOS[0].slug, 'Servicios', 'servicios'],
-    [SERVICIOS[0].slug, 'Equipo', 'equipo'],
+    [SERVICIOS[0].slug, 'Quiénes somos', 'equipo'],
     ['ficha-fausto', 'Fausto Valve', 'fausto'],
-    ['ficha-fausto', /^(Contacto|Contactar con GSP)$/, 'contacto'],
-    [null, /^(Contacto|Contactar con GSP)$/, 'contacto'],
+
   ])('desde %s, %s conserva el tenant y enfoca su destino', (slug, nombre, ancla) => {
     window.history.replaceState({}, '', `/?tenant=gsptecnole${slug ? `&servicio=${slug}` : ''}`);
     pintar();
@@ -183,17 +185,13 @@ describe('plantilla gsp: ficha Fausto', () => {
     pintar();
     const solicitar = () => fireEvent.click(screen.getByRole('link', { name: 'Solicitar evaluación técnica' }));
     solicitar();
-    const servicio = screen.getByLabelText('Servicio de interés');
-    expect(servicio.value).toBe('Fausto Valve');
+    expect(screen.getByLabelText(/Ubicación o identificación del pozo/)).toBeTruthy();
     expect(document.activeElement.id).toBe('contacto-h');
-    fireEvent.change(servicio, { target: { value: SERVICIOS[0].titulo } });
-    solicitar();
-    expect(servicio.value).toBe('Fausto Valve');
     fireEvent.click(screen.getByRole('link', { name: 'Consultar ficha técnica' }));
     expect(document.activeElement.id).toBe('gsp-h1');
     solicitar();
     expect(window.location.search).toBe('?interes=fausto');
-    expect(screen.getByLabelText('Servicio de interés').value).toBe('Fausto Valve');
+    expect(screen.getByLabelText(/Ubicación o identificación del pozo/)).toBeTruthy();
   });
 });
 
@@ -201,7 +199,7 @@ describe('plantilla gsp: detalle', () => {
   it('con ?servicio=<slug> muestra el detalle, y el clic navega con pushState y atras vuelve', () => {
     pintar();
     const s = SERVICIOS[2];
-    const a = within(document.getElementById('servicios')).getByRole('link', { name: s.titulo });
+    const a = elegirServicio(s);
     fireEvent.click(a);
     expect(window.location.search).toBe(`?servicio=${s.slug}`);
     const h1 = screen.getByRole('heading', { level: 1 });
@@ -218,7 +216,7 @@ describe('plantilla gsp: detalle', () => {
 
   it('el clic con ctrl no se intercepta (abre pestana normal)', () => {
     pintar();
-    const a = within(document.getElementById('servicios')).getByRole('link', { name: SERVICIOS[0].titulo });
+    const a = elegirServicio(SERVICIOS[0]);
     const hecho = fireEvent.click(a, { ctrlKey: true });
     expect(hecho).toBe(true); // no se hizo preventDefault
     expect(window.location.search).toBe('');
@@ -237,77 +235,93 @@ describe('plantilla gsp: detalle', () => {
   });
 });
 
+function datosCotizacion(servicio = SERVICIOS[3].titulo) {
+  fireEvent.click(screen.getByRole('button', { name: 'Cotizar un servicio' }));
+  fireEvent.change(screen.getByLabelText('Servicio de interés'), { target: { value: servicio } });
+}
+
+function completarContacto() {
+  fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Ana Pérez' } });
+  fireEvent.change(screen.getByLabelText('Empresa'), { target: { value: 'Petrolera Sur' } });
+  fireEvent.change(screen.getByLabelText(/Número de teléfono/), { target: { value: '+58 400 000 0000' } });
+  fireEvent.change(screen.getByLabelText('Correo'), { target: { value: 'ana@example.com' } });
+}
+
+const continuar = () => fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+const abrirWhatsapp = () => screen.getByRole('button', { name: 'Abrir WhatsApp' });
+
 describe('plantilla gsp: formulario de contacto', () => {
-  it('con obligatorios vacios no abre nada y marca el error', () => {
+  it('exige una descripción para Otro y valida los datos antes de abrir WhatsApp', () => {
     const abrir = vi.spyOn(window, 'open').mockImplementation(() => null);
     pintar();
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar por WhatsApp' }));
+    datosCotizacion('Otro');
+    continuar();
+    const detalle = screen.getByLabelText('Descripción de la consulta');
+    expect(detalle.getAttribute('aria-invalid')).toBe('true');
+    fireEvent.change(detalle, { target: { value: 'Necesito una cotización.' } });
+    continuar();
+    fireEvent.click(abrirWhatsapp());
     expect(abrir).not.toHaveBeenCalled();
-    const nombre = document.getElementById('gsp-nombre');
-    expect(nombre.getAttribute('aria-invalid')).toBe('true');
-    expect(nombre.getAttribute('aria-describedby')).toBe('gsp-nombre-e');
-    expect(document.getElementById('gsp-nombre-e').textContent).toMatch(/nombre/i);
-    expect(document.getElementById('gsp-mensaje').getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByLabelText('Nombre').getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByLabelText(/Número de teléfono/).required).toBe(false);
   });
 
-  it('arma el link wa.me con el numero de settings.whatsapp y el texto codificado', () => {
+  it('envía los datos y el servicio elegido sin pedir descripción y evita un doble envío', () => {
     const abrir = vi.spyOn(window, 'open').mockImplementation(() => null);
     pintar();
-    fireEvent.change(document.getElementById('gsp-nombre'), { target: { value: 'Ana Pérez' } });
-    fireEvent.change(document.getElementById('gsp-empresa'), { target: { value: 'Petrolera Sur' } });
-    fireEvent.change(document.getElementById('gsp-servicio'), { target: { value: SERVICIOS[3].titulo } });
-    fireEvent.change(document.getElementById('gsp-mensaje'), { target: { value: 'Necesito una cotización.' } });
-    const boton = screen.getByRole('button', { name: 'Enviar por WhatsApp' });
+    datosCotizacion();
+    expect(screen.queryByLabelText('Descripción de la consulta')).toBeNull();
+    continuar();
+    completarContacto();
+    const boton = abrirWhatsapp();
     fireEvent.click(boton);
-    fireEvent.click(boton); // sin doble envio
+    fireEvent.click(boton);
     expect(abrir).toHaveBeenCalledTimes(1);
     const [url, destino] = abrir.mock.calls[0];
-    const texto = 'Hola, soy Ana Pérez de Petrolera Sur.\nServicio de interés: ' + SERVICIOS[3].titulo + '.\nNecesito una cotización.';
-    expect(url).toBe(`https://wa.me/584125550102?text=${encodeURIComponent(texto)}`);
+    const texto = 'Hola, soy Ana Pérez de Petrolera Sur.\nServicio de interés: ' + SERVICIOS[3].titulo + '.\nMi teléfono: +58 400 000 0000\nMi correo: ana@example.com';
+    expect(url).toBe("https://wa.me/584125550102?text=" + encodeURIComponent(texto));
     expect(destino).toBe('_blank');
+    expect(boton.disabled).toBe(false);
+    expect(boton.getAttribute('aria-disabled')).toBe('true');
+    expect(document.querySelector('.gsp-embudo-aviso a').getAttribute('href')).toBe(url);
   });
 
-  it('sin settings.whatsapp usa el numero de CONTACTO', () => {
+  it.each([undefined, '0412 555 0102'])('usa el WhatsApp de GSP cuando el número del tenant es %s', (whatsapp) => {
     const abrir = vi.spyOn(window, 'open').mockImplementation(() => null);
-    pintar({});
-    fireEvent.change(document.getElementById('gsp-nombre'), { target: { value: 'Luis' } });
-    fireEvent.change(document.getElementById('gsp-mensaje'), { target: { value: 'Hola' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar por WhatsApp' }));
-    expect(abrir.mock.calls[0][0].startsWith(`https://wa.me/${CONTACTO.whatsapp}?text=`)).toBe(true);
+    pintar({ whatsapp });
+    datosCotizacion();
+    continuar();
+    completarContacto();
+    fireEvent.click(abrirWhatsapp());
+    expect(abrir.mock.calls[0][0].startsWith("https://wa.me/" + CONTACTO.whatsapp + "?text=")).toBe(true);
   });
 
-  it('el horario no se muestra si es null y el telefono es tel:', () => {
+  it('conserva el paso y los datos al volver y avanzar por el historial', () => {
     pintar();
-    expect(screen.queryByText('Horario')).toBeNull();
-    expect(document.querySelector('a[href^="tel:"]')).toBeTruthy();
-    expect(document.querySelector('a[href^="mailto:"]')).toBeTruthy();
+    elegirServicio(SERVICIOS[1]);
+    fireEvent.click(screen.getByRole('link', { name: 'Consultar este servicio' }));
+    continuar();
+    completarContacto();
+    const volverA = (url) => act(() => {
+      window.history.replaceState({}, '', url);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    volverA('/#servicios');
+    volverA('/?interes=sensores-de-fondo#contacto');
+    expect(screen.getByLabelText('Nombre').value).toBe('Ana Pérez');
+    expect(screen.getByLabelText('Correo').value).toBe('ana@example.com');
+  });
+
+  it('preselecciona el servicio al consultar desde el catálogo', () => {
+    pintar();
+    elegirServicio(SERVICIOS[1]);
+    fireEvent.click(screen.getByRole('link', { name: 'Consultar este servicio' }));
+    expect(window.location.search).toBe("?interes=" + SERVICIOS[1].slug);
+    expect(screen.getByLabelText('Servicio de interés').value).toBe(SERVICIOS[1].titulo);
   });
 });
 
 describe('plantilla gsp: correcciones de auditoria', () => {
-  it('numero de WhatsApp: con 0 adelante o corto cae al de CONTACTO', () => {
-    const abrir = vi.spyOn(window, 'open').mockImplementation(() => null);
-    pintar({ whatsapp: '0412 555 0102' });
-    fireEvent.change(document.getElementById('gsp-nombre'), { target: { value: 'Luis' } });
-    fireEvent.change(document.getElementById('gsp-mensaje'), { target: { value: 'Hola' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar por WhatsApp' }));
-    expect(abrir.mock.calls[0][0].startsWith(`https://wa.me/${CONTACTO.whatsapp}?text=`)).toBe(true);
-  });
-
-  it('el aviso trae un enlace con el mismo wa.me por si la ventana se bloquea, y el boton no se deshabilita', () => {
-    const abrir = vi.spyOn(window, 'open').mockImplementation(() => null);
-    pintar();
-    fireEvent.change(document.getElementById('gsp-nombre'), { target: { value: 'Ana' } });
-    fireEvent.change(document.getElementById('gsp-mensaje'), { target: { value: 'Hola' } });
-    const boton = screen.getByRole('button', { name: 'Enviar por WhatsApp' });
-    boton.focus();
-    fireEvent.click(boton);
-    const enlace = document.querySelector('.gsp-aviso a');
-    expect(enlace.getAttribute('href')).toBe(abrir.mock.calls[0][0]);
-    expect(boton.disabled).toBe(false);
-    expect(boton.getAttribute('aria-disabled')).toBe('true');
-  });
-
   it('Escape cierra el menu movil y devuelve el foco al boton', () => {
     pintar();
     const btn = screen.getByRole('button', { name: 'Menú' });
@@ -321,7 +335,7 @@ describe('plantilla gsp: correcciones de auditoria', () => {
   it('el detalle cambia el titulo del documento y al volver se restaura; volver lleva a #servicios', () => {
     document.title = 'Base';
     pintar();
-    fireEvent.click(within(document.getElementById('servicios')).getByRole('link', { name: SERVICIOS[1].titulo }));
+    fireEvent.click(elegirServicio(SERVICIOS[1]));
     expect(document.title).toBe(`${SERVICIOS[1].titulo} — GSP Tecnole`);
     const volver = screen.getByRole('link', { name: 'Volver a todos los servicios' });
     expect(volver.getAttribute('href')).toBe('/#servicios');
@@ -597,7 +611,7 @@ describe('plantilla gsp: hero con intro automatica', () => {
     expect(document.activeElement).toBe(musica);
     fireEvent.click(musica);
     expect(musica.getAttribute('aria-pressed')).toBe(estado);
-    expect(disponibles()).toContain(screen.getByRole('link', { name: 'Conocer Fausto Valve' }));
+    expect(disponibles()).toContain(screen.getByRole('link', { name: 'Ver servicios' }));
     expect(disponibles()).toContain(screen.getByRole('link', { name: 'Saltar al contenido' }));
   });
 
@@ -659,10 +673,10 @@ describe('plantilla gsp: hero con intro automatica', () => {
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 
-  it('la foto de campo esta en una franja debajo del hero, con su alt', () => {
+  it('la foto del equipo aparece debajo del hero y tiene texto alternativo', () => {
     pintar();
-    const franja = document.querySelector('.gsp-franja img');
-    expect(franja.getAttribute('alt')).toMatch(/Operario de GSP Tecnole/);
+    const franja = document.querySelector('.gsp-equipo__foto');
+    expect(franja.getAttribute('alt')).toMatch(/Personal de GSP Tecnole/);
     expect(hero().contains(franja)).toBe(false);
   });
 });
