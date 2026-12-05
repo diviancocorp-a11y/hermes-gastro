@@ -1,13 +1,5 @@
 // src/catalog-pro/plantillas/gsp/GspHeroPozo.jsx
-// Hero de la portada: un video de la torre de perforacion (erupcion, el crudo pega en la
-// lente, negro, torre de noche) que se reproduce SOLO al cargar, una vez por sesion. La
-// pagina queda arriba mientras corre la intro. El titulo entra
-// en el negro del video (TITULO_EN_S); bajada y acciones, medio segundo despues.
-//
-// El h1, la bajada y los CTAs estan en el DOM desde el primer render. Sin la intro
-// (reduced-motion, ?servicio=, #ancla, volver del detalle, intro ya vista, play() rechazado,
-// error del video) el hero queda en su estado final: el ultimo cuadro como imagen y el
-// texto visible. Si VIDEO_HERO es null, la escena SVG hace de respaldo.
+// La intro cubre el viewport y se retira sobre la portada estática al terminar.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EMPRESA } from "./contenido";
 import videoEscritorio from "./assets/hero-pozo-16x9.mp4";
@@ -16,6 +8,8 @@ import posterEscritorio from "./assets/hero-pozo-poster-16x9.webp";
 import posterMovil from "./assets/hero-pozo-poster-9x16.webp";
 import finalEscritorio from "./assets/hero-pozo-final-16x9.webp";
 import finalMovil from "./assets/hero-pozo-final-9x16.webp";
+
+import logoPrincipal from "./assets/gsp-logo-principal.svg";
 
 // Video de la escena. Forma: { src, srcMovil, poster, posterMovil, final, finalMovil } | null.
 // poster = primer cuadro; final = ultimo cuadro (torre de noche), el estado final sin video.
@@ -29,8 +23,10 @@ export const VIDEO_HERO = {
   finalMovil,
 };
 
-// Atado a la edicion del video: el negro puro va de 6,45 a 6,75 s. Si se reedita, mover esto.
-export const TITULO_EN_S = 6.45;
+// El crudo alcanza la lente alrededor de 4,25 s y la cubre antes del corte a negro.
+const REVELADO_EN_S = 6.55;
+// Respaldo del fin de la animación si el navegador no emite animationend.
+const LIMITE_REVELADO_MS = 1100;
 // Si el video no arranca en este tiempo (red lenta), se pasa al estado final.
 const ESPERA_ARRANQUE_MS = 5000;
 // Plazo desde el montaje, incluso si el video llega a reproducirse y se congela.
@@ -94,10 +90,12 @@ function EscenaSvg() {
 const esMovil = () => typeof window.matchMedia === "function" && window.matchMedia("(max-width: 700px)").matches;
 
 export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
-  const [textoVisible, setTextoVisible] = useState(false);
+  const [videoEnCurso, setVideoEnCurso] = useState(false);
+  const [revelando, setRevelando] = useState(false);
   // Una misma variante para video, póster y cuadro final durante todo el montaje.
   const [movil] = useState(esMovil);
   const videoRef = useRef(null);
+  const capaIntroRef = useRef(null);
   const saltarRef = useRef(null);
   const enfocarTituloRef = useRef(false);
 
@@ -105,7 +103,6 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
     if (saltarRef.current && document.activeElement === saltarRef.current) {
       enfocarTituloRef.current = true;
     }
-    setTextoVisible(true);
     finalizarIntro();
   }, [finalizarIntro]);
 
@@ -136,7 +133,7 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
     const video = videoRef.current;
     const espera = setTimeout(aFinal, ESPERA_ARRANQUE_MS);
     const limite = setTimeout(aFinal, LIMITE_INTRO_MS);
-    const alReproducir = () => clearTimeout(espera);
+    const alReproducir = () => { clearTimeout(espera); setVideoEnCurso(true); };
     const alCambiarMovimiento = (e) => { if (e.matches) aFinal(); };
 
     video.addEventListener("playing", alReproducir, { once: true });
@@ -157,20 +154,43 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
     };
   }, [enIntro, aFinal]);
 
-  // Mira el reloj del video en cada cuadro hasta el negro. timeupdate es el respaldo.
   useEffect(() => {
-    if (!enIntro || textoVisible || typeof window.requestAnimationFrame !== "function") return undefined;
-    let raf = 0;
-    const mirar = () => {
-      const v = videoRef.current;
-      if (v && v.currentTime >= TITULO_EN_S) { setTextoVisible(true); return; }
-      raf = window.requestAnimationFrame(mirar);
+    if (!enIntro || !revelando) return undefined;
+    const capa = capaIntroRef.current;
+    const alTerminar = (e) => { if (e.target === capa) aFinal(); };
+    capa.addEventListener("animationend", alTerminar);
+    const limite = setTimeout(aFinal, LIMITE_REVELADO_MS);
+    return () => {
+      capa.removeEventListener("animationend", alTerminar);
+      clearTimeout(limite);
     };
-    raf = window.requestAnimationFrame(mirar);
-    return () => window.cancelAnimationFrame(raf);
-  }, [enIntro, textoVisible]);
+  }, [enIntro, revelando, aFinal]);
 
-  const alAvanzar = (e) => { if (e.currentTarget.currentTime >= TITULO_EN_S) setTextoVisible(true); };
+  const revelar = useCallback(() => {
+    videoRef.current?.pause();
+    setRevelando(true);
+  }, []);
+
+  const alAvanzar = useCallback((video) => {
+    const segundo = video.currentTime;
+    if (segundo >= REVELADO_EN_S) {
+      revelar();
+      return true;
+    }
+    return false;
+  }, [revelar]);
+
+  // timeupdate puede llegar espaciado: el frame permite pausar en la ventana negra.
+  useEffect(() => {
+    if (!enIntro || revelando) return undefined;
+    let frame;
+    const mirar = () => {
+      if (videoRef.current && !alAvanzar(videoRef.current)) frame = window.requestAnimationFrame(mirar);
+    };
+    frame = window.requestAnimationFrame(mirar);
+    return () => window.cancelAnimationFrame(frame);
+  }, [enIntro, revelando, alAvanzar]);
+
   const saltar = () => {
     enfocarTituloRef.current = true;
     aFinal();
@@ -185,7 +205,7 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
     "cp-root", "gsp-hero", "gsp-hero--pozo",
     enIntro ? "gsp-hero--intro" : "gsp-hero--listo",
     VIDEO_HERO ? "gsp-hero--video" : "",
-    textoVisible ? "gsp-hero--texto" : "",
+    !enIntro && revelando ? "gsp-hero--revelado" : "",
   ].filter(Boolean).join(" ");
 
   return (
@@ -200,12 +220,6 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
             <>
               {/* El cuadro se carga detrás del video y ya está montado cuando éste sale. */}
               <img className="gsp-pozo__medio" src={imagenFinal} alt="" fetchPriority="high" />
-              {enIntro && (
-                <video
-                  ref={videoRef} className="gsp-pozo__medio" autoPlay muted playsInline preload="auto" poster={poster}
-                  src={fuenteVideo} onTimeUpdate={alAvanzar} onEnded={aFinal} onError={aFinal}
-                />
-              )}
             </>
           ) : (
             <div className="gsp-pozo__escena">
@@ -213,6 +227,25 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
             </div>
           )}
         </div>
+        {enIntro && (
+          <div
+            className={revelando ? "gsp-intro gsp-intro--revelando" : "gsp-intro"}
+            aria-hidden="true"
+            ref={capaIntroRef}
+          >
+            <video
+              ref={videoRef} className="gsp-pozo__medio" autoPlay muted playsInline preload="auto" poster={poster}
+              src={fuenteVideo} onTimeUpdate={(e) => { if (!revelando) alAvanzar(e.currentTarget); }} onEnded={revelar} onError={aFinal}
+            />
+            {!revelando && (
+              <div className={videoEnCurso ? "gsp-compuerta gsp-compuerta--abierta" : "gsp-compuerta"}>
+                <span className="gsp-compuerta__hoja" />
+                <span className="gsp-compuerta__hoja" />
+                <img src={logoPrincipal} alt="" />
+              </div>
+            )}
+          </div>
+        )}
         <div className="gsp-wrap gsp-hero__grid">
           <div className="gsp-hero__texto">
             <h1 id="gsp-h1" ref={tituloRef} tabIndex={enIntro ? undefined : -1}>{EMPRESA.experiencia}</h1>
