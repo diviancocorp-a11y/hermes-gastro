@@ -7,12 +7,16 @@ import { CONTACTO, EMPRESA, SERVICIOS } from '../catalog-pro/plantillas/gsp/cont
 import { CLAVE_INTRO_VISTA, TITULO_EN_S, VIDEO_HERO } from '../catalog-pro/plantillas/gsp/GspHeroPozo';
 
 const pintar = (settings = { whatsapp: '+58 412 555 01 02' }) => render(<_PlantillaGsp settings={settings} />);
+const preferencias = () => screen.getByRole('button', { name: 'Preferencias' });
+const pausa = () => screen.getByRole('button', { name: 'Pausar animaciones' });
+const abrirPreferencias = () => fireEvent.click(preferencias());
 
 beforeEach(() => {
   window.history.replaceState({}, '', '/');
   window.scrollTo = vi.fn();
   window.sessionStorage.clear();
   window.sessionStorage.setItem(CLAVE_INTRO_VISTA, '1');
+  window.localStorage.removeItem('dico-pop-quieto');
   // jsdom no implementa play(): el hero lo pide al montar la intro.
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
 });
@@ -64,32 +68,47 @@ describe('plantilla gsp: inicio', () => {
   });
 });
 
-describe('plantilla gsp: footer y música', () => {
-  it('sincroniza ambos controles de música y persiste el cambio en el singleton', () => {
+describe('plantilla gsp: preferencias', () => {
+  it('empieza cerrado y Escape devuelve el foco al botón', () => {
     pintar();
-    const header = within(screen.getByRole('banner')).getByRole('button', { name: 'Música' });
-    const footer = within(screen.getByRole('contentinfo')).getByRole('button', { name: 'Música' });
-    const estado = header.getAttribute('aria-pressed');
+    const boton = preferencias();
+    const panel = document.getElementById(boton.getAttribute('aria-controls'));
+    expect(boton.getAttribute('aria-expanded')).toBe('false');
+    expect(panel.hidden).toBe(true);
+    abrirPreferencias();
+    expect(boton.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.hidden).toBe(false);
+    pausa().focus();
+    fireEvent.keyDown(pausa(), { key: 'Escape' });
+    expect(panel.hidden).toBe(true);
+    expect(document.activeElement).toBe(boton);
+  });
+
+  it('conserva el estado de música de DICO al cerrar y reabrir', () => {
+    pintar();
+    abrirPreferencias();
+    const musica = screen.getByRole('button', { name: 'Música' });
+    const estado = musica.getAttribute('aria-pressed');
     const alternado = estado === 'true' ? 'false' : 'true';
-    expect(footer.textContent.trim()).toBe('Música');
-    expect(footer.getAttribute('aria-pressed')).toBe(estado);
-
-    fireEvent.click(header);
-    expect(header.getAttribute('aria-pressed')).toBe(alternado);
-    expect(footer.getAttribute('aria-pressed')).toBe(alternado);
+    fireEvent.click(musica);
+    expect(musica.getAttribute('aria-pressed')).toBe(alternado);
     expect(localStorage.getItem('cp_music')).toBe(alternado === 'true' ? 'on' : 'off');
-
-    fireEvent.click(footer);
-    expect(header.getAttribute('aria-pressed')).toBe(estado);
-    expect(footer.getAttribute('aria-pressed')).toBe(estado);
-  });
-
-  it('omite ambos controles con catalog_music desactivada', () => {
-    pintar({ catalog_music: false });
+    fireEvent.click(preferencias());
     expect(screen.queryByRole('button', { name: 'Música' })).toBeNull();
-    expect(within(screen.getByRole('contentinfo')).getByRole('link', { name: 'Contactar con GSP' })).toBeTruthy();
+    abrirPreferencias();
+    expect(screen.getByRole('button', { name: 'Música' }).getAttribute('aria-pressed')).toBe(alternado);
+    fireEvent.click(musica);
   });
 
+  it('con catalog_music desactivada solo ofrece la pausa de animaciones', () => {
+    pintar({ catalog_music: false });
+    abrirPreferencias();
+    expect(screen.queryByRole('button', { name: 'Música' })).toBeNull();
+    expect(pausa()).toBeTruthy();
+  });
+});
+
+describe('plantilla gsp: footer', () => {
   it('reutiliza los datos de contacto y legales de GSP', () => {
     pintar();
     const footer = within(screen.getByRole('contentinfo'));
@@ -100,14 +119,24 @@ describe('plantilla gsp: footer y música', () => {
     expect(footer.getByRole('link', { name: 'Instagram' }).getAttribute('href')).toBe(`https://www.instagram.com/${EMPRESA.instagram}/`);
     expect(footer.getByText(EMPRESA.razonSocial)).toBeTruthy();
     expect(footer.getByText(`· RIF ${EMPRESA.rif}`)).toBeTruthy();
+    expect(footer.queryByRole('button', { name: 'Música' })).toBeNull();
+  });
+
+  it('enlaza la ficha técnica desde el pie sin perder el tenant', () => {
+    window.history.replaceState({}, '', '/?tenant=gsptecnole');
+    pintar();
+    const enlace = within(screen.getByRole('contentinfo')).getByRole('link', { name: /Ficha técnica/ });
+    expect(enlace.getAttribute('href')).toBe('/?tenant=gsptecnole&servicio=ficha-fausto');
+    fireEvent.click(enlace);
+    expect(document.activeElement.id).toBe('gsp-h1');
   });
 
   it.each([
     [SERVICIOS[0].slug, 'Servicios', 'servicios'],
     [SERVICIOS[0].slug, 'Equipo', 'equipo'],
     ['ficha-fausto', 'Fausto Valve', 'fausto'],
-    ['ficha-fausto', 'Contactar con GSP', 'contacto'],
-    [null, 'Contactar con GSP', 'contacto'],
+    ['ficha-fausto', /^(Contacto|Contactar con GSP)$/, 'contacto'],
+    [null, /^(Contacto|Contactar con GSP)$/, 'contacto'],
   ])('desde %s, %s conserva el tenant y enfoca su destino', (slug, nombre, ancla) => {
     window.history.replaceState({}, '', `/?tenant=gsptecnole${slug ? `&servicio=${slug}` : ''}`);
     pintar();
@@ -534,13 +563,15 @@ describe('plantilla gsp: hero con intro automatica', () => {
     esFinal();
   });
 
-  it('deja Música y Saltar intro disponibles sin liberar el resto de la página', () => {
+  it('deja Preferencias y Saltar intro disponibles sin liberar la navegación al alternar música', () => {
     pintar();
-    const musica = within(screen.getByRole('banner')).getByRole('button', { name: 'Música' });
     const disponibles = () => [...document.querySelectorAll(
       '.plantilla-gsp :is(a[href], button, input, select, textarea, summary, [tabindex])',
     )].filter((elemento) => !elemento.closest('[inert], [hidden]'));
-    expect(disponibles()).toEqual([musica, saltar()]);
+    const nombresDisponibles = () => disponibles().map((el) => el.getAttribute('aria-label') || el.textContent);
+    expect(nombresDisponibles()).toEqual(['Preferencias', 'Saltar intro']);
+    abrirPreferencias();
+    const musica = screen.getByRole('button', { name: 'Música' });
     musica.focus();
     const estado = musica.getAttribute('aria-pressed');
     fireEvent.click(musica);
@@ -549,7 +580,7 @@ describe('plantilla gsp: hero con intro automatica', () => {
     expect(window.scrollTo).not.toHaveBeenCalled();
     expect(hero().classList.contains('gsp-hero--intro')).toBe(true);
     enSegundo(7);
-    expect(disponibles()).toEqual([musica, saltar()]);
+    expect(nombresDisponibles()).toEqual(['Preferencias', 'Música', 'Pausar animaciones', 'Saltar intro']);
     fireEvent.ended(video());
     esFinal();
     expect(document.activeElement).toBe(musica);
@@ -557,6 +588,28 @@ describe('plantilla gsp: hero con intro automatica', () => {
     expect(musica.getAttribute('aria-pressed')).toBe(estado);
     expect(disponibles()).toContain(screen.getByRole('link', { name: 'Conocer Fausto Valve' }));
     expect(disponibles()).toContain(screen.getByRole('link', { name: 'Saltar al contenido' }));
+  });
+
+  it('la pausa muestra el cuadro final, desbloquea la página y persiste para otra sesión', () => {
+    pintar();
+    abrirPreferencias();
+    const boton = pausa();
+    boton.focus();
+    fireEvent.click(boton);
+    esFinal();
+    expect(boton.getAttribute('aria-pressed')).toBe('true');
+    expect(document.activeElement).toBe(boton);
+    expect(imagenFinal().getAttribute('src')).toBe(VIDEO_HERO.final);
+    expect(hero().closest('.plantilla-gsp').classList.contains('gsp-quieto')).toBe(true);
+    cleanup();
+    window.sessionStorage.removeItem(CLAVE_INTRO_VISTA);
+    pintar();
+    esFinal();
+    abrirPreferencias();
+    expect(pausa().getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(pausa());
+    esFinal();
+    expect(localStorage.getItem('dico-pop-quieto')).toBe('0');
   });
 
   it('con ?servicio= no hay hero y al volver al inicio queda en estado final', () => {

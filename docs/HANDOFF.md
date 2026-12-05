@@ -13,16 +13,15 @@
 
 ## 5/dic/2026 — GSP Tecnole: música y pie de página
 
-GSP usa el control compartido de música de DICO en la cabecera y en el pie.
-Los dos reflejan la misma preferencia, y se omiten cuando el tenant tiene
-la música deshabilitada. La cabecera deja pausar el audio durante la intro
-sin liberar el desplazamiento. El nuevo pie reúne el logo oficial, contacto,
-enlaces del catálogo y datos societarios.
+El panel lateral de Preferencias se despliega para manejar la música y las
+animaciones. La música usa el control compartido de DICO. Pausarla durante la
+intro conserva el bloqueo de desplazamiento. Pausar animaciones muestra el
+cuadro final, habilita la navegación y recuerda la preferencia.
 
-La línea base en la web publicada tenía cero controles de música a 390 y
-1280 px. La prueba en Chromium comprobó audio real, reanudación y preferencia
-al recargar, además de los enlaces del pie desde la ficha y el bloqueo
-de la intro. No requiere migraciones ni cambios de audio del tenant.
+El pie de GSP incorpora burbujas que se expanden como las de divianco.app,
+las columnas Legales, Ayuda, GSP Tecnole y Contacto, y un enlace centrado a
+Dico. Legales enlaza los textos de la plataforma. No hace falta migrar datos
+ni cambiar la configuración de audio del tenant.
 
 ---
 

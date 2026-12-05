@@ -4,7 +4,7 @@
 // Todo el contenido sale de ./contenido.js. Solo se carga via import() dinamico.
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./gsp.css";
-import CatalogMusicToggle from "../../CatalogMusicToggle";
+import usePausarAnimaciones, { prefiereMenosMovimiento } from "../usePausarAnimaciones";
 import { CONTACTO, EMPRESA, EQUIPO, SERVICIOS } from "./contenido";
 import { Foto } from "./GspPartes";
 import GspFausto from "./GspFausto";
@@ -12,6 +12,7 @@ import GspFichaFausto from "./GspFichaFausto";
 import GspHeroPozo, { CLAVE_INTRO_VISTA, VIDEO_HERO } from "./GspHeroPozo";
 import GspContacto from "./GspContacto";
 import GspFooter from "./GspFooter";
+import GspPreferencias from "./GspPreferencias";
 import { numeroWhatsapp, OPCION_FAUSTO } from "./gspContactoUtil";
 
 const FICHA_FAUSTO = "ficha-fausto";
@@ -52,7 +53,7 @@ function introVista() {
 function puedeAnimarIntro() {
   try {
     if (leerSlug() || window.location.hash || window.scrollY > 2) return false;
-    if (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    if (prefiereMenosMovimiento()) return false;
     return Boolean(VIDEO_HERO && !introVista());
   } catch { return false; }
 }
@@ -64,8 +65,13 @@ export default function PlantillaGsp({ settings = {} }) {
   const { slug } = ruta;
   const [servicioContacto, setServicioContacto] = useState(leerInteres);
   const [menu, setMenu] = useState(false);
-  const [enIntro, setEnIntro] = useState(puedeAnimarIntro);
+  const { quieto, alternar } = usePausarAnimaciones();
+  const [enIntro, setEnIntro] = useState(() => !quieto && puedeAnimarIntro());
   const finalizarIntro = useCallback(() => setEnIntro(false), []);
+  const alternarAnimaciones = () => {
+    alternar();
+    if (enIntro) finalizarIntro();
+  };
   const pendiente = useRef(window.location.hash ? { ancla: window.location.hash.slice(1) } : null);
   const tituloRef = useRef(null);
   const numero = numeroWhatsapp(settings?.whatsapp, CONTACTO.whatsapp);
@@ -175,15 +181,14 @@ export default function PlantillaGsp({ settings = {} }) {
   const ficha = { href: urlCon(FICHA_FAUSTO), onClick: alClicServicio(FICHA_FAUSTO) };
 
   return (
-    <div className="cp-root plantilla-gsp">
+    <div className={quieto ? "cp-root plantilla-gsp gsp-quieto" : "cp-root plantilla-gsp"}>
       <a className="gsp-salto" href="#gsp-principal" hidden={enIntro}>Saltar al contenido</a>
-      <header className="gsp-header" ref={headerRef}>
-        <div className="gsp-wrap gsp-header__fila">
+      <header className={enIntro ? "gsp-header gsp-header--intro" : "gsp-header"}>
+        <div className="gsp-wrap gsp-header__fila" ref={headerRef}>
           <a className="gsp-logo" href={urlCon(null)} onClick={alClicLogo} inert={enIntro} aria-label={`${EMPRESA.nombre}, inicio`}>
             <Foto nombre="logo-gsp-blanco" prioridad alt="" />
           </a>
           <div className="gsp-header__acciones">
-            {musica && <CatalogMusicToggle className="gsp-header__musica" />}
             <button
               type="button" className="gsp-menu-btn" ref={menuBtnRef} aria-expanded={menu} aria-controls="gsp-nav"
               inert={enIntro} onClick={() => setMenu((m) => !m)}
@@ -202,6 +207,7 @@ export default function PlantillaGsp({ settings = {} }) {
             </nav>
           </div>
         </div>
+        <GspPreferencias musica={musica} quieto={quieto} alternarAnimaciones={alternarAnimaciones} />
       </header>
 
       <div id="gsp-principal" tabIndex={enIntro ? undefined : -1}>
@@ -267,7 +273,7 @@ export default function PlantillaGsp({ settings = {} }) {
         )}
       </div>
 
-      <GspFooter enIntro={enIntro} musica={musica} numero={numero} secciones={NAV} enlaceNav={enlaceNav} />
+      <GspFooter enIntro={enIntro} numero={numero} secciones={NAV} enlaceNav={enlaceNav} ficha={ficha} />
     </div>
   );
 }
