@@ -1,53 +1,34 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useSyncExternalStore } from "react";
 import CatalogMusicToggle from "../../CatalogMusicToggle";
-import Icon from "../../Icon";
+import { prefiereMenosMovimiento } from "../usePausarAnimaciones";
+
+function observarMovimiento(alCambiar) {
+  const consulta = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  consulta?.addEventListener("change", alCambiar);
+  return () => consulta?.removeEventListener("change", alCambiar);
+}
 
 export default function GspPreferencias({ musica, quieto, alternarAnimaciones }) {
-  const [abierto, setAbierto] = useState(false);
-  const panelId = useId();
-  const raiz = useRef(null);
-  const boton = useRef(null);
-
-  useEffect(() => {
-    if (!abierto) return undefined;
-    const cerrarSiFuera = (e) => {
-      if (!raiz.current?.contains(e.target)) setAbierto(false);
-    };
-    document.addEventListener("pointerdown", cerrarSiFuera);
-    document.addEventListener("focusin", cerrarSiFuera);
-    return () => {
-      document.removeEventListener("pointerdown", cerrarSiFuera);
-      document.removeEventListener("focusin", cerrarSiFuera);
-    };
-  }, [abierto]);
-
-  const alTecla = (e) => {
-    if (!abierto || e.key !== "Escape") return;
-    e.preventDefault();
-    e.stopPropagation();
-    setAbierto(false);
-    boton.current?.focus({ preventScroll: true });
-  };
+  const reducido = useSyncExternalStore(observarMovimiento, prefiereMenosMovimiento, () => false);
+  const pausadas = quieto || reducido;
+  const aviso = reducido ? "Animaciones reducidas por el sistema" : pausadas ? "Reanudar animaciones" : "Pausar animaciones";
 
   return (
-    <div className="cp-root gsp-preferencias" ref={raiz} onKeyDown={alTecla}>
+    <div className="cp-root gsp-preferencias" role="group" aria-label="Controles de reproducción">
+      {musica && <CatalogMusicToggle className="gsp-preferencias__musica" />}
       <button
-        ref={boton} type="button" className="gsp-preferencias__boton" aria-label="Preferencias" title="Preferencias"
-        aria-expanded={abierto} aria-controls={panelId} onClick={() => setAbierto((actual) => !actual)}
+        type="button"
+        className="gsp-preferencias__pausa"
+        aria-label={reducido ? aviso : "Pausar animaciones"}
+        aria-pressed={pausadas}
+        aria-disabled={reducido}
+        title={aviso}
+        onClick={reducido ? undefined : alternarAnimaciones}
       >
-        <span aria-hidden="true"><Icon name={abierto ? "x" : "filter"} /></span>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          {pausadas ? <path d="m9 5 11 7-11 7z" /> : <path d="M9 5v14m6-14v14" />}
+        </svg>
       </button>
-      <div id={panelId} className="gsp-preferencias__panel" role="group" aria-label="Preferencias" hidden={!abierto}>
-        {musica && <CatalogMusicToggle className="gsp-preferencias__musica" />}
-        <button
-          type="button" className="gsp-preferencias__pausa" aria-pressed={quieto}
-          onClick={alternarAnimaciones}
-        >
-          <span aria-hidden="true"><Icon name={quieto ? "check" : "circle"} size={16} /></span>
-          Pausar animaciones
-        </button>
-        <span className="gsp-preferencias__reducido">Animaciones reducidas por el sistema</span>
-      </div>
     </div>
   );
 }

@@ -206,9 +206,9 @@ export default function PlantillaGsp({ settings = {} }) {
               </ul>
               <a className="gsp-btn gsp-btn--linea gsp-nav__cta" {...enlaceNav("contacto")}>Contacto</a>
             </nav>
+            <GspPreferencias musica={musica} quieto={quieto} alternarAnimaciones={alternarAnimaciones} />
           </div>
         </div>
-        <GspPreferencias musica={musica} quieto={quieto} alternarAnimaciones={alternarAnimaciones} />
       </header>
 
       <div id="gsp-principal" tabIndex={enIntro ? undefined : -1}>

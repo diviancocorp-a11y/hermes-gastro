@@ -7,9 +7,7 @@ import { CONTACTO, EMPRESA, SERVICIOS } from '../catalog-pro/plantillas/gsp/cont
 import { CLAVE_INTRO_VISTA, TITULO_EN_S, VIDEO_HERO } from '../catalog-pro/plantillas/gsp/GspHeroPozo';
 
 const pintar = (settings = { whatsapp: '+58 412 555 01 02' }) => render(<_PlantillaGsp settings={settings} />);
-const preferencias = () => screen.getByRole('button', { name: 'Preferencias' });
 const pausa = () => screen.getByRole('button', { name: 'Pausar animaciones' });
-const abrirPreferencias = () => fireEvent.click(preferencias());
 const elegirServicio = (s) => {
   const catalogo = within(document.getElementById('servicios'));
   fireEvent.click(catalogo.getByRole('tab', { name: s.titulo }));
@@ -72,40 +70,31 @@ describe('plantilla gsp: inicio', () => {
 });
 
 describe('plantilla gsp: preferencias', () => {
-  it('empieza cerrado y Escape devuelve el foco al botón', () => {
+  it('muestra los dos botones en la misma fila de la cabecera', () => {
     pintar();
-    const boton = preferencias();
-    const panel = document.getElementById(boton.getAttribute('aria-controls'));
-    expect(boton.getAttribute('aria-expanded')).toBe('false');
-    expect(panel.hidden).toBe(true);
-    abrirPreferencias();
-    expect(boton.getAttribute('aria-expanded')).toBe('true');
-    expect(panel.hidden).toBe(false);
-    pausa().focus();
-    fireEvent.keyDown(pausa(), { key: 'Escape' });
-    expect(panel.hidden).toBe(true);
-    expect(document.activeElement).toBe(boton);
+    const controles = within(screen.getByRole('group', { name: 'Controles de reproducción' }));
+    expect(controles.getByRole('button', { name: 'Música' }).closest('.gsp-header__fila')).toBeTruthy();
+    expect(controles.getByRole('button', { name: 'Pausar animaciones' }).closest('.gsp-header__fila')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Preferencias' })).toBeNull();
   });
 
-  it('conserva el estado de música de DICO al cerrar y reabrir', () => {
+  it('mantiene la preferencia de música de DICO después de volver a montar la cabecera', () => {
     pintar();
-    abrirPreferencias();
     const musica = screen.getByRole('button', { name: 'Música' });
     const estado = musica.getAttribute('aria-pressed');
     const alternado = estado === 'true' ? 'false' : 'true';
     fireEvent.click(musica);
     expect(musica.getAttribute('aria-pressed')).toBe(alternado);
     expect(localStorage.getItem('cp_music')).toBe(alternado === 'true' ? 'on' : 'off');
-    fireEvent.click(preferencias());
-    expect(screen.queryByRole('button', { name: 'Música' })).toBeNull();
-    abrirPreferencias();
-    expect(screen.getByRole('button', { name: 'Música' }).getAttribute('aria-pressed')).toBe(alternado);
-    fireEvent.click(musica);
+    cleanup();
+    pintar();
+    const nuevoBoton = screen.getByRole('button', { name: 'Música' });
+    expect(nuevoBoton.getAttribute('aria-pressed')).toBe(alternado);
+    fireEvent.click(nuevoBoton);
   });
 
   it('con catalog_music desactivada solo ofrece la pausa de animaciones', () => {
     pintar({ catalog_music: false });
-    abrirPreferencias();
     expect(screen.queryByRole('button', { name: 'Música' })).toBeNull();
     expect(pausa()).toBeTruthy();
   });
@@ -588,14 +577,13 @@ describe('plantilla gsp: hero con intro automatica', () => {
     esFinal();
   });
 
-  it('deja Preferencias y Saltar intro disponibles sin liberar la navegación al alternar música', () => {
+  it('deja los controles y Saltar intro disponibles sin liberar la navegación al alternar música', () => {
     pintar();
     const disponibles = () => [...document.querySelectorAll(
       '.plantilla-gsp :is(a[href], button, input, select, textarea, summary, [tabindex])',
     )].filter((elemento) => !elemento.closest('[inert], [hidden]'));
     const nombresDisponibles = () => disponibles().map((el) => el.getAttribute('aria-label') || el.textContent);
-    expect(nombresDisponibles()).toEqual(['Preferencias', 'Saltar intro']);
-    abrirPreferencias();
+    expect(nombresDisponibles()).toEqual(['Música', 'Pausar animaciones', 'Saltar intro']);
     const musica = screen.getByRole('button', { name: 'Música' });
     musica.focus();
     const estado = musica.getAttribute('aria-pressed');
@@ -605,7 +593,7 @@ describe('plantilla gsp: hero con intro automatica', () => {
     expect(window.scrollTo).not.toHaveBeenCalled();
     expect(hero().classList.contains('gsp-hero--intro')).toBe(true);
     enSegundo(7);
-    expect(nombresDisponibles()).toEqual(['Preferencias', 'Música', 'Pausar animaciones', 'Saltar intro']);
+    expect(nombresDisponibles()).toEqual(['Música', 'Pausar animaciones', 'Saltar intro']);
     fireEvent.ended(video());
     esFinal();
     expect(document.activeElement).toBe(musica);
@@ -617,7 +605,6 @@ describe('plantilla gsp: hero con intro automatica', () => {
 
   it('la pausa muestra el cuadro final, desbloquea la página y persiste para otra sesión', () => {
     pintar();
-    abrirPreferencias();
     const boton = pausa();
     boton.focus();
     fireEvent.click(boton);
@@ -630,7 +617,6 @@ describe('plantilla gsp: hero con intro automatica', () => {
     window.sessionStorage.removeItem(CLAVE_INTRO_VISTA);
     pintar();
     esFinal();
-    abrirPreferencias();
     expect(pausa().getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(pausa());
     esFinal();

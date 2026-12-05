@@ -24,7 +24,7 @@ la usa el tenant `gsptecnole` (ver `PLANTILLAS_EXCLUSIVAS`).
 - **Pie de página:** `GspFooter.jsx` reúne canales de contacto, navegación,
   datos societarios y enlaces a los documentos legales de Dico. Los enlaces
   internos funcionan desde la portada, los servicios y la ficha.
-- **Preferencias:** el panel lateral contiene música y animaciones. La música
+- **Preferencias:** la barra superior muestra los controles de música y animaciones. La música
   usa la preferencia compartida del catálogo si el tenant la tiene habilitada.
   Pausar animaciones libera la intro y guarda esa elección para próximas visitas.
 - Test: `src/test/plantillaGsp.test.jsx`.
