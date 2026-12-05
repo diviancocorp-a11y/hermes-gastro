@@ -101,7 +101,7 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 /* Header */
 .plantilla-gsp .gsp-header { position: sticky; top: 0; z-index: 20; background: var(--g-tinta); border-bottom: 1px solid var(--g-borde); }
 .plantilla-gsp .gsp-header__fila { display: flex; align-items: center; justify-content: space-between; min-height: calc(var(--g-header) - 1px); gap: var(--ds-space-2); }
-.plantilla-gsp .gsp-header__fila { padding-inline-end: calc(var(--g-gut) + env(safe-area-inset-right) + var(--g-touch) + var(--ds-space-2)); }
+.plantilla-gsp .gsp-header__fila { padding-inline-end: calc(var(--g-gut) + env(safe-area-inset-right)); }
 .plantilla-gsp .gsp-logo { display: flex; align-items: center; min-height: var(--g-touch); flex: none; }
 .plantilla-gsp .gsp-logo img { width: clamp(138px, 17vw, 184px); }
 .plantilla-gsp .gsp-header__acciones { display: flex; align-items: center; gap: var(--ds-space-2); }
@@ -115,7 +115,7 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 .plantilla-gsp .gsp-nav li a { display: flex; align-items: center; min-height: 52px; font-family: var(--g-texto); font-weight: 700; font-size: 1.125rem; text-decoration: none; }
 .plantilla-gsp .gsp-nav li a:hover { color: var(--g-suave); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .plantilla-gsp .gsp-nav__cta { width: 100%; margin-top: 12px; }
-@media (min-width: 1100px) {
+@media (min-width: 1180px) {
   .plantilla-gsp .gsp-menu-btn { display: none; }
   .plantilla-gsp .gsp-nav { display: flex; align-items: center; gap: 32px; position: static; padding: 0; background: none; }
   .plantilla-gsp .gsp-nav ul { display: flex; gap: 8px; }
@@ -123,73 +123,37 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
   .plantilla-gsp .gsp-nav__cta { width: auto; margin-top: 0; white-space: nowrap; }
 }
 
-/* Durante la intro, el panel ocupa el margen superior del hero sin mover el video. */
 .plantilla-gsp .gsp-preferencias {
-  --g-preferencias-borde: calc(max(var(--g-gut), (100% - 1280px) / 2 + var(--g-gut)) + env(safe-area-inset-right));
-  max-width: 1280px;
-  margin-inline: auto;
-  padding-inline: var(--g-gut) calc(var(--g-gut) + env(safe-area-inset-right));
-  background: var(--g-tinta);
-  color: var(--g-papel);
-  font-family: var(--g-texto);
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  flex: none;
+  background: transparent;
 }
-.plantilla-gsp .gsp-preferencias__boton {
-  position: absolute;
-  inset-block-start: calc((var(--g-header) - var(--g-touch)) / 2);
-  inset-inline-end: var(--g-preferencias-borde);
-}
-.plantilla-gsp .gsp-preferencias :is(.gsp-preferencias__boton, .gsp-preferencias__musica, .gsp-preferencias__pausa) {
+
+.plantilla-gsp .gsp-preferencias :is(.gsp-preferencias__musica, .gsp-preferencias__pausa) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: var(--g-touch);
-  min-inline-size: var(--g-touch);
+  width: var(--g-touch);
+  height: var(--g-touch);
+  padding: 0;
   border: 1px solid var(--g-divisor);
   border-radius: var(--ds-radius-pill);
   background: var(--g-tinta);
   color: var(--g-papel);
   cursor: pointer;
 }
-.plantilla-gsp .gsp-preferencias :is(.gsp-preferencias__boton, .gsp-preferencias__musica) {
-  inline-size: var(--g-touch);
-  block-size: var(--g-touch);
-  padding: 0;
-}
+
 .plantilla-gsp .gsp-preferencias .cp-music::after { content: none; }
-.plantilla-gsp .gsp-preferencias button:hover { background: var(--g-acero); }
-.plantilla-gsp .gsp-preferencias button:focus-visible { outline: 3px solid var(--g-foco); outline-offset: 3px; }
-.plantilla-gsp .gsp-preferencias__panel:not([hidden]) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--ds-space-2);
-  width: fit-content;
-  max-width: 100%;
-  margin-inline-start: auto;
-  margin-block-end: var(--ds-space-2);
-  padding: var(--ds-space-2);
-  border: 1px solid var(--g-borde);
-  border-radius: var(--ds-radius-4);
+.plantilla-gsp .gsp-preferencias button:hover:not([aria-disabled="true"], [aria-pressed="true"]) { background: var(--g-acero); }
+.plantilla-gsp .gsp-preferencias button[aria-pressed="true"] { background: var(--g-suave); color: var(--g-tinta); }
+.plantilla-gsp .gsp-preferencias button[aria-disabled="true"] { cursor: default; }
+
+@media (max-width: 420px) {
+  .plantilla-gsp .gsp-logo img { width: min(32vw, 138px); }
+  .plantilla-gsp .gsp-header__acciones { gap: var(--ds-space-1); }
 }
-.plantilla-gsp .gsp-header--intro .gsp-preferencias__panel {
-  position: absolute;
-  inset-block-start: 100%;
-  inset-inline-end: var(--g-preferencias-borde);
-  max-width: calc(100% - var(--g-preferencias-borde) - var(--g-gut));
-  padding-block: 0;
-  background: var(--g-tinta);
-}
-.plantilla-gsp .gsp-preferencias .gsp-preferencias__pausa {
-  gap: var(--ds-space-2);
-  padding-inline: var(--ds-space-3);
-  font: 600 var(--ds-type-sm) / 1.2 var(--g-texto);
-}
-.plantilla-gsp .gsp-preferencias button[aria-pressed="true"] {
-  background: var(--g-suave);
-  color: var(--g-tinta);
-}
-.plantilla-gsp .gsp-preferencias__reducido { display: none; }
 
 /* Hero: video de la torre que se reproduce solo al cargar (GspHeroPozo). El estado base es el
    FINAL (una pantalla, ultimo cuadro o torre SVG tenue, texto visible): sin JS no se oculta nada.
@@ -532,10 +496,4 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 @media (prefers-reduced-motion: reduce) {
   .plantilla-gsp *, .plantilla-gsp *::before, .plantilla-gsp *::after { transition: none !important; animation: none !important; }
   .plantilla-gsp .gsp-btn:active { transform: none; }
-  .plantilla-gsp .gsp-preferencias .gsp-preferencias__pausa { display: none; }
-  .plantilla-gsp .gsp-preferencias__reducido {
-    display: block;
-    padding: var(--ds-space-2);
-    font-size: var(--ds-type-sm);
-  }
 }
