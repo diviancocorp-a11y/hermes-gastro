@@ -20,6 +20,12 @@ la usa el tenant `gsptecnole` (ver `PLANTILLAS_EXCLUSIVAS`).
   pequeño de la portada Fausto deriva de `fausto-valve-fenix-propuesta.png`.
 - El formulario no guarda nada: arma un texto y abre `wa.me` (numero de
   `settings.whatsapp`, o el de `CONTACTO`).
+- **Pie de página:** `GspFooter.jsx` reúne canales de contacto, navegación,
+  datos societarios y enlaces a los documentos legales de Dico. Los enlaces
+  internos funcionan desde la portada, los servicios y la ficha.
+- **Preferencias:** el panel lateral contiene música y animaciones. La música
+  usa la preferencia compartida del catálogo si el tenant la tiene habilitada.
+  Pausar animaciones libera la intro y guarda esa elección para próximas visitas.
 - Test: `src/test/plantillaGsp.test.jsx`.
 
 ## Hero con torre de perforación (intro automática)

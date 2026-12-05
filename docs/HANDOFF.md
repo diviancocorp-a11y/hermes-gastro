@@ -11,6 +11,22 @@
 
 ---
 
+## 5/dic/2026 — GSP Tecnole: música y pie de página
+
+El panel lateral de Preferencias se despliega para manejar la música y las
+animaciones. La música usa el control compartido de DICO. Pausarla durante la
+intro conserva el bloqueo de desplazamiento. Pausar animaciones muestra el
+cuadro final, habilita la navegación y recuerda la preferencia.
+
+Ricky eligió la opción A para el pie de GSP, con franja azul acero, detalle
+verde y base negro petróleo. Las columnas Legales, Ayuda, GSP Tecnole y
+Contacto conviven con las burbujas expansibles y el enlace centrado a Dico.
+El pie muestra WhatsApp, teléfono, correo y dirección desde las fuentes de
+contacto del catálogo. Legales enlaza los textos de la plataforma. No hace
+falta migrar datos ni cambiar la configuración de audio del tenant.
+
+---
+
 ## 4/dic/2026 — GSP Tecnole: intro automática y Fausto Valve
 
 Ricky eligió la intro automática en la primera carga con cuadro de noche al

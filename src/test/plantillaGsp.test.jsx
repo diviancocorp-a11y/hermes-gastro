@@ -7,12 +7,16 @@ import { CONTACTO, EMPRESA, SERVICIOS } from '../catalog-pro/plantillas/gsp/cont
 import { CLAVE_INTRO_VISTA, TITULO_EN_S, VIDEO_HERO } from '../catalog-pro/plantillas/gsp/GspHeroPozo';
 
 const pintar = (settings = { whatsapp: '+58 412 555 01 02' }) => render(<_PlantillaGsp settings={settings} />);
+const preferencias = () => screen.getByRole('button', { name: 'Preferencias' });
+const pausa = () => screen.getByRole('button', { name: 'Pausar animaciones' });
+const abrirPreferencias = () => fireEvent.click(preferencias());
 
 beforeEach(() => {
   window.history.replaceState({}, '', '/');
   window.scrollTo = vi.fn();
   window.sessionStorage.clear();
   window.sessionStorage.setItem(CLAVE_INTRO_VISTA, '1');
+  window.localStorage.removeItem('dico-pop-quieto');
   // jsdom no implementa play(): el hero lo pide al montar la intro.
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
 });
@@ -61,6 +65,98 @@ describe('plantilla gsp: inicio', () => {
     expect(tabla).toBeTruthy();
     expect(tabla.querySelectorAll('tbody tr')).toHaveLength(8);
     for (const svg of document.querySelectorAll('svg.gsp-grafico__svg')) expect(svg.querySelector('desc').textContent).toMatch(/mes 3/);
+  });
+});
+
+describe('plantilla gsp: preferencias', () => {
+  it('empieza cerrado y Escape devuelve el foco al botón', () => {
+    pintar();
+    const boton = preferencias();
+    const panel = document.getElementById(boton.getAttribute('aria-controls'));
+    expect(boton.getAttribute('aria-expanded')).toBe('false');
+    expect(panel.hidden).toBe(true);
+    abrirPreferencias();
+    expect(boton.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.hidden).toBe(false);
+    pausa().focus();
+    fireEvent.keyDown(pausa(), { key: 'Escape' });
+    expect(panel.hidden).toBe(true);
+    expect(document.activeElement).toBe(boton);
+  });
+
+  it('conserva el estado de música de DICO al cerrar y reabrir', () => {
+    pintar();
+    abrirPreferencias();
+    const musica = screen.getByRole('button', { name: 'Música' });
+    const estado = musica.getAttribute('aria-pressed');
+    const alternado = estado === 'true' ? 'false' : 'true';
+    fireEvent.click(musica);
+    expect(musica.getAttribute('aria-pressed')).toBe(alternado);
+    expect(localStorage.getItem('cp_music')).toBe(alternado === 'true' ? 'on' : 'off');
+    fireEvent.click(preferencias());
+    expect(screen.queryByRole('button', { name: 'Música' })).toBeNull();
+    abrirPreferencias();
+    expect(screen.getByRole('button', { name: 'Música' }).getAttribute('aria-pressed')).toBe(alternado);
+    fireEvent.click(musica);
+  });
+
+  it('con catalog_music desactivada solo ofrece la pausa de animaciones', () => {
+    pintar({ catalog_music: false });
+    abrirPreferencias();
+    expect(screen.queryByRole('button', { name: 'Música' })).toBeNull();
+    expect(pausa()).toBeTruthy();
+  });
+});
+
+describe('plantilla gsp: footer', () => {
+  it('reutiliza los datos de contacto y legales de GSP', () => {
+    pintar();
+    const footer = within(screen.getByRole('contentinfo'));
+    expect(footer.getByRole('img', { name: EMPRESA.nombre })).toBeTruthy();
+    expect(footer.getByText(EMPRESA.rubro)).toBeTruthy();
+    expect(footer.getByRole('link', { name: 'WhatsApp' }).getAttribute('href')).toBe('https://wa.me/584125550102');
+    expect(footer.getByRole('link', { name: '+584125550102' }).getAttribute('href')).toBe('https://wa.me/584125550102');
+    expect(footer.getByRole('link', { name: CONTACTO.telefono }).getAttribute('href')).toBe('tel:+582824256990');
+    expect(footer.getByText(CONTACTO.direccion)).toBeTruthy();
+    expect(footer.getByRole('link', { name: CONTACTO.email }).getAttribute('href')).toBe(`mailto:${CONTACTO.email}`);
+    expect(footer.getByRole('link', { name: 'Instagram' }).getAttribute('href')).toBe(`https://www.instagram.com/${EMPRESA.instagram}/`);
+    expect(footer.getByText(EMPRESA.razonSocial)).toBeTruthy();
+    expect(footer.getByText(`· RIF ${EMPRESA.rif}`)).toBeTruthy();
+    expect(footer.queryByRole('button', { name: 'Música' })).toBeNull();
+  });
+
+  it.each([undefined, 'inválido'])('usa el WhatsApp de GSP cuando el del tenant es %s', (whatsapp) => {
+    pintar({ whatsapp });
+    const footer = within(screen.getByRole('contentinfo'));
+    const href = 'https://wa.me/' + CONTACTO.whatsapp;
+    expect(footer.getByRole('link', { name: 'WhatsApp' }).getAttribute('href')).toBe(href);
+    expect(footer.getByRole('link', { name: CONTACTO.whatsappVisible }).getAttribute('href')).toBe(href);
+  });
+
+  it('enlaza la ficha técnica desde el pie sin perder el tenant', () => {
+    window.history.replaceState({}, '', '/?tenant=gsptecnole');
+    pintar();
+    const enlace = within(screen.getByRole('contentinfo')).getByRole('link', { name: /Ficha técnica/ });
+    expect(enlace.getAttribute('href')).toBe('/?tenant=gsptecnole&servicio=ficha-fausto');
+    fireEvent.click(enlace);
+    expect(document.activeElement.id).toBe('gsp-h1');
+  });
+
+  it.each([
+    [SERVICIOS[0].slug, 'Servicios', 'servicios'],
+    [SERVICIOS[0].slug, 'Equipo', 'equipo'],
+    ['ficha-fausto', 'Fausto Valve', 'fausto'],
+    ['ficha-fausto', /^(Contacto|Contactar con GSP)$/, 'contacto'],
+    [null, /^(Contacto|Contactar con GSP)$/, 'contacto'],
+  ])('desde %s, %s conserva el tenant y enfoca su destino', (slug, nombre, ancla) => {
+    window.history.replaceState({}, '', `/?tenant=gsptecnole${slug ? `&servicio=${slug}` : ''}`);
+    pintar();
+    const enlace = within(screen.getByRole('contentinfo')).getByRole('link', { name: nombre });
+    expect(enlace.getAttribute('href')).toBe(`/?tenant=gsptecnole#${ancla}`);
+    fireEvent.click(enlace);
+    expect(window.location.search).toBe('?tenant=gsptecnole');
+    expect(window.location.hash).toBe(`#${ancla}`);
+    expect(document.activeElement.id).toBe(`${ancla}-h`);
   });
 });
 
@@ -478,18 +574,53 @@ describe('plantilla gsp: hero con intro automatica', () => {
     esFinal();
   });
 
-  it('solo deja Saltar intro disponible hasta que termina el video, incluso con el título visible', () => {
+  it('deja Preferencias y Saltar intro disponibles sin liberar la navegación al alternar música', () => {
     pintar();
     const disponibles = () => [...document.querySelectorAll(
       '.plantilla-gsp :is(a[href], button, input, select, textarea, summary, [tabindex])',
     )].filter((elemento) => !elemento.closest('[inert], [hidden]'));
-    expect(disponibles()).toEqual([saltar()]);
+    const nombresDisponibles = () => disponibles().map((el) => el.getAttribute('aria-label') || el.textContent);
+    expect(nombresDisponibles()).toEqual(['Preferencias', 'Saltar intro']);
+    abrirPreferencias();
+    const musica = screen.getByRole('button', { name: 'Música' });
+    musica.focus();
+    const estado = musica.getAttribute('aria-pressed');
+    fireEvent.click(musica);
+    expect(musica.getAttribute('aria-pressed')).not.toBe(estado);
+    expect(window.location.hash).toBe('');
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    expect(hero().classList.contains('gsp-hero--intro')).toBe(true);
     enSegundo(7);
-    expect(disponibles()).toEqual([saltar()]);
+    expect(nombresDisponibles()).toEqual(['Preferencias', 'Música', 'Pausar animaciones', 'Saltar intro']);
     fireEvent.ended(video());
     esFinal();
+    expect(document.activeElement).toBe(musica);
+    fireEvent.click(musica);
+    expect(musica.getAttribute('aria-pressed')).toBe(estado);
     expect(disponibles()).toContain(screen.getByRole('link', { name: 'Conocer Fausto Valve' }));
     expect(disponibles()).toContain(screen.getByRole('link', { name: 'Saltar al contenido' }));
+  });
+
+  it('la pausa muestra el cuadro final, desbloquea la página y persiste para otra sesión', () => {
+    pintar();
+    abrirPreferencias();
+    const boton = pausa();
+    boton.focus();
+    fireEvent.click(boton);
+    esFinal();
+    expect(boton.getAttribute('aria-pressed')).toBe('true');
+    expect(document.activeElement).toBe(boton);
+    expect(imagenFinal().getAttribute('src')).toBe(VIDEO_HERO.final);
+    expect(hero().closest('.plantilla-gsp').classList.contains('gsp-quieto')).toBe(true);
+    cleanup();
+    window.sessionStorage.removeItem(CLAVE_INTRO_VISTA);
+    pintar();
+    esFinal();
+    abrirPreferencias();
+    expect(pausa().getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(pausa());
+    esFinal();
+    expect(localStorage.getItem('dico-pop-quieto')).toBe('0');
   });
 
   it('con ?servicio= no hay hero y al volver al inicio queda en estado final', () => {
