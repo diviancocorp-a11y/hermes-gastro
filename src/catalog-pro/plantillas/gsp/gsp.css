@@ -302,6 +302,7 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 .plantilla-gsp .gsp-fausto__portada { background: var(--g-acero); }
 .plantilla-gsp .gsp-fausto__portada .gsp-btn--verde { border-color: var(--g-claro); }
 .plantilla-gsp .gsp-fausto__portada .gsp-btn--verde:hover { background: var(--g-tinta); }
+.plantilla-gsp .gsp-fausto__portada .gsp-btn--linea:hover { background: var(--g-tinta); border-color: var(--g-papel); }
 .plantilla-gsp .gsp-fausto__portada-grid { display: grid; align-items: stretch; }
 .plantilla-gsp .gsp-fausto__presentacion { padding-block: var(--ds-space-6); }
 .plantilla-gsp .gsp-fausto h2 {
