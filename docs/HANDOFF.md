@@ -80,9 +80,11 @@ de funciones.
 - Build local, lint de archivos nuevos, 35 pruebas dirigidas de landing/ruteo/aislamiento, gates de diseño, compatibilidad y definers. Diseño estático: 16 warnings + 5 advisory antes y después, ninguno nuevo.
 - Inspector real a 1440/768/390: cero FAIL, sin overflow, h1 en dos líneas, sin errores de consola. Mezcla tipográfica permitida por identidad aprobada. Avisos restantes: skip-link global preexistente con contraste 4.2:1 y ausencia de vídeo propio. Auditor independiente: P1 de foco corregido; segunda revisión sin hallazgos pendientes.
 - La revisión de autoría y licencias de paisajes confirma Flauta CC BY-SA 3.0 (Caracas) y Wilfredo Rodríguez CC0 (Margarita). No representan actividades de la fundación.
+- Preview de Vercel **READY** del commit `fcb34b8`, [PR #105](https://github.com/diviancocorp-a11y/hermes-gastro/pull/105). Navegador contra el preview real: fuentes cargadas, galería, correo según selección y menú Escape/foco comprobados a 1440 y 390; cero consultas de tienda, cero errores de consola. La URL de acceso temporal se entregó en el chat.
+- CI: lint, typecheck, auditoría de seguridad y Playwright verdes. Suite unitaria completa todavía en curso al documentar. La suite completa local se interrumpió después de unos cinco minutos sin avance ni conteo; no hay evidencia de un test fallido, pero no se declara verificada.
 
 ### Pendiente inmediato
-- Rama `codex/fundacion-cdm` en worktree `.claude/worktrees/fundacion-cdm`: generar/verificar preview de Vercel y terminar CI. Ver `docs/plataforma/FUNDACION-CIUDADANOS-DEL-MUNDO.md`. Preview con `/?tenant=ciudadanosdelmundo`.
+- Rama `codex/fundacion-cdm` en worktree `.claude/worktrees/fundacion-cdm`: terminar la suite completa del CI del PR #105 antes de mergear. Ver `docs/plataforma/FUNDACION-CIUDADANOS-DEL-MUNDO.md`. Preview con `/?tenant=ciudadanosdelmundo`.
 - Ricky revisa la landing antes de autorizar merge/push a main. No se ha publicado su diseño en producción.
 - Próxima etapa: definir gestión de proyectos/donaciones, monedas, medios de pago y permisos; todavía no implementada.
 
