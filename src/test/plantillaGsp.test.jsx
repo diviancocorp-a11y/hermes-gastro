@@ -115,11 +115,22 @@ describe('plantilla gsp: footer', () => {
     expect(footer.getByRole('img', { name: EMPRESA.nombre })).toBeTruthy();
     expect(footer.getByText(EMPRESA.rubro)).toBeTruthy();
     expect(footer.getByRole('link', { name: 'WhatsApp' }).getAttribute('href')).toBe('https://wa.me/584125550102');
+    expect(footer.getByRole('link', { name: '+584125550102' }).getAttribute('href')).toBe('https://wa.me/584125550102');
+    expect(footer.getByRole('link', { name: CONTACTO.telefono }).getAttribute('href')).toBe('tel:+582824256990');
+    expect(footer.getByText(CONTACTO.direccion)).toBeTruthy();
     expect(footer.getByRole('link', { name: CONTACTO.email }).getAttribute('href')).toBe(`mailto:${CONTACTO.email}`);
     expect(footer.getByRole('link', { name: 'Instagram' }).getAttribute('href')).toBe(`https://www.instagram.com/${EMPRESA.instagram}/`);
     expect(footer.getByText(EMPRESA.razonSocial)).toBeTruthy();
     expect(footer.getByText(`· RIF ${EMPRESA.rif}`)).toBeTruthy();
     expect(footer.queryByRole('button', { name: 'Música' })).toBeNull();
+  });
+
+  it.each([undefined, 'inválido'])('usa el WhatsApp de GSP cuando el del tenant es %s', (whatsapp) => {
+    pintar({ whatsapp });
+    const footer = within(screen.getByRole('contentinfo'));
+    const href = 'https://wa.me/' + CONTACTO.whatsapp;
+    expect(footer.getByRole('link', { name: 'WhatsApp' }).getAttribute('href')).toBe(href);
+    expect(footer.getByRole('link', { name: CONTACTO.whatsappVisible }).getAttribute('href')).toBe(href);
   });
 
   it('enlaza la ficha técnica desde el pie sin perder el tenant', () => {

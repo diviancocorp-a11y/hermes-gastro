@@ -4,31 +4,49 @@
   font-family: var(--g-texto);
   font-size: var(--ds-type-md);
   line-height: 1.35;
-  padding-block: var(--ds-space-8) 0;
+}
+
+.gsp-footer .gsp-footer__franja {
+  border-block-start: var(--ds-space-1) solid var(--g-verde);
+  background: var(--g-acero);
+  color: var(--g-papel);
 }
 
 .gsp-footer .gsp-footer__cabecera {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--ds-space-4) var(--ds-space-8);
-  padding-block-end: var(--ds-space-6);
+  gap: var(--ds-space-6);
+  padding-block: var(--ds-space-8);
 }
 
 .gsp-footer .gsp-footer__marca img {
-  width: clamp(138px, 17vw, 184px);
+  width: clamp(138px, 17vw, 216px);
 }
 
 .gsp-footer .gsp-footer__marca p {
+  max-inline-size: 30ch;
   margin-block-start: var(--ds-space-2);
+}
+
+.gsp-footer .gsp-footer__invitacion {
+  font-family: var(--g-display);
+  font-size: clamp(2rem, 4.2vw, 3.5rem);
+  line-height: 1.03;
+  text-wrap: wrap;
+}
+
+.gsp-footer .gsp-footer__acciones {
+  display: grid;
+  justify-items: start;
+  gap: var(--ds-space-3);
+  inline-size: min(100%, calc(6 * var(--g-touch) + 2 * var(--ds-space-2)));
 }
 
 .gsp-footer .gsp-footer__redes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--ds-space-2);
-  inline-size: min(100%, calc(6 * var(--g-touch) + 2 * var(--ds-space-2)));
+  inline-size: 100%;
 }
 
 .gsp-footer .gsp-footer__redes li {
@@ -43,7 +61,7 @@
   inline-size: var(--g-touch);
   block-size: var(--g-touch);
   overflow: hidden;
-  border: 1px solid var(--g-claro);
+  border: 1px solid var(--g-papel);
   border-radius: var(--ds-radius-pill);
   color: var(--g-papel);
   text-decoration: none;
@@ -85,17 +103,17 @@
 
 .gsp-footer .gsp-footer__columnas {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--ds-space-4) var(--ds-space-6);
-  padding-block: var(--ds-space-6) var(--ds-space-4);
-  border-block: 1px solid var(--g-borde);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-6) var(--ds-space-4);
+  padding-block: var(--ds-space-8);
+  border-block-end: 1px solid var(--g-borde);
 }
 
 .gsp-footer .gsp-footer__columnas h2 {
   margin-block-end: var(--ds-space-1);
   color: var(--g-papel);
-  font-family: inherit;
-  font-size: var(--ds-type-lg);
+  font-family: var(--g-display);
+  font-size: var(--ds-type-xl);
   font-weight: 600;
   letter-spacing: normal;
 }
@@ -116,6 +134,37 @@
 .gsp-footer .gsp-footer__columnas a:is(:hover, :focus-visible) {
   color: var(--g-papel);
   text-decoration: underline;
+}
+
+.gsp-footer .gsp-footer__contacto {
+  grid-column: 1 / -1;
+  border-block-start: 1px solid var(--g-borde);
+  padding-block-start: var(--ds-space-4);
+}
+
+.gsp-footer .gsp-footer__contacto dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-2) var(--ds-space-4);
+  margin-block-start: var(--ds-space-3);
+}
+
+.gsp-footer .gsp-footer__contacto-linea {
+  grid-column: 1 / -1;
+}
+
+.gsp-footer .gsp-footer__contacto dt {
+  font-size: var(--ds-type-sm);
+  font-weight: 600;
+}
+
+.gsp-footer .gsp-footer__contacto dd {
+  color: var(--g-papel);
+  overflow-wrap: anywhere;
+}
+
+.gsp-footer .gsp-footer__contacto a {
+  align-items: flex-start;
 }
 
 .gsp-footer .gsp-footer__sociedad {
@@ -150,10 +199,30 @@
   block-size: auto;
 }
 
-@media (max-width: 767px) {
+@media (min-width: 768px) {
   .gsp-footer .gsp-footer__columnas {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--ds-space-4);
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr);
+    column-gap: var(--ds-space-6);
+  }
+
+  .gsp-footer .gsp-footer__contacto {
+    grid-column: auto;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--g-borde);
+    padding-block-start: 0;
+    padding-inline-start: var(--ds-space-6);
+  }
+}
+
+@media (min-width: 1024px) {
+  .gsp-footer .gsp-footer__cabecera {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem) minmax(0, 1fr);
+    padding-block: var(--ds-space-layout-12);
+  }
+
+  .gsp-footer .gsp-footer__acciones {
+    justify-self: end;
+    justify-items: center;
   }
 }
 
