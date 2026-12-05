@@ -64,6 +64,62 @@ describe('plantilla gsp: inicio', () => {
   });
 });
 
+describe('plantilla gsp: footer y música', () => {
+  it('sincroniza ambos controles de música y persiste el cambio en el singleton', () => {
+    pintar();
+    const header = within(screen.getByRole('banner')).getByRole('button', { name: 'Música' });
+    const footer = within(screen.getByRole('contentinfo')).getByRole('button', { name: 'Música' });
+    const estado = header.getAttribute('aria-pressed');
+    const alternado = estado === 'true' ? 'false' : 'true';
+    expect(footer.textContent.trim()).toBe('Música');
+    expect(footer.getAttribute('aria-pressed')).toBe(estado);
+
+    fireEvent.click(header);
+    expect(header.getAttribute('aria-pressed')).toBe(alternado);
+    expect(footer.getAttribute('aria-pressed')).toBe(alternado);
+    expect(localStorage.getItem('cp_music')).toBe(alternado === 'true' ? 'on' : 'off');
+
+    fireEvent.click(footer);
+    expect(header.getAttribute('aria-pressed')).toBe(estado);
+    expect(footer.getAttribute('aria-pressed')).toBe(estado);
+  });
+
+  it('omite ambos controles con catalog_music desactivada', () => {
+    pintar({ catalog_music: false });
+    expect(screen.queryByRole('button', { name: 'Música' })).toBeNull();
+    expect(within(screen.getByRole('contentinfo')).getByRole('link', { name: 'Contactar con GSP' })).toBeTruthy();
+  });
+
+  it('reutiliza los datos de contacto y legales de GSP', () => {
+    pintar();
+    const footer = within(screen.getByRole('contentinfo'));
+    expect(footer.getByRole('img', { name: EMPRESA.nombre })).toBeTruthy();
+    expect(footer.getByText(EMPRESA.rubro)).toBeTruthy();
+    expect(footer.getByRole('link', { name: 'WhatsApp' }).getAttribute('href')).toBe('https://wa.me/584125550102');
+    expect(footer.getByRole('link', { name: CONTACTO.email }).getAttribute('href')).toBe(`mailto:${CONTACTO.email}`);
+    expect(footer.getByRole('link', { name: 'Instagram' }).getAttribute('href')).toBe(`https://www.instagram.com/${EMPRESA.instagram}/`);
+    expect(footer.getByText(EMPRESA.razonSocial)).toBeTruthy();
+    expect(footer.getByText(`· RIF ${EMPRESA.rif}`)).toBeTruthy();
+  });
+
+  it.each([
+    [SERVICIOS[0].slug, 'Servicios', 'servicios'],
+    [SERVICIOS[0].slug, 'Equipo', 'equipo'],
+    ['ficha-fausto', 'Fausto Valve', 'fausto'],
+    ['ficha-fausto', 'Contactar con GSP', 'contacto'],
+    [null, 'Contactar con GSP', 'contacto'],
+  ])('desde %s, %s conserva el tenant y enfoca su destino', (slug, nombre, ancla) => {
+    window.history.replaceState({}, '', `/?tenant=gsptecnole${slug ? `&servicio=${slug}` : ''}`);
+    pintar();
+    const enlace = within(screen.getByRole('contentinfo')).getByRole('link', { name: nombre });
+    expect(enlace.getAttribute('href')).toBe(`/?tenant=gsptecnole#${ancla}`);
+    fireEvent.click(enlace);
+    expect(window.location.search).toBe('?tenant=gsptecnole');
+    expect(window.location.hash).toBe(`#${ancla}`);
+    expect(document.activeElement.id).toBe(`${ancla}-h`);
+  });
+});
+
 describe('plantilla gsp: ficha Fausto', () => {
   it('abre la ficha directa, permite descargar e imprimir y vuelve a Fausto', () => {
     window.history.replaceState({}, '', '/?tenant=gsptecnole&servicio=ficha-fausto');
@@ -478,16 +534,27 @@ describe('plantilla gsp: hero con intro automatica', () => {
     esFinal();
   });
 
-  it('solo deja Saltar intro disponible hasta que termina el video, incluso con el título visible', () => {
+  it('deja Música y Saltar intro disponibles sin liberar el resto de la página', () => {
     pintar();
+    const musica = within(screen.getByRole('banner')).getByRole('button', { name: 'Música' });
     const disponibles = () => [...document.querySelectorAll(
       '.plantilla-gsp :is(a[href], button, input, select, textarea, summary, [tabindex])',
     )].filter((elemento) => !elemento.closest('[inert], [hidden]'));
-    expect(disponibles()).toEqual([saltar()]);
+    expect(disponibles()).toEqual([musica, saltar()]);
+    musica.focus();
+    const estado = musica.getAttribute('aria-pressed');
+    fireEvent.click(musica);
+    expect(musica.getAttribute('aria-pressed')).not.toBe(estado);
+    expect(window.location.hash).toBe('');
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    expect(hero().classList.contains('gsp-hero--intro')).toBe(true);
     enSegundo(7);
-    expect(disponibles()).toEqual([saltar()]);
+    expect(disponibles()).toEqual([musica, saltar()]);
     fireEvent.ended(video());
     esFinal();
+    expect(document.activeElement).toBe(musica);
+    fireEvent.click(musica);
+    expect(musica.getAttribute('aria-pressed')).toBe(estado);
     expect(disponibles()).toContain(screen.getByRole('link', { name: 'Conocer Fausto Valve' }));
     expect(disponibles()).toContain(screen.getByRole('link', { name: 'Saltar al contenido' }));
   });

@@ -100,11 +100,19 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 
 /* Header */
 .plantilla-gsp .gsp-header { position: sticky; top: 0; z-index: 20; background: var(--g-tinta); border-bottom: 1px solid var(--g-borde); }
-.plantilla-gsp .gsp-header__fila { display: flex; align-items: center; justify-content: space-between; min-height: calc(var(--g-header) - 1px); gap: 16px; }
+.plantilla-gsp .gsp-header__fila { display: flex; align-items: center; justify-content: space-between; min-height: calc(var(--g-header) - 1px); gap: var(--ds-space-2); }
 .plantilla-gsp .gsp-logo { display: flex; align-items: center; min-height: var(--g-touch); flex: none; }
 .plantilla-gsp .gsp-logo img { width: clamp(138px, 17vw, 184px); }
+.plantilla-gsp .gsp-header__acciones { display: flex; align-items: center; gap: var(--ds-space-2); }
+.plantilla-gsp .gsp-header__musica.cp-music {
+  width: var(--g-touch); height: var(--g-touch);
+  border-color: var(--g-divisor); border-radius: var(--ds-radius-1); color: var(--g-papel);
+}
+.plantilla-gsp .gsp-header__musica.cp-music::after { content: none; }
+.plantilla-gsp .gsp-header__musica.cp-music:hover { background: var(--g-acero); }
+.plantilla-gsp .gsp-header__musica.cp-music:focus-visible { outline-color: var(--g-foco); }
 .plantilla-gsp .gsp-menu-btn {
-  min-height: var(--g-touch); min-width: 44px; padding: 0 20px; border: 0; border-radius: 0;
+  min-height: var(--g-touch); min-width: var(--g-touch); padding: 0 var(--ds-space-2); border: 0; border-radius: 0;
   background: var(--g-tinta); color: var(--g-papel); font-family: var(--g-texto); font-weight: 700; font-size: 1rem; cursor: pointer;
 }
 .plantilla-gsp .gsp-nav { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--g-tinta); padding: 8px var(--g-gut) 24px; }
@@ -434,11 +442,33 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 @media (min-width: 768px) { .gsp-otros__lista { grid-template-columns: 1fr 1fr; } }
 
 /* Footer */
-.plantilla-gsp .gsp-footer { background: var(--g-tinta); color: var(--g-claro); padding-block: 48px; --g-foco: var(--g-papel); }
-.plantilla-gsp .gsp-footer__fila { display: grid; gap: 20px; }
-.plantilla-gsp .gsp-footer__nombre { color: var(--g-papel); font-family: var(--g-display); font-weight: 600; font-size: 1.75rem; line-height: 1; }
-.plantilla-gsp .gsp-footer a { color: var(--g-papel); display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
-@media (min-width: 768px) { .gsp-footer__fila { grid-template-columns: 1fr auto auto; gap: 48px; align-items: center; } }
+.plantilla-gsp .gsp-footer {
+  background: var(--g-tinta); color: var(--g-claro); font: inherit;
+  padding-block: var(--ds-space-layout-12) var(--ds-space-6);
+}
+.plantilla-gsp .gsp-footer__principal {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end;
+  gap: var(--ds-space-6); padding-block-end: var(--ds-space-8);
+}
+.plantilla-gsp .gsp-footer__marca img { width: clamp(138px, 17vw, 184px); }
+.plantilla-gsp .gsp-footer__marca p { margin-block-start: var(--ds-space-3); }
+.plantilla-gsp .gsp-footer__acciones {
+  display: flex; flex-wrap: wrap; gap: var(--ds-space-3); color: var(--g-papel);
+}
+.plantilla-gsp .gsp-footer__musica { gap: var(--ds-space-2); }
+.plantilla-gsp .gsp-footer__enlaces,
+.plantilla-gsp .gsp-footer__legal {
+  display: flex; flex-wrap: wrap; justify-content: space-between;
+  gap: var(--ds-space-2) var(--ds-space-6); border-top: 1px solid var(--g-borde);
+}
+.plantilla-gsp .gsp-footer__enlaces { padding-block: var(--ds-space-2); }
+.plantilla-gsp .gsp-footer__enlaces ul { display: flex; flex-wrap: wrap; gap: 0 var(--ds-space-4); }
+.plantilla-gsp .gsp-footer__enlaces a {
+  display: inline-flex; align-items: center; min-height: var(--g-touch);
+  color: var(--g-papel); text-decoration: underline; text-underline-offset: var(--ds-space-1);
+}
+.plantilla-gsp .gsp-footer__enlaces a:hover { color: var(--g-claro); }
+.plantilla-gsp .gsp-footer__legal { padding-block-start: var(--ds-space-4); }
 
 @media (prefers-reduced-motion: reduce) {
   .plantilla-gsp *, .plantilla-gsp *::before, .plantilla-gsp *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }

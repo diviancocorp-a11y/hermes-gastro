@@ -11,6 +11,21 @@
 
 ---
 
+## 5/dic/2026 — GSP Tecnole: música y pie de página
+
+GSP usa el control compartido de música de DICO en la cabecera y en el pie.
+Los dos reflejan la misma preferencia, y se omiten cuando el tenant tiene
+la música deshabilitada. La cabecera deja pausar el audio durante la intro
+sin liberar el desplazamiento. El nuevo pie reúne el logo oficial, contacto,
+enlaces del catálogo y datos societarios.
+
+La línea base en la web publicada tenía cero controles de música a 390 y
+1280 px. La prueba en Chromium comprobó audio real, reanudación y preferencia
+al recargar, además de los enlaces del pie desde la ficha y el bloqueo
+de la intro. No requiere migraciones ni cambios de audio del tenant.
+
+---
+
 ## 4/dic/2026 — GSP Tecnole: intro automática y Fausto Valve
 
 Ricky eligió la intro automática en la primera carga con cuadro de noche al

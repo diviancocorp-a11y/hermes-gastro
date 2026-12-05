@@ -4,12 +4,14 @@
 // Todo el contenido sale de ./contenido.js. Solo se carga via import() dinamico.
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./gsp.css";
+import CatalogMusicToggle from "../../CatalogMusicToggle";
 import { CONTACTO, EMPRESA, EQUIPO, SERVICIOS } from "./contenido";
 import { Foto } from "./GspPartes";
 import GspFausto from "./GspFausto";
 import GspFichaFausto from "./GspFichaFausto";
 import GspHeroPozo, { CLAVE_INTRO_VISTA, VIDEO_HERO } from "./GspHeroPozo";
 import GspContacto from "./GspContacto";
+import GspFooter from "./GspFooter";
 import { numeroWhatsapp, OPCION_FAUSTO } from "./gspContactoUtil";
 
 const FICHA_FAUSTO = "ficha-fausto";
@@ -18,8 +20,8 @@ const NAV = [
   { id: "fausto", texto: "Fausto Valve" },
   { id: "servicios", texto: "Servicios" },
   { id: "equipo", texto: "Equipo" },
-  { id: "contacto", texto: "Contacto" },
 ];
+const NAV_HEADER = [...NAV, { id: "contacto", texto: "Contacto" }];
 
 function leerSlug() {
   try {
@@ -67,6 +69,7 @@ export default function PlantillaGsp({ settings = {} }) {
   const pendiente = useRef(window.location.hash ? { ancla: window.location.hash.slice(1) } : null);
   const tituloRef = useRef(null);
   const numero = numeroWhatsapp(settings?.whatsapp, CONTACTO.whatsapp);
+  const musica = settings?.catalog_music !== false;
   const headerRef = useRef(null);
   const menuBtnRef = useRef(null);
   const tituloBase = useRef(typeof document !== "undefined" ? document.title : "");
@@ -125,9 +128,7 @@ export default function PlantillaGsp({ settings = {} }) {
     const destino = p.ancla ? document.getElementById(p.ancla) : null;
     if (destino) {
       destino.scrollIntoView?.();
-      if (p.ancla === "contacto" || p.ancla === "fausto") {
-        document.getElementById(`${p.ancla}-h`)?.focus({ preventScroll: true });
-      }
+      document.getElementById(`${p.ancla}-h`)?.focus({ preventScroll: true });
     } else {
       try { window.scrollTo(0, 0); } catch { /* jsdom */ }
       tituloRef.current?.focus({ preventScroll: true });
@@ -162,9 +163,11 @@ export default function PlantillaGsp({ settings = {} }) {
   };
 
   const alClicNav = (id) => (e) => {
-    setMenu(false);
-    if (slug && esClicNormal(e)) { e.preventDefault(); navegar(null, id); }
+    if (!esClicNormal(e)) return;
+    e.preventDefault();
+    navegar(null, id);
   };
+  const enlaceNav = (id) => ({ href: urlCon(null, id), onClick: alClicNav(id) });
 
   const servicio = slug ? SERVICIOS.find((s) => s.slug === slug) : null;
 
@@ -174,27 +177,30 @@ export default function PlantillaGsp({ settings = {} }) {
   return (
     <div className="cp-root plantilla-gsp">
       <a className="gsp-salto" href="#gsp-principal" hidden={enIntro}>Saltar al contenido</a>
-      <header className="gsp-header" ref={headerRef} inert={enIntro}>
+      <header className="gsp-header" ref={headerRef}>
         <div className="gsp-wrap gsp-header__fila">
-          <a className="gsp-logo" href={urlCon(null)} onClick={alClicLogo} aria-label={`${EMPRESA.nombre}, inicio`}>
+          <a className="gsp-logo" href={urlCon(null)} onClick={alClicLogo} inert={enIntro} aria-label={`${EMPRESA.nombre}, inicio`}>
             <Foto nombre="logo-gsp-blanco" prioridad alt="" />
           </a>
-          <button
-            type="button" className="gsp-menu-btn" ref={menuBtnRef} aria-expanded={menu} aria-controls="gsp-nav"
-            onClick={() => setMenu((m) => !m)}
-          >
-            {menu ? "Cerrar" : "Menú"}
-          </button>
-          <nav id="gsp-nav" className={menu ? "gsp-nav gsp-nav--abierto" : "gsp-nav"} aria-label="Principal">
-            <ul>
-              {NAV.map((n) => (
-                <li key={n.id}><a href={urlCon(null, n.id)} onClick={alClicNav(n.id)}>{n.texto}</a></li>
-              ))}
-            </ul>
-            <a className="gsp-btn gsp-btn--verde gsp-nav__cta" href={`https://wa.me/${numero}`} target="_blank" rel="noopener noreferrer">
-              Escríbanos por WhatsApp
-            </a>
-          </nav>
+          <div className="gsp-header__acciones">
+            {musica && <CatalogMusicToggle className="gsp-header__musica" />}
+            <button
+              type="button" className="gsp-menu-btn" ref={menuBtnRef} aria-expanded={menu} aria-controls="gsp-nav"
+              inert={enIntro} onClick={() => setMenu((m) => !m)}
+            >
+              {menu ? "Cerrar" : "Menú"}
+            </button>
+            <nav id="gsp-nav" className={menu ? "gsp-nav gsp-nav--abierto" : "gsp-nav"} aria-label="Principal" inert={enIntro}>
+              <ul>
+                {NAV_HEADER.map(({ id, texto }) => (
+                  <li key={id}><a {...enlaceNav(id)}>{texto}</a></li>
+                ))}
+              </ul>
+              <a className="gsp-btn gsp-btn--verde gsp-nav__cta" href={`https://wa.me/${numero}`} target="_blank" rel="noopener noreferrer">
+                Escríbanos por WhatsApp
+              </a>
+            </nav>
+          </div>
         </div>
       </header>
 
@@ -219,7 +225,7 @@ export default function PlantillaGsp({ settings = {} }) {
 
               <section id="servicios" className="gsp-servicios" aria-labelledby="servicios-h">
                 <div className="gsp-wrap">
-                  <h2 id="servicios-h" className="gsp-h2">Servicios</h2>
+                  <h2 id="servicios-h" tabIndex={-1} className="gsp-h2">Servicios</h2>
                   <ul className="gsp-servicios__lista">
                     {SERVICIOS.map((s) => (
                       <li key={s.slug} className="gsp-servicio">
@@ -238,7 +244,7 @@ export default function PlantillaGsp({ settings = {} }) {
 
               <section id="equipo" className="gsp-equipo" aria-labelledby="equipo-h">
                 <div className="gsp-wrap">
-                  <h2 id="equipo-h" className="gsp-h2">Equipo</h2>
+                  <h2 id="equipo-h" tabIndex={-1} className="gsp-h2">Equipo</h2>
                   <Foto nombre="equipo-gsp" className="gsp-equipo__foto" />
                   <ul className="gsp-equipo__lista">
                     {EQUIPO.map((p) => (
@@ -261,20 +267,7 @@ export default function PlantillaGsp({ settings = {} }) {
         )}
       </div>
 
-      <footer className="gsp-footer" inert={enIntro}>
-        <div className="gsp-wrap gsp-footer__fila">
-          <div>
-            <p className="gsp-footer__nombre" translate="no">{EMPRESA.razonSocial}</p>
-            <p>RIF {EMPRESA.rif}</p>
-          </div>
-          <p>
-            <a href={`https://www.instagram.com/${EMPRESA.instagram}/`} target="_blank" rel="noopener noreferrer">
-              Instagram @{EMPRESA.instagram}
-            </a>
-          </p>
-          <p translate="no">&copy; {new Date().getFullYear()} {EMPRESA.nombre}</p>
-        </div>
-      </footer>
+      <GspFooter enIntro={enIntro} musica={musica} numero={numero} secciones={NAV} enlaceNav={enlaceNav} />
     </div>
   );
 }

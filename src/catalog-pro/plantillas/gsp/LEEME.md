@@ -20,6 +20,11 @@ la usa el tenant `gsptecnole` (ver `PLANTILLAS_EXCLUSIVAS`).
   pequeño de la portada Fausto deriva de `fausto-valve-fenix-propuesta.png`.
 - El formulario no guarda nada: arma un texto y abre `wa.me` (numero de
   `settings.whatsapp`, o el de `CONTACTO`).
+- **Pie de página:** `GspFooter.jsx` reúne navegación, canales de contacto y
+  datos societarios. Los enlaces internos usan las mismas rutas que la cabecera.
+- Los controles de música de cabecera y pie comparten la preferencia del
+  catálogo. Se muestran cuando el tenant tiene la música habilitada.
+  El botón de cabecera también se puede usar durante la intro.
 - Test: `src/test/plantillaGsp.test.jsx`.
 
 ## Hero con torre de perforación (intro automática)
