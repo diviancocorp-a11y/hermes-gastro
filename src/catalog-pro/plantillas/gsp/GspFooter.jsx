@@ -1,4 +1,5 @@
 import "./gsp-footer.css";
+import DicoTenantBanner from "../../../components/dico/DicoTenantBanner";
 import { CONTACTO, EMPRESA } from "./contenido";
 import { Foto } from "./GspPartes";
 import { soloDigitos, urlWhatsapp } from "./gspContactoUtil";
@@ -99,12 +100,7 @@ export default function GspFooter({ enIntro, numero, secciones, enlaceNav, ficha
         </div>
       </div>
 
-      <div className="gsp-footer__dico">
-        <a href={DICO_URL}>
-          <img src="/brand/dico/logo/dico-oscuro-400.webp" alt="DICO" width={400} height={132} />
-          <span>para tu negocio</span>
-        </a>
-      </div>
+      <div className="gsp-wrap"><DicoTenantBanner /></div>
     </footer>
   );
 }

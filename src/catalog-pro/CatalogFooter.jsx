@@ -8,16 +8,13 @@
 //      de que es la plataforma, no el negocio.
 
 import { useState } from "react";
-import DicoMark from "../components/DicoMark";
+import DicoTenantBanner from "../components/dico/DicoTenantBanner";
 import { getTenantSlugSync } from "../lib/activeTenant";
 
 // Negocios cuyos terminos son los de la PLATAFORMA (protegen a Dico) y no los
 // del negocio, y que no muestran el link al libro de quejas. Pedido de Ricky,
 // 30/oct/2026, solo para La Nona Pato: el resto de los tenants no cambia.
 const TENANTS_CON_TERMINOS_DE_DICO = new Set(["la-nona-pato"]);
-
-// La banda "Dico para tu negocio" lleva a la pagina de Divianco.
-const DICO_URL = "https://divianco.app";
 
 const DEFENSA_CONSUMIDOR_AR = "https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario";
 
@@ -290,35 +287,7 @@ export default function CatalogFooter({ settings = {}, plana = false }) {
           © {year} {bizName}. Todos los derechos reservados.
         </div>
 
-        {/* ─── BANDA DICO (plataforma) ─── */}
-        <a
-          href={DICO_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            display: "flex", alignItems: "center", gap: 14,
-            padding: "14px 16px",
-            background: "rgba(245,158,11,0.06)",
-            border: "1px solid rgba(245,158,11,0.20)",
-            borderRadius: 14,
-            cursor: "pointer",
-            textDecoration: "none",
-          }}
-        >
-          {/* Logo de Dico a la izquierda, fondo claro */}
-          <div style={{ flexShrink: 0 }}>
-            <DicoMark as="logo" size={56} fallback="D" theme="light" color="#000" />
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "var(--tx, #2D1B0E)", lineHeight: 1.3 }}>
-              ¿Tenés un negocio? Dico para tu local
-            </div>
-            <div style={{ fontSize: 11, color: "var(--t2, #5B5552)", marginTop: 2, lineHeight: 1.35 }}>
-              Catálogo, pedidos, stock, recetas y reportes. Tocá para conocer más.
-            </div>
-          </div>
-          <div style={{ color: "#F59E0B", fontWeight: 800, fontSize: 18, flexShrink: 0 }}>→</div>
-        </a>
+        <DicoTenantBanner />
       </Raiz>
 
       {/* ─── MODALES ─── */}

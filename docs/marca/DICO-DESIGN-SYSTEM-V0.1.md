@@ -12,6 +12,19 @@
 
 ---
 
+## Banner oficial en tenants — 6/dic/2026
+
+`DicoTenantBanner` conserva la banda de Cochi aprobada por Ricky: moneda
+neutral, título «¿Tenés un negocio? Dico para tu local» y descripción de
+catálogo, pedidos, stock, recetas y reportes, enlazando a Divianco. Todas las
+portadas, catálogos y páginas informativas de tenants usan una única instancia
+del mismo componente; no una interpretación de cada marca.
+
+Su fondo marrón oscuro, borde ámbar, texto claro y Montserrat autoalojada son
+invariantes. No hereda colores ni fuentes del tenant. El ancho se adapta al
+contenedor y el contenido se acomoda en móvil. Esta excepción tipográfica se
+limita a la banda; no cambia la interfaz DICO ni la identidad de los tenants.
+
 ## 1. Qué se auditó
 
 Archivos pedidos:

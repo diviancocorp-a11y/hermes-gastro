@@ -93,6 +93,35 @@ de funciones.
 
 ---
 
+## 6/dic/2026 — CDM: tenant propio y primera landing (Codex)
+
+### Hecho
+
+- Ricky autorizó publicar el 6/dic, después de pedir cabecera negra translúcida, estudio dentro de un computador y footer negro inspirado en Cochi. El pie solo ofrece correo, Instagram, Facebook, YouTube y TikTok; canales sin datos quedan inertes y señalados como próximos. Instagram confirmado por Ricky: `cdm.tv`.
+- PR #115 mergeado; publicación de UI verificada en Vercel READY `28908e9` y en `https://cdm.divianco.app/` con HTTPS válido. Se agregó ese dominio explícito a hermes-platform: el DNS wildcard resolvía, pero su certificado no era válido para la prueba inicial. No se modificó DNS ni otros tenants.
+- `0159_marca_cdm_publicada.sql` aplicada tras verificar los SVG públicos; configura logo/favicon e Instagram `cdm.tv`. SELECT de settings y get_catalog verificados. Snapshot avanza a 0159: solo datos, sin cambios de columnas.
+- CDM es la marca del canal; no lleva «Ciudadanos del Mundo» debajo del logo. La fundación conserva su tenant `ciudadanosdelmundo` y su identidad independiente.
+- Alta `0158_alta_cdm.sql` aplicada por MCP y verificada: slug `cdm`, nombre CDM, dueño la cuenta existente de Ricky, sucursal Principal, retail virtual, Venezuela, USD y America/Caracas. Sin plan de pago asignado. Merchandising preparado como ecommerce; eventos solo como presentación, sin módulo de entradas.
+- Venta cerrada (`settings.store_open=false`), sin productos, redes ni contactos inventados. Snapshot con marcador 0158: la migración es de datos, no cambia columnas.
+- Landing exclusiva por slug en `src/catalog-pro/plantillas/cdm/`, con SVG de CDM, burbuja TV roja separada, violeta/lima y cuatro visualizaciones conceptuales optimizadas WebP. Logos con URL estable en `public/brand/cdm/`. Los demás tenants conservan su flujo.
+
+### Verificado
+
+- Consulta `platform/tests/alta_cdm.sql` ejecutada contra el edificio: owner, sucursal, settings y catálogo de CDM con cero productos e inactivo. El fallback heredado de `get_catalog.has_physical_store` devuelve true aunque settings sea false: documentado en `docs/plataforma/CDM-STREAMING.md`, fuera del alcance de esta landing.
+- Vitest final: 3 archivos / 12 tests (landing CDM, contactos seguros, aislamiento de rutas CDM y Fundación), con pool threads. PR #115: lint, seguridad, typecheck, unit tests, build y Playwright verdes. Gates de migraciones, definer y snapshot: verdes.
+- El node_modules compartido local está cuatro versiones por detrás del lockfile de esta rama (cross-spawn, react-router, react-router-dom y set-cookie-parser). No se alteró la instalación de otros agentes; los checks de CI instalaron desde el lockfile y pasaron. La worktree usó una junction a la instalación existente.
+- Auditor de diseño independiente: sin P0–P3 pendientes; navegador a 390/900/1280 px, imágenes completas, foco visible y teclado. Constructor también verificó 320 px. Advertencias estáticas: 16 antes / 16 después, ninguna nueva; detector del alcance CDM + Catalog sin hallazgos.
+
+### Pendiente inmediato
+
+- Configurar correo, Facebook, YouTube y TikTok cuando Ricky confirme las direcciones; Instagram ya está cargado. Cargar productos, cobros y condiciones antes de abrir la tienda. El estudio, el elenco y las aplicaciones mostradas son propuestas, no operaciones confirmadas.
+
+### Archivos
+
+- Fuera de src/docs/platform/scripts: `public/brand/cdm/` para logo y avatar estáticos y la worktree `.claude/worktrees/cdm-streaming`. Capturas y mediciones en el temp del sistema. El manual de marca y las imágenes originales de este chat se conservaron fuera del repo de DICO.
+
+---
+
 ## 6/nov/2026 — Cobro recurrente con Mercado Pago: decisiones (Claude)
 
 Sin codigo todavia. Via y decisiones de Ricky en `docs/plataforma/COBRO-SUSCRIPCION.md`:

@@ -194,6 +194,16 @@ rate-limit mas validacion interna.
   y sigue los mismos pasos, haciendo la auditoria como pasada aparte.
 - Lo que no toca UI (migraciones, edge functions, scripts) no pasa por `/diseno`.
 
+### Banner oficial de DICO en tenants (6/dic/2026)
+
+Todas las portadas, catalogos y paginas informativas de tenants incluyen una
+sola instancia de `src/components/dico/DicoTenantBanner.jsx`. Es la banda de
+Cochi aprobada por Ricky: moneda Dico y mensaje «¿Tenés un negocio? Dico para
+tu local». Mantiene sus colores, tipografia Montserrat autoalojada y formato
+propios, independientemente del tema o marca del tenant. No recrearla, cambiar
+su paleta ni reemplazarla por una firma o enlace. Las nuevas plantillas deben
+incorporar el mismo componente. No aplica a checkout ni al panel interno.
+
 ### Orquestador de skills: cual va y cuando (17/oct/2026)
 
 Para que Ricky no tenga que activar ni acordarse de cada skill. Las reglas

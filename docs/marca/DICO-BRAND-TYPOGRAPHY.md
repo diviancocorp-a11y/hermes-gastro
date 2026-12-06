@@ -17,6 +17,13 @@ implementación por una dupla disponible, verificable y utilizable de inmediato.
 | Technical | **JetBrains Mono** | IDs, códigos, trazas, tiempos y datos técnicos puntuales | 400, 500, 700 |
 | Display | construcción DICO | wordmark y piezas hero; no se resuelve escribiendo DICO con Butler | según asset aprobado |
 
+### Excepción acotada: banner oficial en tenants
+
+Por indicación de Ricky del 6/dic/2026, `DicoTenantBanner` reproduce la banda
+aprobada de Cochi con Montserrat autoalojada, pesos 400 a 800, y su licencia
+SIL OFL. La fuente queda aislada en ese componente y no reemplaza las familias
+del sistema ni las del tenant. Ver `DICO-DESIGN-SYSTEM-V0.1.md`.
+
 ## Overused Grotesk
 
 - Autor: Bao Nguyen / RandomMaerks.
