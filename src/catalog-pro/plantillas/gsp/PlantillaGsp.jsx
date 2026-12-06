@@ -287,7 +287,7 @@ function DetalleServicio({ servicio, tituloRef, alClic, numero }) {
               </figure>
             )}
             {servicio.ficha.map((seccion, indice) => (
-              <section className="cp-root gsp-servicio-ficha__seccion" key={seccion.titulo} aria-labelledby={`gsp-servicio-seccion-${indice}`}>
+              <section className="gsp-servicio-ficha__seccion" key={seccion.titulo} aria-labelledby={`gsp-servicio-seccion-${indice}`}>
                 <h2 id={`gsp-servicio-seccion-${indice}`}>{seccion.titulo}</h2>
                 <div>
                   {seccion.parrafos?.map((texto) => <p key={texto}>{texto}</p>)}
