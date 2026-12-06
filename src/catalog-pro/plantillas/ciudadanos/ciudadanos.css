@@ -71,7 +71,7 @@
 .plantilla-ciudadanos .cdm-button:hover { transform: translateY(-3px); }
 .plantilla-ciudadanos .cdm-menu { display: none; }
 .plantilla-ciudadanos .cdm-masthead { background: var(--cdm-navy); }
-.plantilla-ciudadanos .cdm-masthead img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; object-position: center; animation: cdm-image-arrives 1400ms var(--cdm-ease) both; }
+.plantilla-ciudadanos .cdm-masthead img { width: 100%; height: clamp(380px, 42vw, 640px); aspect-ratio: auto; object-fit: cover; object-position: center 32%; animation: cdm-image-arrives 1400ms var(--cdm-ease) both; }
 .plantilla-ciudadanos .cdm-masthead figcaption { color: var(--cdm-white); padding: 12px var(--cdm-gutter); font-size: var(--cdm-small); }
 .plantilla-ciudadanos .cdm-hero__texto { display: grid; grid-template-columns: 42fr 58fr; gap: var(--cdm-gap); padding-block: 52px 76px; align-items: start; }
 .plantilla-ciudadanos .cdm-hero__intro { max-width: 32ch; padding-top: 5px; }
