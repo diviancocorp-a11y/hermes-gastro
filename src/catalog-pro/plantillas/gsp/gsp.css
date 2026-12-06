@@ -109,9 +109,12 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 .plantilla-gsp .gsp-logo img { width: clamp(138px, 17vw, 184px); }
 .plantilla-gsp .gsp-header__acciones { display: flex; align-items: center; gap: var(--ds-space-2); }
 .plantilla-gsp .gsp-menu-btn {
-  min-height: var(--g-touch); min-width: var(--g-touch); padding: 0 var(--ds-space-2); border: 0; border-radius: 0;
-  background: var(--g-tinta); color: var(--g-papel); font-family: var(--g-texto); font-weight: 700; font-size: 1rem; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: var(--g-touch); min-width: var(--g-touch); padding: 0; border: 0; border-radius: var(--ds-radius-1);
+  background: transparent; color: var(--g-papel); cursor: pointer;
 }
+.plantilla-gsp .gsp-menu-btn__icono { width: calc(var(--ds-space-4) + var(--ds-space-1)); height: calc(var(--ds-space-4) + var(--ds-space-1)); }
+.plantilla-gsp .gsp-menu-btn:hover { color: var(--g-suave); }
 .plantilla-gsp .gsp-nav { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--g-tinta); padding: 8px var(--g-gut) 24px; }
 .plantilla-gsp .gsp-nav--abierto { display: block; }
 .plantilla-gsp .gsp-nav ul { display: block; }
@@ -141,16 +144,17 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
   width: var(--g-touch);
   height: var(--g-touch);
   padding: 0;
-  border: 1px solid var(--g-divisor);
-  border-radius: var(--ds-radius-pill);
-  background: var(--g-tinta);
+  border: 0;
+  border-radius: var(--ds-radius-1);
+  background: transparent;
   color: var(--g-papel);
   cursor: pointer;
 }
 
+.plantilla-gsp .gsp-preferencias svg { width: var(--ds-space-4); height: var(--ds-space-4); }
 .plantilla-gsp .gsp-preferencias .cp-music::after { content: none; }
-.plantilla-gsp .gsp-preferencias button:hover:not([aria-disabled="true"], [aria-pressed="true"]) { background: var(--g-acero); }
-.plantilla-gsp .gsp-preferencias button[aria-pressed="true"] { background: var(--g-suave); color: var(--g-tinta); }
+.plantilla-gsp .gsp-preferencias button:hover:not([aria-disabled="true"], [aria-pressed="true"]) { background: color-mix(in srgb, var(--g-papel) 12%, transparent); }
+.plantilla-gsp .gsp-preferencias button[aria-pressed="true"] { background: transparent; color: var(--g-suave); }
 .plantilla-gsp .gsp-preferencias button[aria-disabled="true"] { cursor: default; }
 
 @media (max-width: 420px) {
@@ -180,7 +184,7 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 .plantilla-gsp .gsp-hero h1 { font-size: clamp(2.75rem, min(11vw, 11vh), 6rem); font-size: clamp(2.75rem, min(11vw, 11svh), 6rem); line-height: 0.95; }
 .plantilla-gsp .gsp-hero__bajada { margin-top: 24px; font-size: 1.25rem; line-height: 1.5; color: var(--g-claro); max-width: 40ch; }
 .plantilla-gsp .gsp-hero__acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-.plantilla-gsp .gsp-hero__acciones .gsp-btn { flex: 1 1 160px; }
+.plantilla-gsp .gsp-hero__acciones .gsp-btn { flex: 1 1 130px; }
 /* El control sigue dentro del viewport aunque crezca el escenario. */
 .plantilla-gsp .gsp-saltar-intro {
   position: fixed;
@@ -218,12 +222,14 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 }
 /* Con video (o su cuadro final) la escena va a ancho completo; el texto queda a la izquierda. */
 .plantilla-gsp .gsp-hero--video .gsp-pozo { left: 0; }
-.plantilla-gsp .gsp-hero--listo.gsp-hero--video .gsp-pozo::after {
+.plantilla-gsp .gsp-hero--video .gsp-pozo::after,
+.plantilla-gsp .gsp-intro::after {
   content: "";
   position: absolute;
   inset-inline: 0;
   inset-block-end: 0;
   block-size: clamp(var(--ds-space-8), 5vw, var(--ds-space-layout-16));
+  pointer-events: none;
   background: linear-gradient(to bottom, transparent, var(--g-tinta));
 }
 /* Velo de tinta localizado en el texto, con bordes difusos sobre la foto. */
@@ -318,6 +324,7 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
   top: 72%;
   transform: translate(-50%, -50%);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   width: clamp(72px, 13vw, 182px);
   border: 0;
@@ -325,6 +332,10 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
   color: white;
   background: transparent;
   cursor: pointer;
+}
+@media (max-width: 700px) {
+  .plantilla-gsp .gsp-valvula { left: auto; right: var(--g-gut); transform: translateY(-50%); width: clamp(var(--g-touch), 18vw, var(--ds-space-layout-16)); }
+  .plantilla-gsp .gsp-valvula span { justify-self: end; }
 }
 .plantilla-gsp .gsp-valvula img { width: 100%; filter: drop-shadow(0 7px 8px #10231866); }
 .plantilla-gsp .gsp-valvula span { background: #173127; border-radius: 3px; padding: 5px 8px; white-space: nowrap; font-size: .75rem; }
@@ -556,6 +567,8 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 
 /* Contacto */
 .plantilla-gsp .gsp-contacto { background: var(--g-suave); color: var(--g-tinta); --g-foco: var(--g-verde); padding-block: var(--g-seccion); }
+.plantilla-gsp .gsp-contacto--apertura { background: var(--g-verde); padding-block: 0; }
+.plantilla-gsp .gsp-contacto--apertura > .gsp-contacto__apertura { background: var(--g-suave); padding-block: var(--g-seccion); }
 .plantilla-gsp .gsp-contacto__grid { display: grid; gap: 56px; }
 @media (min-width: 900px) { .gsp-contacto__grid { grid-template-columns: 7fr 5fr; gap: 96px; } }
 .plantilla-gsp .gsp-campo { display: grid; gap: 8px; margin-bottom: 20px; }

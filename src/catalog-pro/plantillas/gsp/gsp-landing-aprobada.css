@@ -124,7 +124,7 @@
 }
 
 @media (max-width: 767px) {
-  .plantilla-gsp .gsp-header { background: linear-gradient(100deg, #fffffff7 0 42%, #e0ebe3f2 52%, #2b523cf5 66%, #15281ff7 100%); }
+  .plantilla-gsp .gsp-header { background: linear-gradient(100deg, #fffffff7 0 42%, #e0ebe3f2 44%, #2b523cf5 54%, #15281ff7 100%); }
   .plantilla-gsp .gsp-catalogo__contenido { min-height: 0; }
   .plantilla-gsp .gsp-footer .gsp-footer__cabecera { grid-template-columns: minmax(0, 1fr) auto; gap: 14px 10px; }
   .plantilla-gsp .gsp-footer .gsp-footer__invitacion { grid-column: 1 / -1; grid-row: 2; }
@@ -141,3 +141,10 @@
 
 .plantilla-gsp.gsp-quieto .gsp-catalogo__contenido,
 .plantilla-gsp.gsp-quieto .gsp-catalogo__progreso { animation: none; }
+
+/* El caso continúa la portada: el color cambia antes de empezar la evidencia. */
+.plantilla-gsp.cp-root .gsp-fausto .gsp-fausto__portada { background: var(--g-tinta); }
+.plantilla-gsp.cp-root .gsp-fausto .gsp-resultado {
+  background: linear-gradient(to bottom, var(--g-tinta), var(--g-verde) var(--ds-space-layout-16));
+  padding-block-start: calc(var(--ds-space-layout-16) + var(--ds-space-6));
+}

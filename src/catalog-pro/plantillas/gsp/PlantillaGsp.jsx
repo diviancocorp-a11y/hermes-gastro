@@ -189,10 +189,12 @@ export default function PlantillaGsp({ settings = {} }) {
           </a>
           <div className="gsp-header__acciones">
             <button
-              type="button" className="gsp-menu-btn" ref={menuBtnRef} aria-expanded={menu} aria-controls="gsp-nav"
+              type="button" className="gsp-menu-btn" ref={menuBtnRef} aria-label={menu ? "Cerrar" : "Menú"} aria-expanded={menu} aria-controls="gsp-nav"
               onClick={() => setMenu((m) => !m)}
             >
-              {menu ? "Cerrar" : "Menú"}
+              <svg className="gsp-menu-btn__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                <path d={menu ? "m6 6 12 12M6 18 18 6" : "M4 8h16M4 16h16"} />
+              </svg>
             </button>
             <nav id="gsp-nav" className={menu ? "gsp-nav gsp-nav--abierto" : "gsp-nav"} aria-label="Principal">
               <ul>
@@ -251,7 +253,7 @@ export default function PlantillaGsp({ settings = {} }) {
               />
               <GspFausto quieto={quieto} evaluacion={evaluacion} ficha={ficha} prioridadFoto={window.location.hash === "#fausto"} />
 
-              <GspContacto numero={numero} servicioInicial={solicitudContacto.servicio} solicitud={solicitudContacto} />
+              <GspContacto numero={numero} servicioInicial={solicitudContacto.servicio} solicitud={solicitudContacto} revelar quieto={quieto} />
             </div>
           </>
         )}

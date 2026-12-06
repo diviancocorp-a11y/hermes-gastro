@@ -20,7 +20,7 @@ export default function GspFooter({ enIntro, numero, secciones, enlaceNav, ficha
             <p>{EMPRESA.rubro}</p>
           </div>
 
-          <h2 className="gsp-footer__invitacion">Hablemos de su operación.</h2>
+          <h2 className="gsp-footer__invitacion">Visita nuestras redes</h2>
 
           <div className="gsp-footer__acciones">
             <ul className="gsp-footer__redes" aria-label="Canales de GSP Tecnole">
