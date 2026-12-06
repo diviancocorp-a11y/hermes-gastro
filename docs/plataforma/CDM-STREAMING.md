@@ -5,9 +5,10 @@ elige por el slug `cdm`; la Fundación Ciudadanos del Mundo conserva su propio
 tenant.
 
 **Estado al 6 de diciembre de 2026:** alta aplicada y verificada en Supabase.
-La página de CDM sigue pendiente de revisión en el preview.
+La página de CDM fue publicada el 6/dic/2026 mediante el PR #115 y verificada
+en el dominio público con HTTPS válido.
 
-- **URL prevista:** `https://cdm.divianco.app/` cuando se publique la rama.
+- **URL pública:** `https://cdm.divianco.app/`.
 - **Preview:** abrir `/?tenant=cdm` en la URL del preview de Vercel o en localhost.
   En la URL pública el hostname identifica el tenant.
 - **Panel:** `/admin` en el host del tenant, con la cuenta existente de Ricky.
@@ -20,9 +21,20 @@ La página de CDM sigue pendiente de revisión en el preview.
 
 La [migración 0158](../../platform/migrations/0158_alta_cdm.sql) crea el tenant, la
 sucursal y el vínculo de administración. Configura la marca en violeta y tema
-Carbón y deja la venta cerrada y sin local físico. Las URLs de logo y favicon
-quedan vacías hasta verificar que los archivos estén disponibles tras publicar.
-El alta no carga teléfonos, redes, productos ni medios de pago.
+Carbón y deja la venta cerrada y sin local físico. La migración
+[0159](../../platform/migrations/0159_marca_cdm_publicada.sql), aplicada después
+de verificar los SVG publicados, configura el logo, el favicon y el Instagram
+`cdm.tv` confirmado por Ricky. No se cargan teléfonos, productos ni medios de pago.
+
+Vercel tiene el dominio explícito `cdm.divianco.app`, verificado dentro de
+`hermes-platform`; el DNS wildcard de Cloudflare no se modificó. El alias
+explícito permitió emitir HTTPS válido sin depender del certificado wildcard.
+
+La cabecera es negra translúcida, el estudio se presenta dentro de un monitor
+en HTML/CSS y el footer negro ofrece solo Correo, Instagram, Facebook, YouTube
+y TikTok. Las redes se leen de settings; el correo de esta portada se configura
+en `src/catalog-pro/plantillas/cdm/contactos.js`. Los canales no confirmados
+permanecen inertes y señalados como próximos, sin URLs inventadas.
 
 La tienda se activa desde el panel después de cargar productos, definir cómo se
 cobra y comprobar el flujo de compra. La página puede anunciar eventos. La
