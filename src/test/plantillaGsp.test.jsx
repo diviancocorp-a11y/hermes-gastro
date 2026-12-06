@@ -425,7 +425,6 @@ describe('plantilla gsp: hero con intro automatica', () => {
     expect(video().getAttribute('poster')).toBe(VIDEO_HERO.poster);
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
     fireEvent.ended(video());
-    fireEvent.animationEnd(capaIntro());
     esFinal();
     expect(imagenFinal().getAttribute('src')).toBe(VIDEO_HERO.final);
   });
@@ -441,27 +440,30 @@ describe('plantilla gsp: hero con intro automatica', () => {
     expect(compuerta().classList.contains('gsp-compuerta--activada')).toBe(true);
     fireEvent.playing(medio);
     fireEvent.ended(medio);
-    expect(pausar).toHaveBeenCalledOnce();
+    expect(pausar.mock.contexts.filter((medioPausado) => medioPausado === medio)).toHaveLength(1);
     expect(compuerta()).toBeNull();
-    fireEvent.animationEnd(capaIntro());
     esFinal();
   });
 
-  it('conserva la imagen estática y completa el revelado aunque no llegue animationend', () => {
+  it('retira el video al terminar sin esperar un temporizador ni animationend y conserva el cuadro y el texto', () => {
     vi.useFakeTimers();
     pintar();
+    abrir();
     const cuadro = imagenFinal();
     const titulo = screen.getByRole('heading', { level: 1 });
+    const escenario = cuadro.closest('.gsp-hero__escenario');
+    expect(video().closest('.gsp-hero__escenario')).toBe(escenario);
+    expect(video().className).toBe(cuadro.className);
     fireEvent.playing(video());
+    const programar = vi.spyOn(globalThis, 'setTimeout');
     fireEvent.ended(video());
-    act(() => vi.advanceTimersByTime(1099));
-    expect(video()).toBeTruthy();
-    act(() => vi.advanceTimersByTime(1));
+    expect(programar.mock.calls.filter(([, espera]) => espera > 0)).toHaveLength(0);
     esFinal();
+    expect(capaIntro()).toBeNull();
     expect(imagenFinal()).toBe(cuadro);
+    expect(cuadro.closest('.gsp-hero__escenario')).toBe(escenario);
     expect(cuadro.getAttribute('src')).toBe(VIDEO_HERO.final);
     expect(screen.getByRole('heading', { level: 1 })).toBe(titulo);
-    expect(hero().classList.contains('gsp-hero--revelado')).toBe(true);
   });
 
   it('espera hasta cinco segundos si el video nunca arranca', () => {
@@ -498,7 +500,6 @@ describe('plantilla gsp: hero con intro automatica', () => {
     const foco = vi.spyOn(titulo, 'focus');
     saltar().focus();
     fireEvent[evento](video());
-    if (evento === 'ended') fireEvent.animationEnd(capaIntro());
     esFinal();
     expect(foco).toHaveBeenCalledWith({ preventScroll: true });
     expect(document.activeElement).toBe(titulo);
@@ -560,7 +561,6 @@ describe('plantilla gsp: hero con intro automatica', () => {
     window.matchMedia = mm(true);
     pintar();
     esFinal();
-    expect(hero().className).not.toContain('gsp-hero--revelado');
     expect(imagenFinal().getAttribute('src')).toBe(VIDEO_HERO.final);
   });
 
@@ -606,8 +606,6 @@ describe('plantilla gsp: hero con intro automatica', () => {
     expect(disponibles()).toEqual([saltar(), screen.getByRole('button', { name: 'Abrir compuertas' })]);
     abrir();
     fireEvent.ended(video());
-    expect(disponibles()).toEqual([saltar()]);
-    fireEvent.animationEnd(capaIntro());
     esFinal();
     const musica = screen.getByRole('button', { name: 'Música' });
     const estado = musica.getAttribute('aria-pressed');

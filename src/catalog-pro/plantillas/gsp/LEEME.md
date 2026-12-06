@@ -82,9 +82,13 @@ incluye sacudones en los impactos, saturación a la mitad en la parte de día
 y un corte a negro alrededor de 6,45–6,79 s antes de mostrar la torre de noche.
 
 El título, la bajada y los botones están en el DOM desde el primer render.
-Al terminar el video, la escena se funde durante 960 ms con la portada.
-El título entra con opacidad y un desplazamiento de 8 px; la bajada y las
-acciones siguen a 120 y 240 ms. El respaldo de salida espera 1100 ms.
+El cierre nocturno del propio video usa el encuadre alejado de la portada.
+La imagen estática se extrae sin pérdida del último fotograma decodificado.
+Video e imagen comparten la caja del escenario, por debajo del espacio
+reservado al header; las compuertas siguen cubriendo el viewport completo.
+Al terminar, el video se retira inmediatamente, sin fundir dos encuadres.
+El bloque de texto entra solo con opacidad durante 600 ms, sin desplazarse
+ni escalonar el título, la bajada o las acciones.
 Con movimiento reducido se muestra el estado final sin transición.
 Los fondos finales se reencuadraron el 6/dic/2026 para mostrar la corona y
 la base completas. En móvil, el texto ocupa el cielo y las acciones el pie.
@@ -95,13 +99,13 @@ estéreo a 48 kHz. Los pesos están medidos en MB decimales.
 
 | Formato | MP4 | Resolución | Peso | Primer cuadro (WebP) | Último cuadro (WebP) |
 | --- | --- | --- | --- | --- | --- |
-| Escritorio | `hero-pozo-16x9.mp4` | 960 × 540 | 1,88 MB | `hero-pozo-poster-16x9.webp` | `hero-pozo-final-16x9.webp` |
-| Móvil | `hero-pozo-9x16.mp4` | 540 × 960 | 2,21 MB | `hero-pozo-poster-9x16.webp` | `hero-pozo-final-9x16.webp` |
+| Escritorio | `hero-pozo-16x9.mp4` | 960 × 540 | 1,85 MB | `hero-pozo-poster-16x9.webp` | `hero-pozo-final-16x9.webp` |
+| Móvil | `hero-pozo-9x16.mp4` | 540 × 960 | 2,12 MB | `hero-pozo-poster-9x16.webp` | `hero-pozo-final-9x16.webp` |
 
 En `GspHeroPozo.jsx`, `VIDEO_HERO` reúne los pares de escritorio y móvil
 en `{ src, srcMovil, poster, posterMovil, final, finalMovil }`. El primer
-cuadro se usa como póster mientras arranca el video y el fondo nocturno
-reencuadrado como imagen del estado estático. Si `VIDEO_HERO` es `null`, se usa la torre SVG.
+cuadro se usa como póster mientras arranca el video y el último fotograma
+exacto como imagen del estado estático. Si `VIDEO_HERO` es `null`, se usa la torre SVG.
 
 ### Exportación con FFmpeg
 
@@ -118,9 +122,10 @@ ffmpeg -i master.mp4 -an -c:v libx264 -r 24 -crf 23 -pix_fmt yuv420p -movflags +
 ffmpeg -i master.mp4 -vf crop=480:716:618:0 -an -c:v libx264 -r 24 -crf 23 -pix_fmt yuv420p -movflags +faststart hero-pozo-9x16.mp4
 ```
 
-Al reemplazar los MP4, regenerar los WebP del primer cuadro de cada formato.
-Revisar el fundido hacia los fondos nocturnos y conservar el encuadre abierto
-al terminar o saltar la intro.
+Al reemplazar los MP4, regenerar los WebP del primer cuadro de cada formato
+y los finales sin pérdida desde el último fotograma decodificado. Verificar
+que imagen y video coincidan en píxeles y caja para no cambiar el tamaño de
+la torre al terminar o saltar la intro.
 
 ### Fuentes e historial
 

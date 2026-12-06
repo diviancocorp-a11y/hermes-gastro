@@ -1,5 +1,5 @@
 // src/catalog-pro/plantillas/gsp/GspHeroPozo.jsx
-// La intro cubre el viewport y se retira sobre la portada estática al terminar.
+// Video y cuadro final comparten el encuadre del hero durante toda la intro.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EMPRESA } from "./contenido";
 import videoEscritorio from "./assets/hero-pozo-16x9.mp4";
@@ -26,8 +26,6 @@ export const VIDEO_HERO = {
   finalMovil,
 };
 
-// Respaldo del fin de la animación si el navegador no emite animationend.
-const LIMITE_REVELADO_MS = 1100;
 // Si el video no arranca en este tiempo (red lenta), se pasa al estado final.
 const ESPERA_ARRANQUE_MS = 5000;
 // Plazo desde el montaje, incluso si el video llega a reproducirse y se congela.
@@ -94,11 +92,9 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
   const [activada, setActivada] = useState(false);
   const fxRef = useRef(null);
   const valvulaRef = useRef(null);
-  const [revelando, setRevelando] = useState(false);
   // Una misma variante para video, póster y cuadro final durante todo el montaje.
   const [movil] = useState(esMovil);
   const videoRef = useRef(null);
-  const capaIntroRef = useRef(null);
   const saltarRef = useRef(null);
   const enfocarTituloRef = useRef(false);
 
@@ -160,23 +156,6 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
     };
   }, [enIntro, activada, aFinal]);
 
-  useEffect(() => {
-    if (!enIntro || !revelando) return undefined;
-    const capa = capaIntroRef.current;
-    const alTerminar = (e) => { if (e.target === capa) aFinal(); };
-    capa.addEventListener("animationend", alTerminar);
-    const limite = setTimeout(aFinal, LIMITE_REVELADO_MS);
-    return () => {
-      capa.removeEventListener("animationend", alTerminar);
-      clearTimeout(limite);
-    };
-  }, [enIntro, revelando, aFinal]);
-
-  const revelar = useCallback(() => {
-    videoRef.current?.pause();
-    setRevelando(true);
-  }, []);
-
   const abrirCompuertas = () => {
     if (activada) return;
     enfocarTituloRef.current = true;
@@ -201,7 +180,6 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
     "cp-root", "gsp-hero", "gsp-hero--pozo",
     enIntro ? "gsp-hero--intro" : "gsp-hero--listo",
     VIDEO_HERO ? "gsp-hero--video" : "",
-    !enIntro && revelando ? "gsp-hero--revelado" : "",
   ].filter(Boolean).join(" ");
 
   return (
@@ -211,7 +189,7 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
         {enIntro && (
           <button type="button" className="gsp-btn gsp-btn--tinta gsp-saltar-intro" ref={saltarRef} onClick={saltar}>Saltar intro</button>
         )}
-        {enIntro && !revelando && (
+        {enIntro && (
           <button
             type="button"
             ref={valvulaRef}
@@ -236,26 +214,20 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
           )}
         </div>
         {enIntro && (
-          <div
-            className={revelando ? "gsp-intro gsp-intro--revelando" : "gsp-intro"}
-            aria-hidden="true"
-            ref={capaIntroRef}
-          >
+          <div className="gsp-intro" aria-hidden="true">
             <video
               ref={videoRef} className="gsp-pozo__medio" playsInline preload="auto" poster={poster}
-              src={fuenteVideo} onEnded={revelar} onError={aFinal}
+              src={fuenteVideo} onEnded={aFinal} onError={aFinal}
             />
             <audio ref={fxRef} src={fx} preload="auto" />
-            {!revelando && (
-              <div className={activada ? "gsp-compuerta gsp-compuerta--abierta gsp-compuerta--activada" : "gsp-compuerta"} style={{ "--g-puertas": `url(${puertas})` }}>
-                <span className="gsp-compuerta__hoja" />
-                <span className="gsp-compuerta__hoja" />
-                <div className="gsp-compuerta__placa"><img src={logoPrincipal} alt="" /></div>
-                <span className="gsp-compuerta__medidor" />
-                <span className="gsp-compuerta__medidor gsp-compuerta__medidor--menor" />
-                <span className="gsp-compuerta__vapor" />
-              </div>
-            )}
+            <div className={activada ? "gsp-compuerta gsp-compuerta--abierta gsp-compuerta--activada" : "gsp-compuerta"} style={{ "--g-puertas": `url(${puertas})` }}>
+              <span className="gsp-compuerta__hoja" />
+              <span className="gsp-compuerta__hoja" />
+              <div className="gsp-compuerta__placa"><img src={logoPrincipal} alt="" /></div>
+              <span className="gsp-compuerta__medidor" />
+              <span className="gsp-compuerta__medidor gsp-compuerta__medidor--menor" />
+              <span className="gsp-compuerta__vapor" />
+            </div>
           </div>
         )}
         <div className="gsp-wrap gsp-hero__grid">
