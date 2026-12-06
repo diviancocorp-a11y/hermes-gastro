@@ -70,6 +70,32 @@ describe('landing Ciudadanos del Mundo', () => {
     expect(boton).toHaveFocus();
   });
 
+  it('actualiza el progreso de lectura sin estado React y limpia el frame pendiente', () => {
+    const frames = [];
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => { frames.push(callback); return frames.length; });
+    const cancelar = vi.spyOn(window, 'cancelAnimationFrame');
+    vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(2000);
+    vi.stubGlobal('innerHeight', 1000);
+    vi.stubGlobal('scrollY', 0);
+    const { container, unmount } = render(<_PlantillaCiudadanos />);
+    const pagina = container.firstChild;
+    frames[0](0);
+    expect(pagina.style.getPropertyValue('--cdm-reading-progress')).toBe('0');
+    vi.stubGlobal('scrollY', 500);
+    fireEvent.scroll(window);
+    frames[1](0);
+    expect(pagina.style.getPropertyValue('--cdm-reading-progress')).toBe('0.5');
+    vi.stubGlobal('scrollY', 1000);
+    fireEvent.scroll(window);
+    frames[2](0);
+    expect(pagina.style.getPropertyValue('--cdm-reading-progress')).toBe('1');
+    expect(container.querySelector('.cdm-lectura')).toHaveAttribute('aria-hidden', 'true');
+    fireEvent.resize(window);
+    unmount();
+    expect(cancelar).toHaveBeenCalledWith(4);
+    vi.unstubAllGlobals();
+  });
+
   it('expone contactos y creditos sin inventar redes o sedes', () => {
     render(<_PlantillaCiudadanos />);
     const archivo = within(document.getElementById('nosotros'));

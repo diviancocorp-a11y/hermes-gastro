@@ -9,6 +9,7 @@ import archivo from './assets/archivo-encuentro-rumania.png';
 import caracas from './assets/caracas-avila.jpg';
 import margarita from './assets/margarita-playa.jpg';
 import './ciudadanos.css';
+import BienvenidaCiudadanos from './BienvenidaCiudadanos';
 
 const Escultura3D = lazyReload(() => import('./escultura3d/Escultura3D'));
 
@@ -26,6 +27,34 @@ export default function PlantillaCiudadanos() {
   const carta = useRef(null);
   const cartaBtn = useRef(null);
   const root = useRef(null);
+
+  useEffect(() => {
+    const pagina = root.current;
+    let frame = 0;
+    const medir = () => {
+      frame = 0;
+      const alto = header.current.getBoundingClientRect().height;
+      pagina.style.setProperty('--cdm-header-height', `${alto}px`);
+      const recorrido = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const progreso = recorrido ? Math.min(1, Math.max(0, window.scrollY / recorrido)) : 0;
+      pagina.style.setProperty('--cdm-reading-progress', String(progreso));
+    };
+    const programar = () => {
+      if (!frame) frame = window.requestAnimationFrame(medir);
+    };
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(programar);
+    observer?.observe(pagina);
+    observer?.observe(header.current);
+    window.addEventListener('scroll', programar, { passive: true });
+    window.addEventListener('resize', programar);
+    programar();
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', programar);
+      window.removeEventListener('resize', programar);
+      observer?.disconnect();
+    };
+  }, []);
 
   const abrirIntencion = () => {
     carta.current.showModal();
@@ -81,6 +110,7 @@ export default function PlantillaCiudadanos() {
 
   return (
     <div className="cp-root plantilla-ciudadanos" ref={root}>
+      <BienvenidaCiudadanos>
       <a className="cdm-skip" href="#cdm-contenido">Saltar al contenido</a>
       <header className="cdm-header" ref={header}>
         <a className="cdm-logo" href="#inicio" aria-label={`${FUNDACION.nombre}, inicio`} onClick={() => setMenu(false)}>
@@ -93,12 +123,13 @@ export default function PlantillaCiudadanos() {
           {NAV.map((item) => <a key={item.id} href={`#${item.id}`} onClick={() => setMenu(false)}>{item.nombre}</a>)}
           <a className="cdm-button" href="#contacto" onClick={() => setMenu(false)}>Conversemos</a>
         </nav>
+        <span className="cdm-lectura" aria-hidden="true" />
       </header>
 
       <div id="cdm-contenido" tabIndex={-1}>
         <section className="cdm-hero" id="inicio" aria-labelledby="cdm-titulo">
           <figure className="cdm-masthead">
-            <img src={caracas} alt="Caracas al pie del Ávila, paisaje de la ciudad donde tiene sede la fundación." width="1600" height="720" fetchPriority="high" />
+            <img src={caracas} alt="Caracas al pie del Ávila, paisaje de la ciudad donde tiene sede la fundación." width="1920" height="1440" fetchPriority="high" />
             <figcaption>Caracas, Venezuela. Nuestro punto de partida.</figcaption>
           </figure>
           <div className="cdm-wrap cdm-hero__texto">
@@ -247,6 +278,7 @@ export default function PlantillaCiudadanos() {
           <details className="cdm-creditos"><summary>Créditos de imágenes</summary><p>Caracas y Ávila: <a href="https://commons.wikimedia.org/wiki/File:Caracas_skyline_and_Avila_mountain_from_my_penthouse.JPG" target="_blank" rel="noopener noreferrer">Flauta</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. Playa El Agua: <a href="https://commons.wikimedia.org/wiki/File:Playa_El_Agua_con_banistas_a_lo_lejos.jpg" target="_blank" rel="noopener noreferrer">Wilfredo Rodríguez</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a>. Paisajes de contexto; no representan actividades de la fundación. Propuesta artística «Libertad y Paz», fotografías de la maqueta y del proceso: imágenes facilitadas por la fundación.</p></details>
         </div>
       </footer>
+      </BienvenidaCiudadanos>
     </div>
   );
 }
