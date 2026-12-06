@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import _PlantillaCdm from '../catalog-pro/plantillas/cdm/PlantillaCdm';
+import { contactosCdm, enlaceCorreo, enlaceSocial } from '../catalog-pro/plantillas/cdm/contactos';
 
 const { fetchCatalog } = vi.hoisted(() => ({ fetchCatalog: vi.fn() }));
 vi.mock('../services/catalog', () => ({ fetchCatalog }));
@@ -22,9 +23,16 @@ describe('landing independiente de CDM', () => {
     expect(screen.getByText(/No corresponde a un episodio publicado/)).toBeInTheDocument();
     expect(screen.getByText(/Todavía no hay productos ni entradas a la venta/)).toBeInTheDocument();
     await waitFor(() => expect(fetchCatalog).toHaveBeenCalledOnce());
-    expect(screen.queryByRole('link', { name: /Conversar con CDM/ })).not.toBeInTheDocument();
-    expect(screen.getByText(/Estamos preparando los canales de contacto/)).toBeInTheDocument();
-    expect([...container.querySelectorAll('a')].every((link) => /^(#|\/admin)/.test(link.getAttribute('href')))).toBe(true);
+    expect(screen.getByRole('link', { name: /Ver canales de contacto/ })).toHaveAttribute('href', '#cdm-contacto');
+    expect(screen.getByText(/Estamos preparando nuestros canales de contacto/)).toBeInTheDocument();
+    expect(container.querySelectorAll('.cdm-streaming__burbuja--pendiente')).toHaveLength(5);
+    expect(container.querySelectorAll('.cdm-streaming__burbuja[href]')).toHaveLength(0);
+    expect([...container.querySelectorAll('a')].every((link) => /^(#|\/admin|https:\/\/divianco.app$)/.test(link.getAttribute('href')))).toBe(true);
+    expect(screen.queryByText(/WhatsApp|Música|Pausar animaciones/)).not.toBeInTheDocument();
+    const estudio = container.querySelector('.cdm-streaming__monitor-pantalla img');
+    expect(estudio).toHaveAttribute('width', '1672');
+    expect(estudio).toHaveAttribute('height', '941');
+    expect(container.querySelector('.cdm-streaming__monitor-soporte')).toBeInTheDocument();
   });
 
   it('cambia el interes sin fingir el envio de un formulario', () => {
@@ -35,13 +43,26 @@ describe('landing independiente de CDM', () => {
     expect(screen.queryByRole('button', { name: /enviar/i })).not.toBeInTheDocument();
   });
 
-  it('abre solo el contacto configurado y usa el interes elegido', async () => {
-    fetchCatalog.mockResolvedValue({ settings: { whatsapp: '+58 414 123 4567' } });
+  it('publica solo redes configuradas y excluye WhatsApp aunque este cargado', async () => {
+    fetchCatalog.mockResolvedValue({ settings: { instagram: '@cdm.isla', facebook: 'https://www.facebook.com/cdm.isla', youtube: 'https://www.youtube.com/@cdmisla', tiktok: '@cdmisla', whatsapp: '+58 414 123 4567' } });
     render(<_PlantillaCdm />);
-    fireEvent.click(screen.getByRole('radio', { name: 'Encuentros' }));
-    const enlace = await screen.findByRole('link', { name: /Conversar con CDM/ });
-    expect(enlace.getAttribute('href')).toMatch(/^https:\/\/wa.me\/584141234567\?/);
-    expect(decodeURIComponent(enlace.getAttribute('href'))).toContain('conocer los futuros encuentros');
+    expect(await screen.findByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/cdm.isla');
+    expect(screen.getByRole('link', { name: 'Facebook' })).toHaveAttribute('href', 'https://www.facebook.com/cdm.isla');
+    expect(screen.getByRole('link', { name: 'YouTube' })).toHaveAttribute('href', 'https://www.youtube.com/@cdmisla');
+    expect(screen.getByRole('link', { name: 'TikTok' })).toHaveAttribute('href', 'https://www.tiktok.com/@cdmisla');
+    expect(document.querySelector('a[href*="wa.me"]')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Correo, próximamente')).not.toHaveAttribute('href');
+    expect(screen.getByLabelText('Correo, próximamente')).not.toHaveAttribute('tabindex');
+  });
+
+  it('rechaza protocolos, dominios y correos no seguros', () => {
+    for (const entrada of ['javascript:alert(1)', 'http://instagram.com/cdm', 'https://instagram.com.evil.test/cdm', 'https://evil.test/cdm', 'https://user:pass@instagram.com/cdm']) {
+      expect(enlaceSocial('instagram', entrada)).toBeNull();
+    }
+    expect(enlaceSocial('tiktok', '@cdm.isla')).toBe('https://www.tiktok.com/@cdm.isla');
+    expect(enlaceCorreo('hola@cdm.test', 'Quiero participar')).toBe('mailto:hola@cdm.test?subject=Quiero%20participar');
+    expect(enlaceCorreo('hola@cdm.test%0aBcc:otro@test.com')).toBeNull();
+    expect(contactosCdm({}, 'hola@cdm.test').map((canal) => canal.id)).toEqual(['correo', 'instagram', 'facebook', 'youtube', 'tiktok']);
   });
 
   it('restaura titulo, favicon y tema al desmontar', () => {

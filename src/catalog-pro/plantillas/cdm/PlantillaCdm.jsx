@@ -5,21 +5,29 @@ import estudio from './assets/estudio.webp';
 import pantalla from './assets/pantalla.webp';
 import objetos from './assets/objetos.webp';
 import encuentro from './assets/encuentro.webp';
+import { contactosCdm, CORREO_CDM, enlaceCorreo } from './contactos';
 import './cdm-streaming.css';
 
 const LOGO = '/brand/cdm/logo.svg';
 const AVATAR = '/brand/cdm/avatar.svg';
 const HEAD_SELECTORS = ['meta[name="description"]', 'meta[name="theme-color"]', 'link[rel="icon"]', 'link[rel="apple-touch-icon"]', 'link[rel="manifest"]'];
 
-function contactoWhatsApp(value) {
-  const phone = String(value || '').replace(/\D/g, '');
-  return phone.length >= 8 && phone.length <= 15 ? `https://wa.me/${phone}` : null;
+function IconoContacto({ canal }) {
+  const dibujos = {
+    correo: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" /></>,
+    instagram: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r=".7" fill="currentColor" stroke="none" /></>,
+    facebook: <path d="M14.5 21v-8h3l.5-4h-3.5V7c0-1 .5-2 2-2H18V1.5L15.5 1C12 1 10 3 10 6.5V9H7v4h3v8" />,
+    youtube: <><rect x="2" y="5" width="20" height="14" rx="4" /><path d="m10 9 6 3-6 3Z" /></>,
+    tiktok: <path d="M14 3v12a5 5 0 1 1-4-4.9V14a2 2 0 1 0 1 1.7V3h3c.5 3 2.5 5 6 5v3c-2.4 0-4.4-.8-6-2.2" />,
+  };
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{dibujos[canal]}</svg>;
 }
 
-function Propuesta({ imagen, alt, titulo, children, className = '', eager = false }) {
+function Propuesta({ imagen, alt, titulo, children, className = '', eager = false, monitor = false, id }) {
+  const foto = <img src={imagen} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" width="1672" height="941" />;
   return (
-    <figure className={`cdm-streaming__propuesta ${className}`}>
-      <img src={imagen} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" width="1672" height="941" />
+    <figure className={`cdm-streaming__propuesta ${className}`} id={id}>
+      {monitor ? <div className="cdm-streaming__computador"><div className="cdm-streaming__monitor"><div className="cdm-streaming__monitor-pantalla">{foto}</div><div className="cdm-streaming__monitor-barbilla" aria-hidden="true"><span /></div></div><div className="cdm-streaming__monitor-soporte" aria-hidden="true" /><div className="cdm-streaming__monitor-base" aria-hidden="true" /></div> : foto}
       <figcaption><strong>{titulo}</strong><span>{children}</span></figcaption>
     </figure>
   );
@@ -27,7 +35,7 @@ function Propuesta({ imagen, alt, titulo, children, className = '', eager = fals
 
 export default function PlantillaCdm() {
   const root = useRef(null);
-  const [contacto, setContacto] = useState(null);
+  const [settings, setSettings] = useState({});
   const [interes, setInteres] = useState('participar');
 
   useEffect(() => {
@@ -59,7 +67,7 @@ export default function PlantillaCdm() {
   useEffect(() => {
     let vigente = true;
     fetchCatalog().then((data) => {
-      if (vigente) setContacto(contactoWhatsApp(data?.settings?.whatsapp));
+      if (vigente) setSettings(data?.settings || {});
     }).catch(() => { /* La presentacion sigue disponible sin contactos configurados. */ });
     return () => { vigente = false; };
   }, []);
@@ -71,7 +79,9 @@ export default function PlantillaCdm() {
   };
 
   const asunto = interes === 'marcas' ? 'conversar sobre mi marca' : interes === 'eventos' ? 'conocer los futuros encuentros' : 'participar en el proyecto';
-  const mensaje = `Hola, CDM. Me interesa ${asunto}.`;
+  const correo = enlaceCorreo(CORREO_CDM, `CDM: ${asunto}`);
+  const contactos = contactosCdm(settings);
+  const pendientes = contactos.some((canal) => !canal.href);
 
   return (
     <div className="cp-root cdm-streaming" ref={root}>
@@ -86,7 +96,7 @@ export default function PlantillaCdm() {
           <p>Estamos preparando CDM: un canal de streaming para conversar, reírnos y encontrarnos desde Margarita.</p>
           <a className="cdm-streaming__boton" href="#cdm-proyecto">Conoce el proyecto <span aria-hidden="true">↗</span></a>
         </div>
-        <Propuesta imagen={estudio} alt="Visualización de un estudio de conversación con ventanales frente a una playa al atardecer." titulo="Así imaginamos el estudio" eager>Imagen conceptual generada con IA. El estudio y el elenco todavía son una propuesta.</Propuesta>
+        <Propuesta imagen={estudio} alt="Visualización de un estudio de conversación con ventanales frente a una playa al atardecer." titulo="Así imaginamos el estudio" eager monitor id="cdm-estudio">Imagen conceptual generada con IA. El estudio y el elenco todavía son una propuesta.</Propuesta>
       </section>
 
       <section className="cdm-streaming__proyecto" id="cdm-proyecto" aria-labelledby="cdm-proyecto-titulo">
@@ -119,13 +129,19 @@ export default function PlantillaCdm() {
         <div className="cdm-streaming__contacto">
           <fieldset><legend>¿Qué te acerca a CDM?</legend><div className="cdm-streaming__intereses">{[['participar', 'Participar'], ['marcas', 'Mi marca'], ['eventos', 'Encuentros']].map(([valor, nombre]) => <label key={valor}><input type="radio" name="cdm-interes" value={valor} checked={interes === valor} onChange={() => setInteres(valor)} /><span>{nombre}</span></label>)}</div></fieldset>
           <p className="cdm-streaming__interes-texto" aria-live="polite">{intereses[interes]}</p>
-          {contacto ? <a className="cdm-streaming__boton cdm-streaming__boton--oscuro" href={`${contacto}?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noreferrer">Conversar con CDM <span aria-hidden="true">↗</span></a> : <p className="cdm-streaming__pendiente">Estamos preparando los canales de contacto. Aquí compartiremos las novedades del lanzamiento.</p>}
+          <a className="cdm-streaming__boton cdm-streaming__boton--oscuro" href={correo || '#cdm-contacto'}>{correo ? 'Escribir a CDM' : 'Ver canales de contacto'} <span aria-hidden="true">↗</span></a>
         </div>
       </section>
 
-      <footer className="cdm-streaming__footer">
-        <img src={LOGO} alt="CDM TV" width="938" height="349" loading="lazy" />
-        <div><p>Desde Isla de Margarita, Venezuela.<br />Un proyecto en preparación.</p><a href="/admin">Acceso al equipo <span aria-hidden="true">↗</span></a></div>
+      <footer className="cdm-streaming__footer" id="cdm-contacto">
+        <div className="cdm-streaming__footer-arriba">
+          <div className="cdm-streaming__footer-marca"><a href="#cdm-inicio" aria-label="CDM, volver al inicio"><img src={LOGO} alt="CDM TV" width="938" height="349" loading="lazy" /></a><p>La isla tiene tema.<br />Y tu voz tiene lugar.</p></div>
+          <div className="cdm-streaming__canales"><h2>Conversemos.</h2><ul aria-label="Canales de contacto">{contactos.map((canal) => <li key={canal.id}>{canal.href ? <a className="cdm-streaming__burbuja" href={canal.href} {...(canal.id === 'correo' ? {} : { target: '_blank', rel: 'noreferrer' })}><IconoContacto canal={canal.id} /><span>{canal.nombre}</span></a> : <span className="cdm-streaming__burbuja cdm-streaming__burbuja--pendiente" aria-label={`${canal.nombre}, próximamente`}><IconoContacto canal={canal.id} /><span>{canal.nombre}</span></span>}</li>)}</ul>{pendientes && <p className="cdm-streaming__canales-nota">{contactos.every((canal) => !canal.href) ? 'Estamos preparando nuestros canales de contacto.' : 'Más formas de encontrarnos, próximamente.'}</p>}</div>
+          <div className="cdm-streaming__footer-invita"><h2>¿Nos encontramos<br />en la próxima?</h2><a className="cdm-streaming__boton" href="#cdm-participa">Conoce cómo participar <span aria-hidden="true">↗</span></a></div>
+        </div>
+        <nav className="cdm-streaming__footer-nav" aria-label="Explora CDM"><a href="#cdm-proyecto">El proyecto</a><a href="#cdm-estudio">Estudio</a><a href="#cdm-participa">Comunidad</a><a href="/admin">Acceso al equipo <span aria-hidden="true">↗</span></a></nav>
+        <div className="cdm-streaming__footer-cierre"><p>Desde Isla de Margarita, Venezuela.<br />Un proyecto en preparación.</p><p>© {new Date().getFullYear()} CDM.</p></div>
+        <a className="cdm-streaming__dico" href="https://divianco.app" target="_blank" rel="noreferrer"><span>Con tecnología de <strong>DICO</strong></span><span>Conoce la plataforma <span aria-hidden="true">↗</span></span></a>
       </footer>
     </div>
   );

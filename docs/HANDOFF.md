@@ -97,6 +97,7 @@ de funciones.
 
 ### Hecho
 
+- Ricky autorizó publicar el 6/dic, después de pedir cabecera negra translúcida, estudio dentro de un computador y footer negro inspirado en Cochi. El pie solo ofrece correo, Instagram, Facebook, YouTube y TikTok; canales sin datos quedan inertes y señalados como próximos. Instagram confirmado por Ricky: `cdm.tv`.
 - CDM es la marca del canal; no lleva «Ciudadanos del Mundo» debajo del logo. La fundación conserva su tenant `ciudadanosdelmundo` y su identidad independiente.
 - Alta `0158_alta_cdm.sql` aplicada por MCP y verificada: slug `cdm`, nombre CDM, dueño la cuenta existente de Ricky, sucursal Principal, retail virtual, Venezuela, USD y America/Caracas. Sin plan de pago asignado. Merchandising preparado como ecommerce; eventos solo como presentación, sin módulo de entradas.
 - Venta cerrada (`settings.store_open=false`), sin productos, redes ni contactos inventados. Snapshot con marcador 0158: la migración es de datos, no cambia columnas.
@@ -110,7 +111,7 @@ de funciones.
 
 ### Pendiente inmediato
 
-- Compartir el preview de la rama `codex/cdm-streaming` y publicar en main después de la revisión y el OK de Ricky. No afirmar que la landing está en producción antes de comprobar el SHA desplegado.
+- PR #115 con preview revisado; publicación autorizada por Ricky. Verificar el deployment de main y la página pública antes de afirmar el resultado.
 - Tras publicar, verificar los SVG públicos y configurar logo/favicon del tenant con esas URLs estables. No referenciar archivos todavía no publicados desde la base.
 - Configurar las cuentas de redes y contacto cuando existan; cargar productos, cobros y condiciones antes de abrir la tienda. El estudio, el elenco y las aplicaciones mostradas son propuestas, no operaciones confirmadas.
 
