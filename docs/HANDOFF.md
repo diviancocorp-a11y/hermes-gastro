@@ -93,6 +93,33 @@ de funciones.
 
 ---
 
+## 6/dic/2026 — CDM: tenant propio y primera landing (Codex)
+
+### Hecho
+
+- CDM es la marca del canal; no lleva «Ciudadanos del Mundo» debajo del logo. La fundación conserva su tenant `ciudadanosdelmundo` y su identidad independiente.
+- Alta `0158_alta_cdm.sql` aplicada por MCP y verificada: slug `cdm`, nombre CDM, dueño la cuenta existente de Ricky, sucursal Principal, retail virtual, Venezuela, USD y America/Caracas. Sin plan de pago asignado. Merchandising preparado como ecommerce; eventos solo como presentación, sin módulo de entradas.
+- Venta cerrada (`settings.store_open=false`), sin productos, redes ni contactos inventados. Snapshot con marcador 0158: la migración es de datos, no cambia columnas.
+- Landing exclusiva por slug en `src/catalog-pro/plantillas/cdm/`, con SVG de CDM, burbuja TV roja separada, violeta/lima y cuatro visualizaciones conceptuales optimizadas WebP. Logos con URL estable en `public/brand/cdm/`. Los demás tenants conservan su flujo.
+
+### Verificado
+
+- Consulta `platform/tests/alta_cdm.sql` ejecutada contra el edificio: owner, sucursal, settings y catálogo de CDM con cero productos e inactivo. El fallback heredado de `get_catalog.has_physical_store` devuelve true aunque settings sea false: documentado en `docs/plataforma/CDM-STREAMING.md`, fuera del alcance de esta landing.
+- Vitest: 3 archivos / 11 tests (landing CDM, aislamiento de rutas CDM y Fundación), con pool threads. Gates de migraciones, definer y snapshot: verdes.
+- Auditor de diseño independiente: sin P0–P3 pendientes; navegador a 390/900/1280 px, imágenes completas, foco visible y teclado. Constructor también verificó 320 px. Advertencias estáticas: 16 antes / 16 después, ninguna nueva; detector del alcance CDM + Catalog sin hallazgos.
+
+### Pendiente inmediato
+
+- Compartir el preview de la rama `codex/cdm-streaming` y publicar en main después de la revisión y el OK de Ricky. No afirmar que la landing está en producción antes de comprobar el SHA desplegado.
+- Tras publicar, verificar los SVG públicos y configurar logo/favicon del tenant con esas URLs estables. No referenciar archivos todavía no publicados desde la base.
+- Configurar las cuentas de redes y contacto cuando existan; cargar productos, cobros y condiciones antes de abrir la tienda. El estudio, el elenco y las aplicaciones mostradas son propuestas, no operaciones confirmadas.
+
+### Archivos
+
+- Fuera de src/docs/platform/scripts: `public/brand/cdm/` para logo y avatar estáticos y la worktree `.claude/worktrees/cdm-streaming`. Capturas y mediciones en el temp del sistema. El manual de marca y las imágenes originales de este chat se conservaron fuera del repo de DICO.
+
+---
+
 ## 6/nov/2026 — Cobro recurrente con Mercado Pago: decisiones (Claude)
 
 Sin codigo todavia. Via y decisiones de Ricky en `docs/plataforma/COBRO-SUSCRIPCION.md`:

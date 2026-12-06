@@ -58,6 +58,7 @@ import { redondearMoneda } from "../lib/moneda";
 import { evaluarCupon, mensajeCupon } from "../lib/cupones";
 
 const PlantillaCiudadanos = lazyReload(() => import("../catalog-pro/plantillas/ciudadanos/PlantillaCiudadanos"));
+const PlantillaCdm = lazyReload(() => import("../catalog-pro/plantillas/cdm/PlantillaCdm"));
 
 // El provider de moneda necesita `settings`, que se carga adentro: el contenido
 // los avisa hacia arriba y el provider envuelve TODAS las vistas (carga, ficha,
@@ -68,6 +69,14 @@ export default function Catalog() {
   // vive aca (y no en CatalogContenido) para cubrir todos sus early returns.
   const slug = useSlugDelTenant();
   const decoraciones = usePantallasDePlantilla({ plantilla: settingsMoneda?.catalog_template, slug });
+  // CDM tiene una portada propia; el resto de tenants conserva su catalogo.
+  if ((slug || getTenantSlugSync()) === "cdm") {
+    return (
+      <Suspense fallback={<p className="cp-root" role="status">Cargando...</p>}>
+        <PlantillaCdm />
+      </Suspense>
+    );
+  }
   // La fundacion tiene una portada institucional independiente del catalogo.
   if ((slug || getTenantSlugSync()) === "ciudadanosdelmundo") {
     return (
