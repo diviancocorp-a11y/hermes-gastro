@@ -1,4 +1,8 @@
 import * as T from 'three';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+
+// Fuente de las mallas para crear-escultura-ciudadanos.py. Las coordenadas
+// siguen las fotografías de la maqueta. Esta herramienta solo se ejecuta al modelar.
 
 // Estudio de la maqueta. Cada nudo registra posición, dos radios de sección
 // y torsión. Los dos trazos se cruzan en planos diferentes, también al dorso.
@@ -192,4 +196,18 @@ export function crearModelo() {
     aro.rotateY(i % 2 ? .85 : .12);
   }
   return obra;
+}
+
+export async function exportarBase() {
+  const modelo = crearModelo();
+  const nombres = ['Base', 'Filete', 'Grada', 'FileteSuperior', 'Zocalo', 'Reloj',
+    'Placa', 'TrazoOlivo', 'TrazoCadena', 'Cabeza', 'Cuello', 'Tallo'];
+  const superficies = ['Piedra', 'Filete', 'Piedra', 'Filete', 'Piedra', 'Reloj',
+    'Inscripcion', 'Bronce', 'Bronce', 'Bronce', 'Bronce', 'Olivo'];
+  modelo.children.forEach((pieza, i) => {
+    pieza.name = nombres[i] || (i < 21 ? 'Hoja' + i : 'Cadena' + i);
+    pieza.material.name = superficies[i] || (i < 21 ? 'Olivo' : 'Eslabon');
+  });
+  const datos = await new GLTFExporter().parseAsync(modelo, { binary: true });
+  return Array.from(new Uint8Array(datos));
 }

@@ -4,9 +4,6 @@ import { lazyReload } from '../../../lib/lazyReload';
 import { FUNDACION, INTENCION, INTERESES, VISION, enlaceColaboracion } from './contenido';
 import logo from './assets/logo-encuentro.png';
 import firmaLateral from './assets/logo-encuentro-lateral.png';
-import noche from './assets/escultura-noche.png';
-import frontal from './assets/escultura-frontal.png';
-import posterior from './assets/escultura-posterior.png';
 import proceso from './assets/milagro-camacho-maqueta.png';
 import caracas from './assets/caracas-avila.jpg';
 import margarita from './assets/margarita-playa.jpg';
@@ -20,19 +17,20 @@ const NAV = [
   { id: 'participa', nombre: 'Participa' },
 ];
 
-const VISTAS = [
-  { id: 'noche', nombre: 'Vista nocturna', src: noche, alt: 'Render nocturno de la propuesta artística Libertad y Paz, con una figura que alza una rama de olivo y rompe cadenas.', pie: 'Visualización nocturna de la propuesta artística. No es una fotografía de una obra instalada.' },
-  { id: 'frontal', nombre: 'Vista frontal', src: frontal, alt: 'Vista frontal de la propuesta de escultura Libertad y Paz, de Milagro Camacho.', pie: 'Vista frontal del proyecto escultórico de Milagro Camacho, 2026.' },
-  { id: 'posterior', nombre: 'Vista posterior', src: posterior, alt: 'Vista posterior de la maqueta de Libertad y Paz, con la figura, la rama de olivo y las cadenas sobre su base.', pie: 'Vista posterior de la maqueta, facilitada por la fundación.' },
-];
-
 export default function PlantillaCiudadanos() {
   const [menu, setMenu] = useState(false);
-  const [vista, setVista] = useState('noche');
   const [interes, setInteres] = useState(INTERESES[0].id);
   const header = useRef(null);
   const menuBtn = useRef(null);
+  const carta = useRef(null);
+  const cartaBtn = useRef(null);
   const root = useRef(null);
+
+  const abrirIntencion = () => {
+    carta.current.showModal();
+    carta.current.scrollTop = 0;
+  };
+  const cerrarIntencion = () => carta.current.close();
 
   useEffect(() => {
     const tituloAnterior = document.title;
@@ -144,19 +142,11 @@ export default function PlantillaCiudadanos() {
               </Suspense>
               <p className="cdm-proyecto__interpretacion">Interpretación digital a partir de las vistas de la obra.</p>
             </div>
-            <div className="cdm-gallery cdm-reveal" aria-label="Propuesta artística de la escultura">
-              <div className="cdm-gallery__controles" role="group" aria-label="Elegir vista principal">
-                {VISTAS.map((item) => <button type="button" key={item.id} aria-pressed={vista === item.id} onClick={() => setVista(item.id)}>{item.nombre}</button>)}
+            <div className="cdm-editorial cdm-proyecto__nota">
+              <blockquote className="cdm-reveal">«El tiempo es testigo; la libertad y la paz, nuestro legado.»<cite>Milagro Camacho C.</cite></blockquote>
+              <div className="cdm-proyecto__lectura cdm-reveal">
+                <button type="button" className="cdm-button cdm-button--papel" ref={cartaBtn} onClick={abrirIntencion}>Leer la intención artística</button>
               </div>
-              <div className="cdm-gallery__frames">
-                {VISTAS.map((item) => (
-                  <figure key={item.id} className={vista === item.id ? 'cdm-gallery__frame cdm-gallery__frame--principal' : 'cdm-gallery__frame'}>
-                    <img src={item.src} alt={item.alt} width="478" height="1024" loading="lazy" />
-                    <figcaption>{item.pie}</figcaption>
-                  </figure>
-                ))}
-              </div>
-              <p className="cdm-gallery__estado" aria-live="polite">Vista principal: {VISTAS.find((item) => item.id === vista).nombre.toLowerCase()}.</p>
             </div>
             <div className="cdm-proceso">
               <figure className="cdm-proceso__foto cdm-reveal">
@@ -172,15 +162,15 @@ export default function PlantillaCiudadanos() {
             <dl className="cdm-simbolos">
               <div className="cdm-reveal"><dt>La libertad</dt><dd>La silueta se eleva y rompe sus ataduras: un espacio para ser y crecer.</dd></div>
               <div className="cdm-reveal"><dt>La paz</dt><dd>La rama de olivo expresa la armonía que sostiene la vida en comunidad.</dd></div>
-              <div className="cdm-reveal"><dt>La memoria</dt><dd>La base en forma de reloj recuerda que cada hora y cada esfuerzo forman parte de nuestra historia.</dd></div>
+              <div className="cdm-reveal"><dt>La memoria</dt><dd>La base en forma de reloj recuerda que cada hora y cada esfuerzo forman parte de nuestra historia.<p>El reloj se detiene a las 5:21 a. m., hora de Venezuela del anuncio de la captura de Nicolás Maduro, el 3 de enero de 2026. Para la fundación, simboliza el cierre de una etapa y la mirada hacia el futuro del país.</p><a className="cdm-simbolos__fuente" href="https://www.cftc.gov/media/13761/EnfGannonKenVanDykeComplaint042326/download" target="_blank" rel="noopener noreferrer">Referencia documental del anuncio</a></dd></div>
             </dl>
-            <div className="cdm-editorial cdm-proyecto__nota">
-              <blockquote className="cdm-reveal">«El tiempo es testigo; la libertad y la paz, nuestro legado.»<cite>Milagro Camacho C.</cite></blockquote>
-              <details className="cdm-intencion cdm-reveal">
-                <summary>Leer la intención artística</summary>
-                <div>{INTENCION.map((parrafo) => <p key={parrafo.slice(0, 45)}>{parrafo}</p>)}<p className="cdm-firma">Milagro Camacho C.<br />Escultora y presidenta de la fundación</p></div>
-              </details>
-            </div>
+            <dialog className="cdm-carta" ref={carta} aria-labelledby="cdm-carta-titulo" aria-describedby="cdm-carta-intro" onCancel={(event) => { event.preventDefault(); cerrarIntencion(); }} onClose={() => cartaBtn.current?.focus()}>
+              <button type="button" className="cdm-button cdm-carta__cerrar" onClick={cerrarIntencion}>Cerrar carta</button>
+              <h2 id="cdm-carta-titulo">Libertad y <em>Paz</em></h2>
+              <p id="cdm-carta-intro" className="cdm-carta__intro">Nota de intención artística de Milagro Camacho C.</p>
+              <div className="cdm-carta__texto">{INTENCION.map((parrafo) => <p key={parrafo.slice(0, 45)}>{parrafo}</p>)}</div>
+              <p className="cdm-carta__firma">Milagro Camacho C.<br /><span>Escultora y presidenta de la Fundación Ciudadanos del Mundo</span></p>
+            </dialog>
           </div>
         </section>
 
