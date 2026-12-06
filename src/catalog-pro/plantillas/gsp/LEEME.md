@@ -87,7 +87,8 @@ La imagen estática se extrae sin pérdida del último fotograma decodificado.
 Video e imagen comparten la caja del escenario, por debajo del espacio
 reservado al header; las compuertas siguen cubriendo el viewport completo.
 Al terminar, el video se retira inmediatamente, sin fundir dos encuadres.
-El bloque de texto entra solo con opacidad durante 600 ms, sin desplazarse
+El bloque de texto empieza a los 7,25 s del reloj del video, durante el
+escurrimiento, solo con opacidad durante 600 ms, sin desplazarse
 ni escalonar el título, la bajada o las acciones.
 Con movimiento reducido se muestra el estado final sin transición.
 Los fondos finales se reencuadraron el 6/dic/2026 para mostrar la corona y

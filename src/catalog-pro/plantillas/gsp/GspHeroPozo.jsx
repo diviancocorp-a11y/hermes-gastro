@@ -30,6 +30,7 @@ export const VIDEO_HERO = {
 const ESPERA_ARRANQUE_MS = 5000;
 // Plazo desde el montaje, incluso si el video llega a reproducirse y se congela.
 const LIMITE_INTRO_MS = 16000;
+const TEXTO_EN_S = 7.25;
 export const CLAVE_INTRO_VISTA = "gsp-intro-vista";
 
 function marcarIntroVista() {
@@ -90,6 +91,7 @@ const esMovil = () => typeof window.matchMedia === "function" && window.matchMed
 
 export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
   const [activada, setActivada] = useState(false);
+  const [textoVisible, setTextoVisible] = useState(false);
   const fxRef = useRef(null);
   const valvulaRef = useRef(null);
   // Una misma variante para video, póster y cuadro final durante todo el montaje.
@@ -171,6 +173,10 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
     aFinal();
   };
 
+  const alAvanzar = (e) => {
+    if (!textoVisible && e.currentTarget.currentTime >= TEXTO_EN_S) setTextoVisible(true);
+  };
+
   // Elegir el src directamente evita errores de <source media> que React propaga al video.
   const poster = movil ? VIDEO_HERO?.posterMovil : VIDEO_HERO?.poster;
   const fuenteVideo = movil ? VIDEO_HERO?.srcMovil : VIDEO_HERO?.src;
@@ -180,6 +186,7 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
     "cp-root", "gsp-hero", "gsp-hero--pozo",
     enIntro ? "gsp-hero--intro" : "gsp-hero--listo",
     VIDEO_HERO ? "gsp-hero--video" : "",
+    textoVisible || !enIntro ? "gsp-hero--texto-visible" : "",
   ].filter(Boolean).join(" ");
 
   return (
@@ -217,7 +224,7 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
           <div className="gsp-intro" aria-hidden="true">
             <video
               ref={videoRef} className="gsp-pozo__medio" playsInline preload="auto" poster={poster}
-              src={fuenteVideo} onEnded={aFinal} onError={aFinal}
+              src={fuenteVideo} onTimeUpdate={alAvanzar} onEnded={aFinal} onError={aFinal}
             />
             <audio ref={fxRef} src={fx} preload="auto" />
             <div className={activada ? "gsp-compuerta gsp-compuerta--abierta gsp-compuerta--activada" : "gsp-compuerta"} style={{ "--g-puertas": `url(${puertas})` }}>
