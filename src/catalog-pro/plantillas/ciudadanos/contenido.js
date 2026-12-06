@@ -9,7 +9,7 @@ export const FUNDACION = {
 };
 
 export const VISION = [
-  { nombre: 'CDM', propuesta: 'Un canal para conversar', texto: 'Un canal de streaming con base en Margarita: un espacio para que las voces, las ideas y las culturas se encuentren.' },
+  { nombre: 'CDM', href: 'https://cdm.divianco.app/', propuesta: 'Un canal para conversar', texto: 'Un canal de streaming con base en Margarita: un espacio para que las voces, las ideas y las culturas se encuentren. Su sitio ya está disponible; la programación sigue en preparación.' },
   { nombre: 'Museo Internacional', propuesta: 'Culturas en un mismo lugar', texto: 'Un espacio de muestras dedicado a las culturas del mundo, pensado desde la isla de Margarita.' },
   { nombre: 'Villa Consular', propuesta: 'Un lugar para el intercambio', texto: 'Un espacio de encuentro entre delegados de distintas naciones, con Margarita como punto de conexión.' },
 ];

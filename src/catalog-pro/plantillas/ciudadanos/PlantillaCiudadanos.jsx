@@ -230,13 +230,13 @@ export default function PlantillaCiudadanos() {
         <section className="cdm-vision cdm-section" id="vision" aria-labelledby="cdm-vision-titulo">
           <div className="cdm-wrap">
             <div className="cdm-editorial">
-              <p className="cdm-reveal">Una visión para Margarita.<br />Propuestas en etapa de idea.</p>
-              <div><h2 id="cdm-vision-titulo" className="cdm-reveal">Imaginamos <em>encuentros</em></h2><p className="cdm-reveal">El mar nos conecta. Pensamos la isla de Margarita como un lugar para compartir voces, conocer otras culturas y tender nuevos vínculos. Estas ideas todavía no tienen fechas de apertura.</p></div>
+              <p className="cdm-reveal">Una visión para Margarita.<br />Propuestas en desarrollo.</p>
+              <div><h2 id="cdm-vision-titulo" className="cdm-reveal">Imaginamos <em>encuentros</em></h2><p className="cdm-reveal">El mar nos conecta. Pensamos la isla de Margarita como un lugar para compartir voces, conocer otras culturas y tender nuevos vínculos. El museo y la villa consular todavía no tienen fechas de apertura.</p></div>
             </div>
             <div className="cdm-vision__cuerpo">
               <figure className="cdm-vision__paisaje cdm-reveal"><img src={margarita} alt="Playa El Agua, en la isla de Margarita: paisaje de contexto de las propuestas futuras." width="1200" height="900" loading="lazy" /><figcaption>Playa El Agua, isla de Margarita. Paisaje de contexto.</figcaption></figure>
               <div className="cdm-vision__ideas">
-                {VISION.map((item) => <article key={item.nombre} className="cdm-reveal"><h3>{item.nombre}</h3><p className="cdm-vision__propuesta">{item.propuesta}</p><p>{item.texto}</p></article>)}
+                {VISION.map((item) => <article key={item.nombre} className="cdm-reveal"><h3>{item.href ? <a className="cdm-carta-link" href={item.href} target="_blank" rel="noopener noreferrer" aria-label="Visitar CDM, canal de streaming (abre en otra pestaña)">{item.nombre}<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M5 19 19 5M5 5h14v14" /></svg></a> : item.nombre}</h3><p className="cdm-vision__propuesta">{item.propuesta}</p><p>{item.texto}</p></article>)}
               </div>
             </div>
           </div>

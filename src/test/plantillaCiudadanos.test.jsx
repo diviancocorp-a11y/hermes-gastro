@@ -16,7 +16,7 @@ describe('landing Ciudadanos del Mundo', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Un mundo que se encuentra');
     expect(screen.getByText(/Proyecto en desarrollo/)).toBeInTheDocument();
-    expect(screen.getByText(/Propuestas en etapa de idea/)).toBeInTheDocument();
+    expect(screen.getByText(/Propuestas en desarrollo/)).toBeInTheDocument();
     expect(screen.getByText(/no tienen fechas de apertura/)).toBeInTheDocument();
     expect(screen.queryByText(/22944|032764|Cultural Ciudadanos/)).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /donar/i })).not.toBeInTheDocument();
