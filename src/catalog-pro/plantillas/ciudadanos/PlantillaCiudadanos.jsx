@@ -5,7 +5,6 @@ import { FUNDACION, INTENCION, VISION } from './contenido';
 import logo from './assets/logo-encuentro.png';
 import firmaLateral from './assets/logo-encuentro-lateral.png';
 import proceso from './assets/milagro-camacho-maqueta.png';
-import archivo from './assets/archivo-encuentro-rumania.png';
 import caracas from './assets/caracas-avila.jpg';
 import margarita from './assets/margarita-playa.jpg';
 import './ciudadanos.css';
@@ -13,6 +12,7 @@ import BienvenidaCiudadanos from './BienvenidaCiudadanos';
 import ContactoCiudadanos from './ContactoCiudadanos';
 import FooterCiudadanos from './FooterCiudadanos';
 import TrayectoriaCiudadanos from './TrayectoriaCiudadanos';
+import MiembrosCiudadanos from './MiembrosCiudadanos';
 
 const Escultura3D = lazyReload(() => import('./escultura3d/Escultura3D'));
 
@@ -149,22 +149,13 @@ export default function PlantillaCiudadanos() {
             <div>
               <h2 id="cdm-nosotros-titulo" className="cdm-reveal">Un mismo <em>latido</em></h2>
               <p className="cdm-lead cdm-reveal">El arte tiende puentes donde antes había distancias.</p>
-              <p className="cdm-reveal">Somos una fundación sin fines de lucro establecida en Venezuela. Nos mueve el encuentro entre personas de distintos orígenes y la posibilidad de construir, desde nuestras diferencias, un espacio común.</p>
-              <p className="cdm-reveal">Con Milagro Camacho C., escultora y presidenta de la fundación, impulsamos una visión que une turismo, intercambio cultural y creación artística. La libertad y la paz son el horizonte que compartimos.</p>
+              <p className="cdm-reveal">Desde 2003, somos una fundación sin fines de lucro establecida en Venezuela. Nos mueve el encuentro entre personas de distintos orígenes y la posibilidad de construir, desde nuestras diferencias, un espacio común.</p>
             </div>
           </div>
-          <div className="cdm-wrap cdm-archivo">
-            <figure className="cdm-reveal">
-              <a href={archivo} target="_blank" rel="noopener noreferrer" aria-label="Abrir el recorte histórico completo en una pestaña nueva"><img src={archivo} alt="Vista parcial de un recorte sobre un traje típico rumano, con fotografías de un encuentro cultural." width="720" height="1280" loading="lazy" /></a>
-              <figcaption>Archivo proporcionado por la fundación.</figcaption>
-            </figure>
-            <div className="cdm-reveal">
-              <h3>Un encuentro con Rumania</h3>
-              <p>Este recorte recoge la entrega de un traje típico rumano. Su pie de foto menciona a Milagro Camacho en compañía del embajador rumano.</p>
-              <a className="cdm-carta-link" href={archivo} target="_blank" rel="noopener noreferrer"><span>Abrir el recorte completo</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19 19 5M5 5h14v14" /></svg></a>
-            </div>
-          </div>
+
         </section>
+
+        <MiembrosCiudadanos />
 
         <TrayectoriaCiudadanos />
 
