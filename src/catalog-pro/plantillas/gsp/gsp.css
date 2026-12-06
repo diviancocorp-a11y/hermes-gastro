@@ -167,7 +167,7 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 .plantilla-gsp .gsp-pozo__escena { position: absolute; bottom: 0; left: 50%; width: min(100cqw, 50cqh); aspect-ratio: 1 / 2; transform: translateX(-50%); }
 .plantilla-gsp .gsp-pozo__svg { display: block; width: 100%; height: 100%; overflow: visible; }
 /* Video o imagen del cuadro final: cubren el hero igual. */
-.plantilla-gsp .gsp-pozo__medio { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.plantilla-gsp .gsp-pozo__medio { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center; }
 .plantilla-gsp .gsp-pozo__torre { opacity: 0.28; }
 .plantilla-gsp .gsp-pozo__torre path { fill: none; stroke: var(--g-verde); stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
 .plantilla-gsp .gsp-pozo__torre .gsp-pozo__fuerte { stroke-width: 4; }
@@ -198,6 +198,17 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
   .plantilla-gsp .gsp-hero__acciones .gsp-btn { flex: 0 0 auto; }
   .plantilla-gsp .gsp-saltar-intro { inset-block-end: calc(env(safe-area-inset-bottom) + var(--ds-space-6)); }
 }
+@media (max-width: 700px) {
+  .plantilla-gsp .gsp-hero__escenario { align-items: start; padding-block: var(--ds-space-8); }
+  .plantilla-gsp .gsp-hero__texto {
+    display: flex;
+    flex-direction: column;
+    min-block-size: calc(100vh - var(--g-header) - var(--ds-space-8) * 2);
+    min-block-size: calc(100svh - var(--g-header) - var(--ds-space-8) * 2);
+  }
+  .plantilla-gsp .gsp-hero__bajada { font-size: 1.125rem; }
+  .plantilla-gsp .gsp-hero__acciones { margin-block-start: auto; padding-block-start: var(--ds-space-6); }
+}
 /* Con video (o su cuadro final) la escena va a ancho completo; el texto queda a la izquierda. */
 .plantilla-gsp .gsp-hero--video .gsp-pozo { left: 0; }
 .plantilla-gsp .gsp-hero--listo.gsp-hero--video .gsp-pozo::after {
@@ -219,7 +230,25 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
     linear-gradient(to right, transparent, var(--g-tinta) var(--g-velo-borde), var(--g-tinta) calc(100% - var(--g-velo-borde)), transparent);
   mask-composite: intersect;
 }
-.plantilla-gsp .gsp-hero--intro .gsp-hero__texto { opacity: 0; }
+@media (max-width: 700px) {
+  .plantilla-gsp .gsp-hero--video .gsp-hero__texto::before {
+    inset-block-end: auto;
+    block-size: min(50%, calc(var(--ds-space-layout-16) * 5));
+  }
+}
+.plantilla-gsp .gsp-hero__texto > :is(h1, .gsp-hero__bajada, .gsp-hero__acciones) {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity calc(var(--ds-motion-character) * 2 + var(--ds-motion-fast)) var(--ds-motion-ease-standard),
+    transform calc(var(--ds-motion-character) * 2 + var(--ds-motion-fast)) var(--ds-motion-ease-standard);
+}
+.plantilla-gsp .gsp-hero__texto > .gsp-hero__bajada { transition-delay: var(--ds-motion-fast); }
+.plantilla-gsp .gsp-hero__texto > .gsp-hero__acciones { transition-delay: calc(var(--ds-motion-fast) * 2); }
+.plantilla-gsp .gsp-hero--intro:not(:has(.gsp-intro--revelando)) .gsp-hero__texto > :is(h1, .gsp-hero__bajada, .gsp-hero__acciones) {
+  opacity: 0;
+  transform: translateY(var(--ds-space-2));
+}
 .plantilla-gsp .gsp-intro {
   position: fixed;
   inset: 0;
@@ -305,8 +334,7 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 .plantilla-gsp .gsp-compuerta--activada .gsp-compuerta__vapor { animation: gsp-vapor .85s .52s ease-out both; }
 .plantilla-gsp .gsp-compuerta--abierta :is(.gsp-compuerta__placa, .gsp-compuerta__medidor) { animation: gsp-retirar-intro 240ms 460ms ease both; }
 .plantilla-gsp .gsp-compuerta--abierta .gsp-compuerta__hoja { animation: gsp-abrir-compuerta 660ms 580ms cubic-bezier(.64, 0, .28, 1) both; }
-.plantilla-gsp .gsp-intro--revelando { animation: gsp-retirar-intro 300ms ease both; }
-.plantilla-gsp .gsp-hero--intro:has(.gsp-intro--revelando) .gsp-hero__texto { opacity: 1; }
+.plantilla-gsp .gsp-intro--revelando { animation: gsp-retirar-intro calc(var(--ds-motion-character) * 2 + var(--ds-motion-fast)) var(--ds-motion-ease-standard) both; }
 @keyframes gsp-abrir-compuerta { to { transform: translateX(var(--g-salida)); } }
 @keyframes gsp-retirar-intro { to { opacity: 0; } }
 @keyframes gsp-presion { from { transform: rotate(-60deg); } to { transform: rotate(58deg); } }

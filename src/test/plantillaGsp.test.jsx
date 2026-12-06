@@ -387,14 +387,15 @@ describe('plantilla gsp: hero con intro automatica', () => {
     expect(document.querySelector('.gsp-pozo').getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('el video espera el clic de la válvula: mudo, inline, sin loop ni controles, fuente de escritorio y poster del primer cuadro', () => {
+  it('el clic inicia el video con sonido y la pista mecánica, con fuente y póster de escritorio', () => {
     pintar();
     const v = video();
     expect(v).toBeTruthy();
     expect(v.hasAttribute('autoplay')).toBe(false);
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
     abrir();
-    expect(v.muted).toBe(true);
+    expect(v.muted).toBe(false);
+    expect(HTMLMediaElement.prototype.play.mock.contexts).toEqual([v, capaIntro().querySelector('audio')]);
     expect(v.hasAttribute('playsinline')).toBe(true);
     expect(v.getAttribute('preload')).toBe('auto');
     expect(v.hasAttribute('loop')).toBe(false);
@@ -429,15 +430,16 @@ describe('plantilla gsp: hero con intro automatica', () => {
     expect(imagenFinal().getAttribute('src')).toBe(VIDEO_HERO.final);
   });
 
-  it('abre la compuerta al reproducir y revela la portada al finalizar el video', () => {
+  it('abre la compuerta desde el clic aunque el video tarde en reproducir y revela la portada al finalizar', () => {
     pintar();
     const medio = video();
     const pausar = vi.spyOn(medio, 'pause').mockImplementation(() => {});
     expect(compuerta().querySelector('img').getAttribute('src')).toBe(document.querySelector('.gsp-header .gsp-logo img').getAttribute('src'));
     expect(compuerta().classList.contains('gsp-compuerta--abierta')).toBe(false);
     abrir();
-    fireEvent.playing(medio);
     expect(compuerta().classList.contains('gsp-compuerta--abierta')).toBe(true);
+    expect(compuerta().classList.contains('gsp-compuerta--activada')).toBe(true);
+    fireEvent.playing(medio);
     fireEvent.ended(medio);
     expect(pausar).toHaveBeenCalledOnce();
     expect(compuerta()).toBeNull();
@@ -452,7 +454,7 @@ describe('plantilla gsp: hero con intro automatica', () => {
     const titulo = screen.getByRole('heading', { level: 1 });
     fireEvent.playing(video());
     fireEvent.ended(video());
-    act(() => vi.advanceTimersByTime(449));
+    act(() => vi.advanceTimersByTime(1099));
     expect(video()).toBeTruthy();
     act(() => vi.advanceTimersByTime(1));
     esFinal();
@@ -500,6 +502,17 @@ describe('plantilla gsp: hero con intro automatica', () => {
     esFinal();
     expect(foco).toHaveBeenCalledWith({ preventScroll: true });
     expect(document.activeElement).toBe(titulo);
+  });
+
+  it.each(['saltar', 'error', 'desmontar'])('detiene el video y el audio mecánico al %s durante la apertura', (salida) => {
+    const { unmount } = pintar();
+    const v = video();
+    const audio = capaIntro().querySelector('audio');
+    abrir();
+    if (salida === 'saltar') fireEvent.click(saltar());
+    else if (salida === 'error') fireEvent.error(v);
+    else unmount();
+    expect(HTMLMediaElement.prototype.pause.mock.contexts).toEqual(expect.arrayContaining([v, audio]));
   });
 
   it('limpia los temporizadores al desmontar una intro en curso', () => {

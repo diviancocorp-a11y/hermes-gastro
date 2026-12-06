@@ -2,14 +2,22 @@
 
 ## Audio de apertura (ElevenLabs, 6/dic/2026)
 
-`assets/gsp-intro-fx.mp3` contiene los cinco efectos de ElevenLabs Sound
-Effects v2, sin musica, voces ni ambiente continuo. La mezcla arranca al
-clic en «Abrir compuertas»: valvula 0,00 s; vapor y compuertas 0,58 s;
-erupcion 2,28 s; impacto en lente 4,83 s. Dura 6,65 s y conserva margen
-para la musica (pico de referencia -11 dBFS, sin limitador).
-La entrega web usa MP3 estereo, 48 kHz, 192 kbps. Los cinco WAV individuales
-y la mezcla WAV de 48 kHz/24 bits se entregaron aparte. La sincronizacion
-por fotograma queda pendiente de revisar con el video.
+La apertura usa los cinco WAV de ElevenLabs Sound Effects v2 entregados a
+48 kHz y 24 bits. El clic en «Abrir compuertas» inicia la animación de los
+mecanismos y `assets/gsp-intro-fx.mp3` (estéreo, 48 kHz, 192 kb/s).
+La pista conserva los niveles de los WAV y sus topes mecánicos.
+
+| Efecto | Fuente | Inicio | Fin | Referencia |
+| --- | --- | ---: | ---: | --- |
+| Válvula | `01_giro_valvula.wav` | 0,00 s | 0,66 s | Clic |
+| Vapor | `02_vapor.wav` | 0,52 s | 1,37 s | Clic |
+| Compuertas | `03_compuertas.wav` | 0,58 s | 1,24 s | Clic |
+| Chorro | `04_erupcion_petroleo.wav` | 1,00 s | 3,55 s | Cuadro 24 del MP4 |
+| Impacto en la lente | `05_impacto_lente.wav` | 4,125 s | 5,725 s | Cuadro 99 del MP4 |
+
+Los dos efectos de crudo van en una pista AAC estéreo a 48 kHz dentro de
+cada MP4. Comparten el reloj de sus imágenes a 24 fps, incluso al pausar
+por carga. Ambas reproducciones se detienen al saltar la intro.
 
 Web de una pagina con los servicios petroleros de GSP Tecnole, con vista de
 detalle por servicio (`?servicio=<slug>`). Sin carrito, precios ni pagos. Solo
@@ -42,8 +50,8 @@ la usa el tenant `gsptecnole` (ver `PLANTILLAS_EXCLUSIVAS`).
 
 ## Hero con torre de perforación (intro automática)
 
-`GspHeroPozo.jsx` ocupa una pantalla. El video se reproduce al cargar, una
-vez por sesión, silenciado, en línea y sin bucle. Mientras corre, la portada
+`GspHeroPozo.jsx` ocupa una pantalla. El video se reproduce al abrir las compuertas, una
+vez por sesión, con sus efectos de crudo, en línea y sin bucle. Mientras corre, la portada
 permanece arriba. «Saltar intro» desbloquea el desplazamiento, igual que el
 final del video o una salida de respaldo.
 `PlantillaGsp.jsx` habilita la intro al entrar arriba de la portada, sin ancla
@@ -67,31 +75,33 @@ botón tenía foco al desaparecer, el foco pasa al título.
 
 ### El video de la escena
 
-La versión fotorrealista del 4/dic/2026 dura 9,04 s. Los cuadros clave se
+La versión fotorrealista publicada dura 9,1667 s. Los cuadros clave se
 hicieron en Gemini y se animaron con Kling 4.0 en fal (un puente de 3 s de
 torre limpia a erupción y un clip principal de 6 s). El montaje en FFmpeg
 incluye sacudones en los impactos, saturación a la mitad en la parte de día
 y un corte a negro alrededor de 6,45–6,79 s antes de mostrar la torre de noche.
 
 El título, la bajada y los botones están en el DOM desde el primer render.
-Durante la intro, el título empieza a aparecer cuando el reloj del video
-llega a `TITULO_EN_S` (6,45 s). La transición de la bajada y los botones
-empieza 500 ms después. Si se reedita el video, ajustar `TITULO_EN_S` al
-inicio del negro y conservar un cierre oscuro para que el texto se lea.
+Al terminar el video, la escena se funde durante 960 ms con la portada.
+El título entra con opacidad y un desplazamiento de 8 px; la bajada y las
+acciones siguen a 120 y 240 ms. El respaldo de salida espera 1100 ms.
+Con movimiento reducido se muestra el estado final sin transición.
+Los fondos finales se reencuadraron el 6/dic/2026 para mostrar la corona y
+la base completas. En móvil, el texto ocupa el cielo y las acciones el pie.
 
 Los seis archivos de producción viven en `assets/`. Se selecciona el
-formato móvil hasta 700 px. Ambos MP4 son H.264, `yuv420p`, a 24 fps y sin
-audio. Los pesos están medidos en MB decimales.
+formato móvil hasta 700 px. Ambos MP4 son H.264, `yuv420p`, a 24 fps con audio AAC
+estéreo a 48 kHz. Los pesos están medidos en MB decimales.
 
 | Formato | MP4 | Resolución | Peso | Primer cuadro (WebP) | Último cuadro (WebP) |
 | --- | --- | --- | --- | --- | --- |
-| Escritorio | `hero-pozo-16x9.mp4` | 1280 × 716 | 1,73 MB | `hero-pozo-poster-16x9.webp` | `hero-pozo-final-16x9.webp` |
-| Móvil | `hero-pozo-9x16.mp4` | 480 × 716 | 0,92 MB | `hero-pozo-poster-9x16.webp` | `hero-pozo-final-9x16.webp` |
+| Escritorio | `hero-pozo-16x9.mp4` | 960 × 540 | 1,88 MB | `hero-pozo-poster-16x9.webp` | `hero-pozo-final-16x9.webp` |
+| Móvil | `hero-pozo-9x16.mp4` | 540 × 960 | 2,21 MB | `hero-pozo-poster-9x16.webp` | `hero-pozo-final-9x16.webp` |
 
 En `GspHeroPozo.jsx`, `VIDEO_HERO` reúne los pares de escritorio y móvil
 en `{ src, srcMovil, poster, posterMovil, final, finalMovil }`. El primer
-cuadro se usa como póster mientras arranca el video y el último como imagen
-del estado estático. Si `VIDEO_HERO` es `null`, se usa la torre SVG.
+cuadro se usa como póster mientras arranca el video y el fondo nocturno
+reencuadrado como imagen del estado estático. Si `VIDEO_HERO` es `null`, se usa la torre SVG.
 
 ### Exportación con FFmpeg
 
@@ -99,16 +109,18 @@ Para reproducción continua, exportar en H.264 con compresión entre cuadros
 y `+faststart` para permitir que arranque durante la descarga. Estos ejemplos
 parten del máster editado a 1280 × 716. El móvil se recorta del mismo máster
 con un encuadre centrado en la torre. Ajustar el CRF según la calidad y el
-peso de la nueva exportación.
+peso de la nueva exportación. Los ejemplos producen solo imagen: antes de
+publicar hay que volver a incorporar la pista AAC de crudo con los tiempos
+de la tabla, sin desplazar sus ataques.
 
 ```sh
 ffmpeg -i master.mp4 -an -c:v libx264 -r 24 -crf 23 -pix_fmt yuv420p -movflags +faststart hero-pozo-16x9.mp4
 ffmpeg -i master.mp4 -vf crop=480:716:618:0 -an -c:v libx264 -r 24 -crf 23 -pix_fmt yuv420p -movflags +faststart hero-pozo-9x16.mp4
 ```
 
-Al reemplazar los MP4, regenerar los WebP del primer y último cuadro de cada
-formato. Revisar que el título entre sobre el negro y que el cierre del MP4
-coincida con la imagen que se muestra al saltar la intro.
+Al reemplazar los MP4, regenerar los WebP del primer cuadro de cada formato.
+Revisar el fundido hacia los fondos nocturnos y conservar el encuadre abierto
+al terminar o saltar la intro.
 
 ### Fuentes e historial
 

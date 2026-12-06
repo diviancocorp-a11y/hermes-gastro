@@ -26,9 +26,8 @@ export const VIDEO_HERO = {
   finalMovil,
 };
 
-// El crudo alcanza la lente alrededor de 4,25 s y la cubre antes del corte a negro.
 // Respaldo del fin de la animación si el navegador no emite animationend.
-const LIMITE_REVELADO_MS = 450;
+const LIMITE_REVELADO_MS = 1100;
 // Si el video no arranca en este tiempo (red lenta), se pasa al estado final.
 const ESPERA_ARRANQUE_MS = 5000;
 // Plazo desde el montaje, incluso si el video llega a reproducirse y se congela.
@@ -92,7 +91,6 @@ function EscenaSvg() {
 const esMovil = () => typeof window.matchMedia === "function" && window.matchMedia("(max-width: 700px)").matches;
 
 export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
-  const [videoEnCurso, setVideoEnCurso] = useState(false);
   const [activada, setActivada] = useState(false);
   const fxRef = useRef(null);
   const valvulaRef = useRef(null);
@@ -139,17 +137,21 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
       return () => { movimiento?.removeEventListener?.("change", cambiar); };
     }
     const video = videoRef.current;
+    const mecanica = fxRef.current;
     const espera = setTimeout(aFinal, ESPERA_ARRANQUE_MS);
     const limite = setTimeout(aFinal, LIMITE_INTRO_MS);
-    const alReproducir = () => { clearTimeout(espera); setVideoEnCurso(true); };
+    const alReproducir = () => clearTimeout(espera);
     const alCambiarMovimiento = (e) => { if (e.matches) aFinal(); };
 
-    video.addEventListener("playing", alReproducir, { once: true });
+    if (!video.paused && video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) clearTimeout(espera);
+    else video.addEventListener("playing", alReproducir, { once: true });
     if (movimiento?.addEventListener) movimiento.addEventListener("change", alCambiarMovimiento);
     else movimiento?.addListener?.(alCambiarMovimiento);
 
 
     return () => {
+      video.pause();
+      mecanica?.pause();
       clearTimeout(espera);
       clearTimeout(limite);
       video.removeEventListener("playing", alReproducir);
@@ -240,12 +242,12 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
             ref={capaIntroRef}
           >
             <video
-              ref={videoRef} className="gsp-pozo__medio" muted playsInline preload="auto" poster={poster}
+              ref={videoRef} className="gsp-pozo__medio" playsInline preload="auto" poster={poster}
               src={fuenteVideo} onEnded={revelar} onError={aFinal}
             />
             <audio ref={fxRef} src={fx} preload="auto" />
             {!revelando && (
-              <div className={`gsp-compuerta${videoEnCurso ? " gsp-compuerta--abierta" : ""}${activada ? " gsp-compuerta--activada" : ""}`} style={{ "--g-puertas": `url(${puertas})` }}>
+              <div className={activada ? "gsp-compuerta gsp-compuerta--abierta gsp-compuerta--activada" : "gsp-compuerta"} style={{ "--g-puertas": `url(${puertas})` }}>
                 <span className="gsp-compuerta__hoja" />
                 <span className="gsp-compuerta__hoja" />
                 <div className="gsp-compuerta__placa"><img src={logoPrincipal} alt="" /></div>
