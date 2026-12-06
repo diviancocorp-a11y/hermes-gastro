@@ -37,6 +37,7 @@
   --g-gut: var(--ds-space-4);
   --g-seccion: var(--ds-space-layout-16);
   --g-header: 72px; /* alto del header y del espacio reservado durante la intro */
+  --g-entrada-texto: 600ms;
 }
 @media (min-width: 768px) { .plantilla-gsp { --g-gut: var(--ds-space-8); --g-seccion: calc(var(--ds-space-layout-12) + var(--ds-space-layout-16)); } }
 
@@ -236,21 +237,13 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
     block-size: min(50%, calc(var(--ds-space-layout-16) * 5));
   }
 }
-.plantilla-gsp .gsp-hero__texto > :is(h1, .gsp-hero__bajada, .gsp-hero__acciones) {
+.plantilla-gsp .gsp-hero__texto {
   opacity: 1;
-  transform: translateY(0);
-  transition:
-    opacity calc(var(--ds-motion-character) * 2 + var(--ds-motion-fast)) var(--ds-motion-ease-standard),
-    transform calc(var(--ds-motion-character) * 2 + var(--ds-motion-fast)) var(--ds-motion-ease-standard);
+  transition: opacity var(--g-entrada-texto) var(--ds-motion-ease-standard);
 }
-.plantilla-gsp .gsp-hero__texto > .gsp-hero__bajada { transition-delay: var(--ds-motion-fast); }
-.plantilla-gsp .gsp-hero__texto > .gsp-hero__acciones { transition-delay: calc(var(--ds-motion-fast) * 2); }
-.plantilla-gsp .gsp-hero--intro:not(:has(.gsp-intro--revelando)) .gsp-hero__texto > :is(h1, .gsp-hero__bajada, .gsp-hero__acciones) {
-  opacity: 0;
-  transform: translateY(var(--ds-space-2));
-}
+.plantilla-gsp .gsp-hero--intro .gsp-hero__texto { opacity: 0; }
 .plantilla-gsp .gsp-intro {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 20;
   background: var(--g-tinta);
@@ -258,7 +251,7 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 }
 
 
-.plantilla-gsp .gsp-compuerta { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+.plantilla-gsp .gsp-compuerta { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; }
 .plantilla-gsp .gsp-compuerta__hoja {
   position: absolute;
   inset-block: 0;
@@ -313,7 +306,7 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
   filter: blur(9px);
 }
 .plantilla-gsp .gsp-valvula {
-  position: absolute;
+  position: fixed;
   z-index: 25;
   left: 83.6%;
   top: 72%;
@@ -334,7 +327,6 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 .plantilla-gsp .gsp-compuerta--activada .gsp-compuerta__vapor { animation: gsp-vapor .85s .52s ease-out both; }
 .plantilla-gsp .gsp-compuerta--abierta :is(.gsp-compuerta__placa, .gsp-compuerta__medidor) { animation: gsp-retirar-intro 240ms 460ms ease both; }
 .plantilla-gsp .gsp-compuerta--abierta .gsp-compuerta__hoja { animation: gsp-abrir-compuerta 660ms 580ms cubic-bezier(.64, 0, .28, 1) both; }
-.plantilla-gsp .gsp-intro--revelando { animation: gsp-retirar-intro calc(var(--ds-motion-character) * 2 + var(--ds-motion-fast)) var(--ds-motion-ease-standard) both; }
 @keyframes gsp-abrir-compuerta { to { transform: translateX(var(--g-salida)); } }
 @keyframes gsp-retirar-intro { to { opacity: 0; } }
 @keyframes gsp-presion { from { transform: rotate(-60deg); } to { transform: rotate(58deg); } }
