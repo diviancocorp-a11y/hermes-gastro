@@ -34,6 +34,15 @@ export default function FooterCiudadanos() {
     };
   }, []);
   return <footer className="cdm-footer">
+    <section className="cdm-footer__faq" aria-labelledby="cdm-faq-titulo"><div className="cdm-wrap">
+      <h2 id="cdm-faq-titulo">Preguntas <em>frecuentes</em></h2>
+      <div className="cdm-footer__preguntas">{[
+        ['¿Cómo puedo participar?', 'Elige un motivo en «Conversemos» y comparte tus datos y tu propuesta. También puedes escribirnos por correo o WhatsApp.'],
+        ['¿Puedo hacer un pago en esta página?', 'No. El apartado de aportes permite solicitar una conversación para coordinar una contribución. Este formulario no procesa pagos.'],
+        ['¿La obra Libertad y Paz ya está construida?', 'Es un proyecto en desarrollo. Las imágenes y el estudio digital presentan la propuesta artística.'],
+        ['¿Las propuestas de Margarita tienen fecha de apertura?', 'Son ideas en desarrollo, sin fechas de apertura anunciadas.'],
+      ].map(([pregunta, respuesta]) => <details key={pregunta}><summary><span>{pregunta}</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M5 12h14" /><path className="cdm-footer__mas" d="M12 5v14" /></svg></summary><p>{respuesta}</p></details>)}</div>
+    </div></section>
     <div className="cdm-footer__apertura"><div className="cdm-wrap cdm-footer__cabecera">
       <div className="cdm-footer__marca"><a href="#inicio" aria-label="Fundación Ciudadanos del Mundo, volver al inicio"><img src={firmaLateral} width="780" height="305" alt="Fundación Ciudadanos del Mundo" loading="lazy" /></a><p>Venezuela · Desde 2003</p></div>
       <div className="cdm-footer__canales"><div className="cdm-footer__burbujas">
@@ -45,15 +54,6 @@ export default function FooterCiudadanos() {
       </div>{!instagram && <p>Instagram · perfil por confirmar</p>}</div>
       <a className="cdm-button" href="#contacto">Conversemos <span aria-hidden="true">↗</span></a>
     </div></div>
-    <section className="cdm-footer__faq" aria-labelledby="cdm-faq-titulo"><div className="cdm-wrap">
-      <h2 id="cdm-faq-titulo">Preguntas <em>frecuentes</em></h2>
-      <div className="cdm-footer__preguntas">{[
-        ['¿Cómo puedo participar?', 'Elige un motivo en «Conversemos» y comparte tus datos y tu propuesta. También puedes escribirnos por correo o WhatsApp.'],
-        ['¿Puedo hacer un pago en esta página?', 'No. El apartado de aportes permite solicitar una conversación para coordinar una contribución. Este formulario no procesa pagos.'],
-        ['¿La obra Libertad y Paz ya está construida?', 'Es un proyecto en desarrollo. Las imágenes y el estudio digital presentan la propuesta artística.'],
-        ['¿Las propuestas de Margarita tienen fecha de apertura?', 'Son ideas en desarrollo, sin fechas de apertura anunciadas.'],
-      ].map(([pregunta, respuesta]) => <details key={pregunta}><summary><span>{pregunta}</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M5 12h14" /><path className="cdm-footer__mas" d="M12 5v14" /></svg></summary><p>{respuesta}</p></details>)}</div>
-    </div></section>
     <div className="cdm-wrap">
 
 
@@ -70,8 +70,10 @@ export default function FooterCiudadanos() {
       </div>
 
 
+    </div>
+    <div className="cdm-footer__cierre"><div className="cdm-wrap">
       <div className="cdm-footer__legal"><p>© {new Date().getFullYear()} {FUNDACION.nombre}<br />RIF {FUNDACION.rif}</p></div>
       <DicoTenantBanner />
-    </div>
+    </div></div>
   </footer>;
 }
