@@ -407,6 +407,40 @@ describe('plantilla gsp: hero con intro automatica', () => {
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
   });
 
+  it('muestra el texto a los 7,25 s del video sin liberar la intro ni reiniciar la entrada al terminar', () => {
+    pintar();
+    abrir();
+    const titulo = screen.getByRole('heading', { level: 1 });
+    const cuadro = imagenFinal();
+    const medio = video();
+    enSegundo(7.249);
+    expect(hero().classList.contains('gsp-hero--texto-visible')).toBe(false);
+    enSegundo(7.25);
+    expect(hero().classList.contains('gsp-hero--texto-visible')).toBe(true);
+    expect(hero().classList.contains('gsp-hero--intro')).toBe(true);
+    expect(video()).toBe(medio);
+    expect(document.querySelector('.gsp-header').hasAttribute('inert')).toBe(true);
+    expect(document.querySelector('.gsp-hero__acciones').hasAttribute('inert')).toBe(true);
+    expect(saltar()).toBeTruthy();
+    fireEvent.ended(medio);
+    esFinal();
+    expect(hero().classList.contains('gsp-hero--texto-visible')).toBe(true);
+    expect(screen.getByRole('heading', { level: 1 })).toBe(titulo);
+    expect(imagenFinal()).toBe(cuadro);
+  });
+
+  it('permite saltar mientras el texto ya aparece sobre el video y detiene ambos audios', () => {
+    pintar();
+    abrir();
+    const medio = video();
+    const mecanica = capaIntro().querySelector('audio');
+    enSegundo(7.25);
+    fireEvent.click(saltar());
+    esFinal();
+    expect(hero().classList.contains('gsp-hero--texto-visible')).toBe(true);
+    expect(HTMLMediaElement.prototype.pause.mock.contexts).toEqual(expect.arrayContaining([medio, mecanica]));
+  });
+
   it('en telefono el video y el poster son los verticales', () => {
     window.matchMedia = mm(false, true);
     pintar();
