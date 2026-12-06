@@ -1,7 +1,7 @@
 {
   "_comment": "Snapshot del schema del EDIFICIO; datos obtenidos de schema_snapshot() via MCP. Regenerar con npm run schema:sync.",
-  "_refreshed_at": "2026-11-17",
-  "_migrations_through": "0159",
+  "_refreshed_at": "2026-12-06",
+  "_migrations_through": "0160",
   "tables": {
     "addresses": [
       "id",
@@ -334,6 +334,23 @@
       "updated_by",
       "created_at",
       "updated_at"
+    ],
+    "foundation_contact_requests": [
+      "tenant_id",
+      "id",
+      "category",
+      "name",
+      "email",
+      "phone",
+      "message",
+      "organization",
+      "country",
+      "discipline",
+      "portfolio",
+      "project",
+      "consent_at",
+      "created_at",
+      "status"
     ],
     "gerente_mensajes": [
       "id",

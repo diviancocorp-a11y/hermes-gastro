@@ -7,6 +7,7 @@ import objetos from './assets/objetos.webp';
 import encuentro from './assets/encuentro.webp';
 import { contactosCdm, CORREO_CDM, enlaceCorreo } from './contactos';
 import './cdm-streaming.css';
+import DicoTenantBanner from '../../../components/dico/DicoTenantBanner';
 
 const LOGO = '/brand/cdm/logo.svg';
 const AVATAR = '/brand/cdm/avatar.svg';
@@ -141,7 +142,7 @@ export default function PlantillaCdm() {
         </div>
         <nav className="cdm-streaming__footer-nav" aria-label="Explora CDM"><a href="#cdm-proyecto">El proyecto</a><a href="#cdm-estudio">Estudio</a><a href="#cdm-participa">Comunidad</a><a href="/admin">Acceso al equipo <span aria-hidden="true">↗</span></a></nav>
         <div className="cdm-streaming__footer-cierre"><p>Desde Isla de Margarita, Venezuela.<br />Un proyecto en preparación.</p><p>© {new Date().getFullYear()} CDM.</p></div>
-        <a className="cdm-streaming__dico" href="https://divianco.app" target="_blank" rel="noreferrer"><span>Con tecnología de <strong>DICO</strong></span><span>Conoce la plataforma <span aria-hidden="true">↗</span></span></a>
+        <div className="cdm-streaming__banner"><DicoTenantBanner /></div>
       </footer>
     </div>
   );

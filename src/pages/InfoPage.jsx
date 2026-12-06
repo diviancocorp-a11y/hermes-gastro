@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import AgeGate from "../catalog-pro/AgeGate";
+import DicoTenantBanner from "../components/dico/DicoTenantBanner";
 import { fetchPublicInfoPage } from "../services/infoPages";
 import "../styles/info-crazy-cookie.css";
 
@@ -64,6 +65,7 @@ export default function InfoPage() {
           {page.title}
         </h1>
         {(page.blocks || []).map((b, i) => <Block key={i} block={b} />)}
+        <DicoTenantBanner />
       </div>
     </div>
   );

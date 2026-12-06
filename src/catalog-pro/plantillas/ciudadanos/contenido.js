@@ -1,6 +1,7 @@
 export const FUNDACION = {
   nombre: 'Fundación Ciudadanos del Mundo',
   email: 'f.ciudadmundo@gmail.com',
+  instagram: 'https://www.instagram.com/cdm.org/',
   telefono: '+58 212 574 3464',
   celular: '+58 414 300 1727',
   direccion: 'Edif. Centro Parque Carabobo, Torre A, Piso 7, Ofic. 712, Av. Universidad, Caracas, Venezuela.',
@@ -8,21 +9,10 @@ export const FUNDACION = {
 };
 
 export const VISION = [
-  { nombre: 'CDM', propuesta: 'Un canal para conversar', texto: 'Un canal de streaming con base en Margarita: un espacio para que las voces, las ideas y las culturas se encuentren.' },
+  { nombre: 'CDM', href: 'https://cdm.divianco.app/', propuesta: 'Un canal para conversar', texto: 'Un canal de streaming con base en Margarita: un espacio para que las voces, las ideas y las culturas se encuentren. Su sitio ya está disponible; la programación sigue en preparación.' },
   { nombre: 'Museo Internacional', propuesta: 'Culturas en un mismo lugar', texto: 'Un espacio de muestras dedicado a las culturas del mundo, pensado desde la isla de Margarita.' },
   { nombre: 'Villa Consular', propuesta: 'Un lugar para el intercambio', texto: 'Un espacio de encuentro entre delegados de distintas naciones, con Margarita como punto de conexión.' },
 ];
-
-export const INTERESES = [
-  { id: 'artistas', nombre: 'Soy artista', asunto: 'Participación artística', texto: 'Me gustaría conversar sobre cómo participar como artista en los proyectos de la fundación.' },
-  { id: 'alianzas', nombre: 'Quiero proponer una alianza', asunto: 'Propuesta de alianza', texto: 'Me gustaría proponer una alianza con la Fundación Ciudadanos del Mundo.' },
-  { id: 'colaboracion', nombre: 'Quiero colaborar', asunto: 'Colaboración con la fundación', texto: 'Me gustaría conocer las formas de colaborar con los proyectos de la Fundación Ciudadanos del Mundo.' },
-];
-
-export function enlaceColaboracion(interes) {
-  const elegido = INTERESES.find((item) => item.id === interes) || INTERESES[0];
-  return `mailto:${FUNDACION.email}?subject=${encodeURIComponent(elegido.asunto)}&body=${encodeURIComponent(`Hola, Fundación Ciudadanos del Mundo.\n\n${elegido.texto}\n\nMi nombre es: \nMi contacto es: `)}`;
-}
 
 export const INTENCION = [
   'Hay momentos en la vida de una creadora —y en la historia de una sociedad— en los que las palabras dejan de ser suficientes para expresar lo que el alma anhela. De esa necesidad profunda de dejar un testimonio tangible, permanente y esperanzador para Caracas y para el mundo, nace «Libertad y Paz».',

@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { applyTenantHead } from '../../../lib/tenantHead';
 import { lazyReload } from '../../../lib/lazyReload';
-import { FUNDACION, INTENCION, INTERESES, VISION, enlaceColaboracion } from './contenido';
+import { FUNDACION, INTENCION, VISION } from './contenido';
 import logo from './assets/logo-encuentro.png';
 import firmaLateral from './assets/logo-encuentro-lateral.png';
 import proceso from './assets/milagro-camacho-maqueta.png';
@@ -10,6 +10,8 @@ import caracas from './assets/caracas-avila.jpg';
 import margarita from './assets/margarita-playa.jpg';
 import './ciudadanos.css';
 import BienvenidaCiudadanos from './BienvenidaCiudadanos';
+import ContactoCiudadanos from './ContactoCiudadanos';
+import FooterCiudadanos from './FooterCiudadanos';
 
 const Escultura3D = lazyReload(() => import('./escultura3d/Escultura3D'));
 
@@ -21,7 +23,6 @@ const NAV = [
 
 export default function PlantillaCiudadanos() {
   const [menu, setMenu] = useState(false);
-  const [interes, setInteres] = useState(INTERESES[0].id);
   const header = useRef(null);
   const menuBtn = useRef(null);
   const carta = useRef(null);
@@ -229,55 +230,22 @@ export default function PlantillaCiudadanos() {
         <section className="cdm-vision cdm-section" id="vision" aria-labelledby="cdm-vision-titulo">
           <div className="cdm-wrap">
             <div className="cdm-editorial">
-              <p className="cdm-reveal">Una visión para Margarita.<br />Propuestas en etapa de idea.</p>
-              <div><h2 id="cdm-vision-titulo" className="cdm-reveal">Imaginamos <em>encuentros</em></h2><p className="cdm-reveal">El mar nos conecta. Pensamos la isla de Margarita como un lugar para compartir voces, conocer otras culturas y tender nuevos vínculos. Estas ideas todavía no tienen fechas de apertura.</p></div>
+              <p className="cdm-reveal">Una visión para Margarita.<br />Propuestas en desarrollo.</p>
+              <div><h2 id="cdm-vision-titulo" className="cdm-reveal">Imaginamos <em>encuentros</em></h2><p className="cdm-reveal">El mar nos conecta. Pensamos la isla de Margarita como un lugar para compartir voces, conocer otras culturas y tender nuevos vínculos. El museo y la villa consular todavía no tienen fechas de apertura.</p></div>
             </div>
             <div className="cdm-vision__cuerpo">
               <figure className="cdm-vision__paisaje cdm-reveal"><img src={margarita} alt="Playa El Agua, en la isla de Margarita: paisaje de contexto de las propuestas futuras." width="1200" height="900" loading="lazy" /><figcaption>Playa El Agua, isla de Margarita. Paisaje de contexto.</figcaption></figure>
               <div className="cdm-vision__ideas">
-                {VISION.map((item) => <article key={item.nombre} className="cdm-reveal"><h3>{item.nombre}</h3><p className="cdm-vision__propuesta">{item.propuesta}</p><p>{item.texto}</p></article>)}
+                {VISION.map((item) => <article key={item.nombre} className="cdm-reveal"><h3>{item.href ? <a className="cdm-carta-link" href={item.href} target="_blank" rel="noopener noreferrer" aria-label="Visitar CDM, canal de streaming (abre en otra pestaña)">{item.nombre}<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M5 19 19 5M5 5h14v14" /></svg></a> : item.nombre}</h3><p className="cdm-vision__propuesta">{item.propuesta}</p><p>{item.texto}</p></article>)}
               </div>
             </div>
           </div>
         </section>
 
-        <section className="cdm-participa cdm-section" id="participa" aria-labelledby="cdm-participa-titulo">
-          <div className="cdm-wrap cdm-editorial">
-            <p className="cdm-participa__frase cdm-reveal">Hay muchas formas<br />de encontrarnos.</p>
-            <div>
-              <h2 id="cdm-participa-titulo" className="cdm-reveal">Sé parte</h2>
-              <p className="cdm-reveal">Artistas, delegaciones, organizaciones y personas con ganas de colaborar: abramos una conversación.</p>
-              <div className="cdm-participa__eleccion cdm-reveal">
-                <label htmlFor="cdm-interes">¿Cómo te gustaría participar?</label>
-                <select id="cdm-interes" value={interes} onChange={(event) => setInteres(event.target.value)}>{INTERESES.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}</select>
-                <a className="cdm-button" href={enlaceColaboracion(interes)}>Escribir a la fundación <span aria-hidden="true">↗</span></a>
-                <p className="cdm-nota">Se abrirá tu aplicación de correo con el tema elegido. También puedes escribirnos directamente.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="cdm-contacto cdm-section" id="contacto" aria-labelledby="cdm-contacto-titulo">
-          <div className="cdm-wrap cdm-editorial">
-            <h2 id="cdm-contacto-titulo" className="cdm-reveal">Conversemos</h2>
-            <div className="cdm-contacto__datos">
-              <a className="cdm-contacto__email cdm-reveal" href={`mailto:${FUNDACION.email}`}>{FUNDACION.email}</a>
-              <p className="cdm-reveal"><a href="tel:+582125743464">{FUNDACION.telefono}</a><br /><a href="tel:+584143001727">{FUNDACION.celular}</a></p>
-              <address className="cdm-reveal">{FUNDACION.direccion}</address>
-              <a className="cdm-button cdm-reveal" href="https://wa.me/584143001727" target="_blank" rel="noopener noreferrer">Conversar por WhatsApp <span aria-hidden="true">↗</span></a>
-            </div>
-          </div>
-        </section>
+        <ContactoCiudadanos />
       </div>
 
-      <footer className="cdm-footer">
-        <div className="cdm-wrap">
-          <div className="cdm-footer__superior"><p>Fundación sin fines de lucro<br />Venezuela · Desde 2003</p><a href="#inicio">Volver al inicio ↑</a></div>
-          <p className="cdm-footer__nombre">Ciudadanos<br /><em>del</em> Mundo</p>
-          <div className="cdm-footer__legal"><p>RIF {FUNDACION.rif}</p><p>Creado por <a href="https://divianco.app" target="_blank" rel="noopener noreferrer">Divianco</a></p></div>
-          <details className="cdm-creditos"><summary>Créditos de imágenes</summary><p>Caracas y Ávila: <a href="https://commons.wikimedia.org/wiki/File:Caracas_skyline_and_Avila_mountain_from_my_penthouse.JPG" target="_blank" rel="noopener noreferrer">Flauta</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. Playa El Agua: <a href="https://commons.wikimedia.org/wiki/File:Playa_El_Agua_con_banistas_a_lo_lejos.jpg" target="_blank" rel="noopener noreferrer">Wilfredo Rodríguez</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a>. Paisajes de contexto; no representan actividades de la fundación. Propuesta artística «Libertad y Paz», fotografías de la maqueta y del proceso: imágenes facilitadas por la fundación.</p></details>
-        </div>
-      </footer>
+      <FooterCiudadanos />
       </BienvenidaCiudadanos>
     </div>
   );
