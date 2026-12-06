@@ -4,6 +4,10 @@ logo-encuentro.png: identidad aprobada por la presidencia, creada en esta sesion
 escultura-noche.png y escultura-frontal.png: referencias aportadas por Ricky de
 la obra propuesta Libertad y Paz, de Milagro Camacho C. No son fotos de una
 obra instalada ni evidencia de un proyecto terminado.
+milagro-camacho-maqueta.png: foto de Milagro Camacho C. trabajando en la maqueta,
+aportada por Ricky para esta landing.
+escultura-posterior.png: vista posterior de la maqueta, identificada por Ricky.
+La persona que aparece en esa foto no se identifica en la pagina.
 
 caracas-avila.jpg
 Titulo: Caracas skyline and Avila mountain from my penthouse
@@ -24,3 +28,5 @@ Fotografia de contexto geografico. No representa una actividad de la fundacion.
 
 Fuentes: Lora y Source Sans 3, SIL Open Font License 1.1.
 Ver Lora-OFL.txt y SourceSans3-OFL.txt en esta carpeta.
+
+archivo-encuentro-rumania.png: recorte de prensa del archivo de Milagro Camacho, facilitado por Ricky. El pie identifica a Milagro junto al embajador de Rumania; fecha, medio y nombre del diplomático no confirmados en el recorte.

@@ -22,15 +22,33 @@ describe('landing Ciudadanos del Mundo', () => {
     expect(screen.queryByRole('link', { name: /donar/i })).not.toBeInTheDocument();
   });
 
-  it('permite elegir la vista principal y conserva la descripcion de render', () => {
+  it('abre la carta completa despues de la obra y devuelve el foco al cerrarla', () => {
     render(<_PlantillaCiudadanos />);
-    const frontal = screen.getByRole('button', { name: 'Vista frontal' });
-    expect(screen.getByRole('button', { name: 'Vista nocturna' })).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.click(frontal);
-    expect(frontal).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'Vista nocturna' })).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByText('Vista principal: vista frontal.')).toBeInTheDocument();
-    expect(screen.getByText(/No es una fotografía de una obra instalada/)).toBeInTheDocument();
+    const abrir = screen.getByRole('button', { name: 'Leer la intención artística' });
+    const carta = document.querySelector('.cdm-carta');
+    // jsdom no implementa los metodos del dialog nativo.
+    carta.showModal = vi.fn(() => carta.setAttribute('open', ''));
+    carta.close = vi.fn(() => {
+      carta.removeAttribute('open');
+      fireEvent(carta, new Event('close'));
+    });
+    abrir.focus();
+    fireEvent.click(abrir);
+    expect(carta.showModal).toHaveBeenCalledOnce();
+    expect(screen.getByRole('dialog', { name: 'Libertad y Paz' })).toBeVisible();
+    expect(carta.querySelectorAll('.cdm-carta__texto p')).toHaveLength(6);
+    expect(within(carta).getByText(/Hay momentos en la vida de una creadora/)).toBeInTheDocument();
+    expect(within(carta).queryByText(/Maduro/)).not.toBeInTheDocument();
+    fireEvent(carta, new Event('cancel', { cancelable: true }));
+    expect(carta.close).toHaveBeenCalledOnce();
+    expect(carta).not.toHaveAttribute('open');
+    expect(abrir).toHaveFocus();
+    expect(screen.queryByRole('button', { name: /Vista frontal|Vista nocturna|Vista posterior/ })).not.toBeInTheDocument();
+    const nota = document.querySelector('.cdm-proyecto__nota');
+    const foto = document.querySelector('.cdm-proceso');
+    expect(document.querySelector('.cdm-proyecto__estudio').compareDocumentPosition(nota)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(nota.compareDocumentPosition(foto)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(foto.compareDocumentPosition(document.querySelector('.cdm-simbolos'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('prepara un correo real con el interes elegido sin fingir un envio', () => {
@@ -54,6 +72,9 @@ describe('landing Ciudadanos del Mundo', () => {
 
   it('expone contactos y creditos sin inventar redes o sedes', () => {
     render(<_PlantillaCiudadanos />);
+    const archivo = within(document.getElementById('nosotros'));
+    expect(archivo.getByRole('heading', { name: 'Un encuentro con Rumania' })).toBeInTheDocument();
+    expect(archivo.getByRole('link', { name: /Abrir el recorte completo/ })).toHaveAttribute('target', '_blank');
     const contacto = within(document.getElementById('contacto'));
     expect(contacto.getByRole('link', { name: 'f.ciudadmundo@gmail.com' })).toHaveAttribute('href', 'mailto:f.ciudadmundo@gmail.com');
     expect(contacto.getByRole('link', { name: /Conversar por WhatsApp/ })).toHaveAttribute('href', 'https://wa.me/584143001727');

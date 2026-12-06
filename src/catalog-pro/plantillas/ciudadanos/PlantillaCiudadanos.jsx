@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { applyTenantHead } from '../../../lib/tenantHead';
+import { lazyReload } from '../../../lib/lazyReload';
 import { FUNDACION, INTENCION, INTERESES, VISION, enlaceColaboracion } from './contenido';
 import logo from './assets/logo-encuentro.png';
 import firmaLateral from './assets/logo-encuentro-lateral.png';
-import noche from './assets/escultura-noche.png';
-import frontal from './assets/escultura-frontal.png';
+import proceso from './assets/milagro-camacho-maqueta.png';
+import archivo from './assets/archivo-encuentro-rumania.png';
 import caracas from './assets/caracas-avila.jpg';
 import margarita from './assets/margarita-playa.jpg';
 import './ciudadanos.css';
+
+const Escultura3D = lazyReload(() => import('./escultura3d/Escultura3D'));
 
 const NAV = [
   { id: 'nosotros', nombre: 'La fundación' },
@@ -15,18 +18,20 @@ const NAV = [
   { id: 'participa', nombre: 'Participa' },
 ];
 
-const VISTAS = [
-  { id: 'noche', nombre: 'Vista nocturna', src: noche, alt: 'Render nocturno de la propuesta artística Libertad y Paz, con una figura que alza una rama de olivo y rompe cadenas.', pie: 'Visualización nocturna de la propuesta artística. No es una fotografía de una obra instalada.' },
-  { id: 'frontal', nombre: 'Vista frontal', src: frontal, alt: 'Vista frontal de la propuesta de escultura Libertad y Paz, de Milagro Camacho.', pie: 'Vista frontal del proyecto escultórico de Milagro Camacho, 2026.' },
-];
-
 export default function PlantillaCiudadanos() {
   const [menu, setMenu] = useState(false);
-  const [vista, setVista] = useState('noche');
   const [interes, setInteres] = useState(INTERESES[0].id);
   const header = useRef(null);
   const menuBtn = useRef(null);
+  const carta = useRef(null);
+  const cartaBtn = useRef(null);
   const root = useRef(null);
+
+  const abrirIntencion = () => {
+    carta.current.showModal();
+    carta.current.querySelector('.cdm-carta__cuerpo').scrollTop = 0;
+  };
+  const cerrarIntencion = () => carta.current.close();
 
   useEffect(() => {
     const tituloAnterior = document.title;
@@ -115,38 +120,77 @@ export default function PlantillaCiudadanos() {
               <p className="cdm-reveal">Con Milagro Camacho C., escultora y presidenta de la fundación, impulsamos una visión que une turismo, intercambio cultural y creación artística. La libertad y la paz son el horizonte que compartimos.</p>
             </div>
           </div>
+          <div className="cdm-wrap cdm-archivo">
+            <figure className="cdm-reveal">
+              <a href={archivo} target="_blank" rel="noopener noreferrer" aria-label="Abrir el recorte histórico completo en una pestaña nueva"><img src={archivo} alt="Vista parcial de un recorte sobre un traje típico rumano, con fotografías de un encuentro cultural." width="720" height="1280" loading="lazy" /></a>
+              <figcaption>Archivo proporcionado por la fundación.</figcaption>
+            </figure>
+            <div className="cdm-reveal">
+              <h3>Un encuentro con Rumania</h3>
+              <p>Este recorte recoge la entrega de un traje típico rumano. Su pie de foto menciona a Milagro Camacho en compañía del embajador rumano.</p>
+              <a className="cdm-carta-link" href={archivo} target="_blank" rel="noopener noreferrer"><span>Abrir el recorte completo</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19 19 5M5 5h14v14" /></svg></a>
+            </div>
+          </div>
         </section>
 
         <section className="cdm-proyecto cdm-section" id="proyectos" aria-labelledby="cdm-proyecto-titulo">
           <div className="cdm-wrap">
-            <div className="cdm-editorial cdm-proyecto__apertura">
-              <p className="cdm-proyecto__contexto cdm-reveal">Caracas · Proyecto en desarrollo<br />Milagro Camacho C. · 2026</p>
-              <div>
-                <h2 id="cdm-proyecto-titulo" className="cdm-reveal">Libertad y <em>Paz</em></h2>
-                <p className="cdm-lead cdm-reveal">Una obra para el encuentro.</p>
-                <p className="cdm-reveal">Una silueta se eleva con una rama de olivo y rompe sus cadenas. A sus pies, un reloj guarda la memoria del tiempo. Esta propuesta de escultura en bronce nace para dejar un testimonio de libertad y paz en Caracas.</p>
+            <div className="cdm-proyecto__apertura">
+              <h2 id="cdm-proyecto-titulo" className="cdm-reveal">Libertad y <em>Paz</em></h2>
+              <div className="cdm-editorial cdm-proyecto__presentacion">
+                <div className="cdm-proyecto__autoria cdm-reveal">
+                  <p>Una obra de <strong>Milagro Camacho C.</strong><br />Escultora y presidenta de la fundación.</p>
+                  <p className="cdm-proyecto__contexto">Caracas · Proyecto en desarrollo · 2026</p>
+                </div>
+                <div>
+                  <p className="cdm-lead cdm-reveal">Una obra para el encuentro.</p>
+                  <p className="cdm-reveal">Una silueta alza una rama de olivo y rompe sus cadenas. Sobre un reloj que guarda la memoria del tiempo, la propuesta en bronce une libertad y paz.</p>
+                </div>
               </div>
             </div>
-            <div className="cdm-gallery cdm-reveal" aria-label="Propuesta artística de la escultura">
-              <div className="cdm-gallery__controles" role="group" aria-label="Elegir vista principal">
-                {VISTAS.map((item) => <button type="button" key={item.id} aria-pressed={vista === item.id} onClick={() => setVista(item.id)}>{item.nombre}</button>)}
-              </div>
-              <div className="cdm-gallery__frames">
-                {VISTAS.map((item) => (
-                  <figure key={item.id} className={vista === item.id ? 'cdm-gallery__frame cdm-gallery__frame--principal' : 'cdm-gallery__frame'}>
-                    <img src={item.src} alt={item.alt} width="478" height="1024" loading="lazy" />
-                    <figcaption>{item.pie}</figcaption>
-                  </figure>
-                ))}
-              </div>
-              <p className="cdm-gallery__estado" aria-live="polite">Vista principal: {VISTAS.find((item) => item.id === vista).nombre.toLowerCase()}.</p>
+            <div className="cdm-proyecto__estudio">
+              <Suspense fallback={<p className="cdm-proyecto__carga" role="status">Preparando la vista de la obra…</p>}>
+                <Escultura3D />
+              </Suspense>
+              <p className="cdm-proyecto__interpretacion">Estudio conceptual de levitación magnética e iluminación nocturna.</p>
             </div>
-            <div className="cdm-editorial cdm-proyecto__nota">
-              <blockquote className="cdm-reveal">«El tiempo es testigo; la libertad y la paz, nuestro legado.»<cite>Milagro Camacho C.</cite></blockquote>
-              <details className="cdm-intencion cdm-reveal">
-                <summary>Leer la intención artística</summary>
-                <div>{INTENCION.map((parrafo) => <p key={parrafo.slice(0, 45)}>{parrafo}</p>)}<p className="cdm-firma">Milagro Camacho C.<br />Escultora y presidenta de la fundación</p></div>
-              </details>
+          </div>
+          <div className="cdm-proyecto__papel">
+            <div className="cdm-wrap">
+            <div className="cdm-proyecto__nota">
+              <blockquote className="cdm-reveal">«El tiempo es testigo; la <em>libertad y la paz</em>, nuestro legado.»<cite>Milagro Camacho C.</cite></blockquote>
+              <div className="cdm-proyecto__lectura cdm-reveal">
+                <button type="button" className="cdm-carta-link" ref={cartaBtn} onClick={abrirIntencion}><span>Leer la intención artística</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19 19 5M5 5h14v14" /></svg></button>
+              </div>
+            </div>
+            <div className="cdm-proceso">
+              <figure className="cdm-proceso__foto cdm-reveal">
+                <img src={proceso} alt="Milagro Camacho C. trabaja con sus manos en la maqueta de Libertad y Paz." width="960" height="540" loading="lazy" />
+                <figcaption>Milagro Camacho C., durante el proceso de creación de la maqueta.</figcaption>
+              </figure>
+              <div className="cdm-proceso__autora cdm-reveal">
+                <h3>La obra toma forma</h3>
+                <p>Milagro Camacho C., escultora y presidenta de la fundación, busca dejar un testimonio de libertad y paz para Caracas y para el mundo.</p>
+              </div>
+            </div>
+            </div>
+          </div>
+          <div className="cdm-proyecto__significados">
+            <div className="cdm-wrap">
+            <dl className="cdm-simbolos">
+              <div className="cdm-reveal"><dt>La libertad</dt><dd>La silueta se eleva y rompe sus ataduras: un espacio para ser y crecer.</dd></div>
+              <div className="cdm-reveal"><dt>La paz</dt><dd>La rama de olivo expresa la armonía que sostiene la vida en comunidad.</dd></div>
+              <div className="cdm-reveal"><dt>La memoria</dt><dd>El reloj guarda la memoria del tiempo y se detiene a las 5:21 a. m.: la hora de Venezuela del anuncio de la captura de Nicolás Maduro, el 3 de enero de 2026. Para la fundación, simboliza el cierre de una etapa y la mirada hacia el futuro del país.<a className="cdm-simbolos__fuente" href="https://www.cftc.gov/media/13761/EnfGannonKenVanDykeComplaint042326/download" target="_blank" rel="noopener noreferrer">Referencia documental del anuncio</a></dd></div>
+            </dl>
+            <dialog className="cdm-carta" ref={carta} aria-labelledby="cdm-carta-titulo" aria-describedby="cdm-carta-intro" onCancel={(event) => { event.preventDefault(); cerrarIntencion(); }} onClose={() => cartaBtn.current?.focus()}>
+              <div className="cdm-carta__barra"><button type="button" className="cdm-carta__cerrar" aria-label="Cerrar carta" onClick={cerrarIntencion}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg></button></div>
+              <div className="cdm-carta__cuerpo">
+              <h2 id="cdm-carta-titulo">Libertad y <em>Paz</em></h2>
+              <p id="cdm-carta-intro" className="cdm-carta__intro">Nota de intención artística de Milagro Camacho C.</p>
+              <div className="cdm-carta__texto">{INTENCION.map((parrafo) => <p key={parrafo.slice(0, 45)}>{parrafo}</p>)}</div>
+              <p className="cdm-carta__firma">Milagro Camacho C.<br /><span>Escultora y presidenta de la Fundación Ciudadanos del Mundo</span></p>
+              </div>
+            </dialog>
             </div>
           </div>
         </section>
@@ -200,7 +244,7 @@ export default function PlantillaCiudadanos() {
           <div className="cdm-footer__superior"><p>Fundación sin fines de lucro<br />Venezuela · Desde 2003</p><a href="#inicio">Volver al inicio ↑</a></div>
           <p className="cdm-footer__nombre">Ciudadanos<br /><em>del</em> Mundo</p>
           <div className="cdm-footer__legal"><p>RIF {FUNDACION.rif}</p><p>Creado por <a href="https://divianco.app" target="_blank" rel="noopener noreferrer">Divianco</a></p></div>
-          <details className="cdm-creditos"><summary>Créditos de imágenes</summary><p>Caracas y Ávila: <a href="https://commons.wikimedia.org/wiki/File:Caracas_skyline_and_Avila_mountain_from_my_penthouse.JPG" target="_blank" rel="noopener noreferrer">Flauta</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. Playa El Agua: <a href="https://commons.wikimedia.org/wiki/File:Playa_El_Agua_con_banistas_a_lo_lejos.jpg" target="_blank" rel="noopener noreferrer">Wilfredo Rodríguez</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a>. Paisajes de contexto; no representan actividades de la fundación. Propuesta artística «Libertad y Paz»: imágenes facilitadas por la fundación.</p></details>
+          <details className="cdm-creditos"><summary>Créditos de imágenes</summary><p>Caracas y Ávila: <a href="https://commons.wikimedia.org/wiki/File:Caracas_skyline_and_Avila_mountain_from_my_penthouse.JPG" target="_blank" rel="noopener noreferrer">Flauta</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. Playa El Agua: <a href="https://commons.wikimedia.org/wiki/File:Playa_El_Agua_con_banistas_a_lo_lejos.jpg" target="_blank" rel="noopener noreferrer">Wilfredo Rodríguez</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a>. Paisajes de contexto; no representan actividades de la fundación. Propuesta artística «Libertad y Paz», fotografías de la maqueta y del proceso: imágenes facilitadas por la fundación.</p></details>
         </div>
       </footer>
     </div>

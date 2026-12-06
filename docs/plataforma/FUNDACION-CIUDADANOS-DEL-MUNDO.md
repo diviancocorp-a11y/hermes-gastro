@@ -11,3 +11,13 @@ El sitio presenta el proyecto de escultura «Libertad y Paz». Sus imágenes est
 La autoridad visual es el [manual de marca](https://drive.google.com/file/d/1fWJKe_zOs7BJI-t_Fnyhu7twdIsHFSOq/view).
 
 La firma tipográfica sigue el manual v1.5: Source Sans 3 predomina en títulos, subtítulos, textos y controles. Lora cursiva se reserva para el cierre breve de los títulos principales y la palabra «del» en el nombre del pie. El logo aprobado conserva su dibujo original.
+
+La sección Libertad y Paz atribuye la obra a Milagro Camacho C., escultora y presidenta, y reúne su intención artística, la fotografía del proceso de la maqueta y su vista posterior. El estudio 3D es una reconstrucción interpretativa a partir de estas referencias, con geometría procedural; no es un escaneo ni un levantamiento de precisión. El motor Three y el GLB se cargan automáticamente al entrar en pantalla, sin tomar el foco, y se liberan al salir de la página. Las fotografías siguen disponibles si WebGL falla.
+
+El reloj queda detenido a las 05:21, hora de Caracas del anuncio público del 3 de enero de 2026 sobre la captura de Nicolás Maduro (04:21 EST). Referencia: CFTC, demanda 26-cv-3369, párrafo 32, página 9: https://www.cftc.gov/media/13761/EnfGannonKenVanDykeComplaint042326/download. Es la hora documentada del anuncio, no la hora exacta de la detención; el significado de cierre de etapa y futuro fue indicado por Ricky. No se altera con ello la carta original de Milagro.
+
+Refinado en Blender 5.3: asset GLB con fundición de bronce, variación de pátina y rugosidad, normales y manecillas fijadas a las 05:21. El fondo del visor es transparente y su ancho máximo es 490 px; los gestos verticales y la rueda desplazan la página, mientras el arrastre horizontal gira la obra. La intención artística se lee en una carta mediante dialog nativo con retorno de foco. No hay galería ni botones de inicio o controles del visor.
+
+Dirección vigente de Ricky: cabeza suspendida mediante levitación magnética, con separación visible y sin mapa en su superficie. El visor representa el concepto artístico, sin documentar una prueba física del mecanismo. La medalla conserva el tamaño y tipografía originales, con inscripción más oscura. La sección alterna campos de color y el acceso a la carta se integra como enlace editorial.
+
+Archivo cultural: recorte de prensa aportado por Ricky sobre un traje típico rumano y una fotografía cuyo pie identifica a Milagro Camacho junto al embajador de Rumania. No se asignan fecha, medio ni nombre del diplomático, que no quedan confirmados en el recorte.
