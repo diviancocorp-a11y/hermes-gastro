@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { SERVICIOS } from "./contenido";
 import { OPCION_FAUSTO, OPCION_OTRO, armarTexto, urlWhatsapp } from "./gspContactoUtil";
 import "./gsp-contacto-embudo.css";
+import "./gsp-contacto-apertura.css";
 
 const MOTIVOS = {
   cotizacion: "Cotizar un servicio",
@@ -62,42 +63,75 @@ export default function GspContacto({ numero, servicioInicial = "", titulo = "Co
     const panel = apertura.current;
     const seccion = panel?.parentElement;
     const reducido = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    if (!revelar || quieto || reducido?.matches || !panel?.animate) return undefined;
-    const animacion = panel.animate([
-      { clipPath: "inset(50% 0 50% 0)" },
-      { clipPath: "inset(0% 0 0% 0)" },
-    ], { duration: 1000, fill: "both" });
-    animacion.pause();
-    let abierto = false;
+    if (!revelar || quieto || reducido?.matches || !panel?.animate || !window.ResizeObserver) return undefined;
+    let altoPanel = 0;
+    let altura;
+    let contenido;
     let cuadro = 0;
-    const abrir = () => {
-      abierto = true;
-      animacion.currentTime = 1000;
+    let interaccion = false;
+    let accesoDirecto = window.location.hash === "#contacto";
+    const aplicar = (progreso) => {
+      altura.currentTime = progreso * 1000;
+      contenido.currentTime = progreso * 1000;
     };
-    abrirPanel.current = abrir;
     const medir = () => {
       cuadro = 0;
-      if (abierto) return;
-      if (window.location.hash === "#contacto" || reducido?.matches) { abrir(); return; }
-      const alto = window.innerHeight;
-      const progreso = Math.min(1, Math.max(0, (alto * 0.95 - seccion.getBoundingClientRect().top) / (alto * 0.55)));
-      animacion.currentTime = progreso * 1000;
-      if (progreso === 1) abrir();
+      const alto = panel.getBoundingClientRect().height;
+      if (!alto) return;
+      if (alto !== altoPanel) {
+        altoPanel = alto;
+        altura?.cancel();
+        contenido?.cancel();
+        altura = seccion.animate([{ height: "0px" }, { height: `${alto}px` }], { duration: 1000, fill: "both" });
+        contenido = panel.animate([{ transform: `translateY(${-alto / 2}px)` }, { transform: "translateY(0px)" }], { duration: 1000, fill: "both" });
+        altura.pause();
+        contenido.pause();
+        seccion.dataset.apertura = "activa";
+      }
+      const directo = accesoDirecto || interaccion || reducido?.matches;
+      const centro = window.innerHeight * 0.52;
+      const progreso = directo ? 1 : Math.min(1, Math.max(0, (centro - seccion.getBoundingClientRect().top) / (altoPanel / 2)));
+      aplicar(progreso);
     };
-    const actualizar = () => { if (!cuadro && !abierto) cuadro = requestAnimationFrame(medir); };
+    const actualizar = () => { if (!cuadro) cuadro = requestAnimationFrame(medir); };
+    const alScroll = () => {
+      if (seccion.getBoundingClientRect().top > window.innerHeight * 0.52 - altoPanel / 2) accesoDirecto = false;
+      actualizar();
+    };
+    const alAncla = () => { accesoDirecto = window.location.hash === "#contacto"; actualizar(); };
+    const abrir = (e) => {
+      accesoDirecto = true;
+      interaccion = Boolean(e?.target?.closest("input, select, textarea, button, form"));
+      if (altura) aplicar(1);
+    };
+    const alSalir = (e) => {
+      if (seccion.contains(e.target)) return;
+      interaccion = false;
+      actualizar();
+    };
+    abrirPanel.current = abrir;
+    const observador = new window.ResizeObserver(actualizar);
+    observador.observe(panel);
     medir();
-    window.addEventListener("scroll", actualizar, { passive: true });
+    window.addEventListener("scroll", alScroll, { passive: true });
     window.addEventListener("resize", actualizar);
-    window.addEventListener("hashchange", medir);
-    reducido?.addEventListener?.("change", medir);
+    window.addEventListener("hashchange", alAncla);
+    document.addEventListener("focusin", alSalir);
+    document.addEventListener("pointerdown", alSalir);
+    reducido?.addEventListener?.("change", actualizar);
     return () => {
       cancelAnimationFrame(cuadro);
-      animacion.cancel();
+      observador.disconnect();
+      altura?.cancel();
+      contenido?.cancel();
+      delete seccion.dataset.apertura;
       abrirPanel.current = () => {};
-      window.removeEventListener("scroll", actualizar);
+      window.removeEventListener("scroll", alScroll);
       window.removeEventListener("resize", actualizar);
-      window.removeEventListener("hashchange", medir);
-      reducido?.removeEventListener?.("change", medir);
+      window.removeEventListener("hashchange", alAncla);
+      document.removeEventListener("focusin", alSalir);
+      document.removeEventListener("pointerdown", alSalir);
+      reducido?.removeEventListener?.("change", actualizar);
     };
   }, [revelar, quieto]);
   const timer = useRef(null);
@@ -194,7 +228,7 @@ export default function GspContacto({ numero, servicioInicial = "", titulo = "Co
     : paso === 2 ? PROYECTOS[motivo] : ["Datos de contacto", "¿Cómo te contactamos?"];
 
   return (
-    <section className={revelar ? "cp-root gsp-contacto gsp-contacto-embudo gsp-contacto--apertura" : "cp-root gsp-contacto gsp-contacto-embudo"} id="contacto" aria-labelledby="contacto-h" onFocusCapture={() => abrirPanel.current()} onPointerDownCapture={() => abrirPanel.current()}>
+    <section className={revelar ? "cp-root gsp-contacto gsp-contacto-embudo gsp-contacto--apertura" : "cp-root gsp-contacto gsp-contacto-embudo"} id="contacto" aria-labelledby="contacto-h" onFocusCapture={(e) => abrirPanel.current(e)} onPointerDownCapture={(e) => abrirPanel.current(e)}>
       <div className="gsp-contacto__apertura" ref={apertura}>
       <div className="gsp-wrap gsp-contacto-layout">
         <div className="gsp-contacto__datos">

@@ -1,0 +1,13 @@
+/* La unión caso/pie no reserva espacio antes de que el panel se abra. */
+.plantilla-gsp .gsp-contacto--apertura[data-apertura="activa"] {
+  overflow: clip;
+  overflow-anchor: none;
+}
+
+.plantilla-gsp:has(.gsp-contacto--apertura[data-apertura="activa"]) {
+  overflow-anchor: none;
+}
+
+.plantilla-gsp .gsp-contacto--apertura > .gsp-contacto__apertura {
+  display: flow-root;
+}

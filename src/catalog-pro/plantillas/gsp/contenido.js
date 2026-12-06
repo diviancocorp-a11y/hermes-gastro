@@ -11,8 +11,9 @@
 // - Proveedores (Parveen / ACT): no se nombran. Precios y orden de compra: nunca.
 // - Contacto: sale de la ultima lamina de la presentacion. A CONFIRMAR antes de
 //   publicar (ver PENDIENTES_DE_CONFIRMAR).
-// - Las descripciones de servicio son texto propuesto por Divianco: GSP las
-//   tiene que revisar. Solo dicen que es el servicio, sin cifras ni promesas.
+// - Fichas ampliadas el 6/dic/2026 con las presentaciones entregadas por GSP.
+//   Las fuentes se indican junto a cada ficha. No se extrapolan resultados de
+//   pruebas, presiones ambiguas ni especificaciones de otros equipos.
 
 export const EMPRESA = {
   nombre: "GSP Tecnole",
@@ -35,6 +36,11 @@ export const SERVICIOS = [
       "Reparación de cabillas de succión de sistemas de bombeo, para devolverlas a operación y evitar reemplazos innecesarios.",
       "Coordinamos la evaluación de las piezas y la entrega según el plan de trabajo de la operadora.",
     ],
+    // Brief vigente; las nuevas presentaciones no describen este servicio.
+    ficha: [
+      { titulo: "Alcance del servicio", puntos: ["Evaluación de las cabillas de succión recibidas.", "Coordinación de la reparación y de la entrega con la operadora."] },
+      { titulo: "Información para evaluar el trabajo", puntos: ["Identificación y cantidad de las piezas.", "Condición observada y antecedentes de operación.", "Plan de trabajo y fecha requerida de entrega."] },
+    ],
     imagen: "campo-maniobra",
   },
   {
@@ -44,6 +50,12 @@ export const SERVICIOS = [
     detalle: [
       "Suministro de sensores de fondo para el monitoreo de las condiciones del pozo.",
       "Acompañamos la selección del sensor según el método de producción y las condiciones del pozo.",
+    ],
+    // PRESENTA. GSP SENSORES.pptx, diapositivas 2–4.
+    ficha: [
+      { titulo: "Alcance del servicio", puntos: ["Suministro de sensores de fondo y porta sensores.", "Instalación, desinstalación y recuperación de sistemas de sensores de fondo.", "Monitoreo de pozos activos y labores de reparación de sensores con taladro."] },
+      { titulo: "Accesorios y conexión", parrafos: ["La oferta presentada por GSP incluye kits para línea Tec line, porta sensores y conectores para el sistema de fondo. La selección se define con la configuración del pozo y sus conexiones."] },
+      { titulo: "Información para seleccionar el sistema", puntos: ["Configuración del equipo de fondo y método de producción.", "Condiciones de operación y necesidades de monitoreo.", "Conexiones y accesorios existentes, y alcance de la intervención."] },
     ],
     imagen: "campo-manometro",
   },
@@ -55,7 +67,16 @@ export const SERVICIOS = [
       "Separador de gas dinámico para retirar el gas libre antes de la entrada de la bomba de fondo.",
       "Menos gas en la bomba significa una operación más estable del sistema de levantamiento.",
     ],
+    // PRESENTA. SEPARADORES.pptx, diapositivas 2 y 7. Los resultados de la
+    // diapositiva 6 pertenecen a pruebas específicas y no son una garantía.
+    ficha: [
+      { titulo: "Cómo separa el gas", parrafos: ["El equipo dispone de un tubo exterior con ranuras laterales en su parte superior y un tubo interior concéntrico. El cambio de dirección del fluido crea una zona de separación antes de la entrada de la bomba.", "El líquido ingresa por el tubo de menor diámetro y el gas sale por las ranuras laterales. La separación aprovecha la gravedad y la diferencia de densidad entre las fases."] },
+      { titulo: "Aplicación en el pozo", puntos: ["Separación de gas libre antes de que alcance la bomba de fondo.", "Operación de sistemas BCP en pozos con presencia elevada de gas.", "Conexión superior con rosca LTC, según la conexión de la tubería de producción."] },
+      { titulo: "Condiciones de selección", parrafos: ["La capacidad de manejo de fluidos depende del diseño del separador, de las propiedades del fluido y de la presión de entrada de la bomba. GSP evalúa estas condiciones para definir la configuración de la aplicación."] },
+    ],
     imagen: "campo-linea",
+    imagenTecnica: "separadores-presentacion",
+    imagenTecnicaPie: "Equipos presentados por GSP Tecnole",
   },
   {
     slug: "instalacion-de-bomba-bcp",
@@ -64,6 +85,13 @@ export const SERVICIOS = [
     detalle: [
       "Instalación de sistemas de bombeo de cavidad progresiva (BCP) en el pozo.",
       "Planificamos la instalación con la operadora para reducir el tiempo de pozo parado.",
+    ],
+    // PRESENTA. GSP SENSORES.pptx, diapositivas 3 y 5; PRESENTA.
+    // SEPARADORES.pptx, diapositiva 7 para la aplicación con gas.
+    ficha: [
+      { titulo: "Alcance de la intervención", puntos: ["Instalación de equipos de bombeo de cavidad progresiva en fondo de pozo.", "Desinstalación de equipos BCP dentro del alcance de la intervención acordada con la operadora."] },
+      { titulo: "Presencia de gas en la producción", parrafos: ["En pozos con volúmenes elevados de gas puede evaluarse la separación de gas antes de la bomba. El separador dinámico presentado por GSP está orientado a favorecer una operación estable de la BCP bajo estas condiciones."] },
+      { titulo: "Información para planificar", puntos: ["Configuración del sistema de fondo y del equipo a instalar o retirar.", "Condiciones del pozo y presencia de gas en los fluidos producidos.", "Programa de intervención y coordinación operativa."] },
     ],
     imagen: "campo-cabezal",
   },
@@ -74,6 +102,13 @@ export const SERVICIOS = [
     detalle: [
       "Suministro de mandriles y válvulas de gas lift para pozos con levantamiento artificial por gas.",
       "Válvulas de 1\" en acero inoxidable 316L, fabricadas según API 19G2, con latch BK-2 según API 19G3.",
+    ],
+    // PRESENTA. GAS LIFT actualizada.pptx, diapositivas 2 y 5.
+    // Las especificaciones de la descripción original se conservan del brief.
+    ficha: [
+      { titulo: "Equipos y soporte de ingeniería", puntos: ["Suministro y reparación de válvulas y mandriles para levantamiento artificial por gas.", "Soporte técnico en diseño, diagnóstico y operación de pozos gas lift.", "Medición, calibración e inserción de válvulas según el trabajo requerido."] },
+      { titulo: "Trabajo en campo", puntos: ["Monitoreo, ajuste y arranque de pozos.", "Ajuste y balance de gas, medición de niveles de fluido y diagnóstico de fallas.", "Soporte técnico de operadores durante las actividades de campo."] },
+      { titulo: "Definición de la configuración", parrafos: ["El suministro y la intervención se coordinan según el diseño de levantamiento, el tipo de válvula y mandril y las condiciones del pozo. El alcance técnico se define para cada aplicación."] },
     ],
     imagen: "campo-carta",
   },

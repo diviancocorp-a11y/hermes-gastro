@@ -9,7 +9,7 @@ const pausa = () => screen.getByRole('button', { name: 'Pausar animaciones' });
 const elegirServicio = (s) => {
   const catalogo = within(document.getElementById('servicios'));
   fireEvent.click(catalogo.getByRole('tab', { name: s.titulo }));
-  return catalogo.getByRole('link', { name: s.titulo });
+  return catalogo.getByRole('link', { name: s.titulo, exact: true });
 };
 
 
@@ -184,6 +184,31 @@ describe('plantilla gsp: ficha Fausto', () => {
 });
 
 describe('plantilla gsp: detalle', () => {
+  it.each(SERVICIOS)('abre la ficha de $titulo antes de ofrecer el contacto preseleccionado', (s) => {
+    pintar();
+    elegirServicio(s);
+    const catalogo = within(document.getElementById('servicios'));
+    expect(catalogo.getByRole('link', { name: `Ver ficha técnica de ${s.titulo}`, exact: true }).getAttribute('href')).toBe(`/?servicio=${s.slug}`);
+    fireEvent.click(catalogo.getByRole('link', { name: 'Ver ficha técnica', exact: true }));
+    expect(window.location.search).toBe(`?servicio=${s.slug}`);
+    expect(window.location.hash).toBe('');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(s.titulo);
+    const ficha = within(document.querySelector('.gsp-servicio-ficha'));
+    expect(ficha.getAllByRole('heading', { level: 2 }).length).toBeGreaterThanOrEqual(2);
+    fireEvent.click(screen.getByRole('link', { name: 'Contactar por este servicio', exact: true }));
+    expect(window.location.hash).toBe('#contacto');
+    expect(document.activeElement.id).toBe('contacto-h');
+    expect(screen.getByLabelText('Servicio de interés').value).toBe(s.titulo);
+  });
+
+  it('explica el principio de separación y condiciona la selección a la aplicación', () => {
+    window.history.replaceState({}, '', '/?servicio=separador-de-gas-dinamico');
+    pintar();
+    expect(screen.getByRole('heading', { name: 'Cómo separa el gas' })).toBeTruthy();
+    expect(screen.getByText(/tubo interior concéntrico/)).toBeTruthy();
+    expect(screen.getByText(/La capacidad de manejo de fluidos depende del diseño/)).toBeTruthy();
+  });
+
   it('con ?servicio=<slug> muestra el detalle, y el clic navega con pushState y atras vuelve', () => {
     pintar();
     const s = SERVICIOS[2];
@@ -287,24 +312,27 @@ describe('plantilla gsp: formulario de contacto', () => {
   it('conserva el paso y los datos al volver y avanzar por el historial', () => {
     pintar();
     elegirServicio(SERVICIOS[1]);
-    fireEvent.click(screen.getByRole('link', { name: 'Consultar este servicio' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Ver ficha técnica', exact: true }));
+    fireEvent.click(screen.getByRole('link', { name: 'Contactar por este servicio', exact: true }));
     continuar();
     completarContacto();
     const volverA = (url) => act(() => {
       window.history.replaceState({}, '', url);
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
-    volverA('/#servicios');
-    volverA('/?interes=sensores-de-fondo#contacto');
+    volverA('/?servicio=sensores-de-fondo');
+    volverA('/?servicio=sensores-de-fondo&interes=sensores-de-fondo#contacto');
     expect(screen.getByLabelText('Nombre').value).toBe('Ana Pérez');
     expect(screen.getByLabelText('Correo').value).toBe('ana@example.com');
   });
 
-  it('preselecciona el servicio al consultar desde el catálogo', () => {
+  it('preselecciona el servicio al consultar desde su ficha', () => {
     pintar();
     elegirServicio(SERVICIOS[1]);
-    fireEvent.click(screen.getByRole('link', { name: 'Consultar este servicio' }));
-    expect(window.location.search).toBe("?interes=" + SERVICIOS[1].slug);
+    fireEvent.click(screen.getByRole('link', { name: 'Ver ficha técnica', exact: true }));
+    expect(window.location.hash).toBe('');
+    fireEvent.click(screen.getByRole('link', { name: 'Contactar por este servicio', exact: true }));
+    expect(new URLSearchParams(window.location.search).get('interes')).toBe(SERVICIOS[1].slug);
     expect(screen.getByLabelText('Servicio de interés').value).toBe(SERVICIOS[1].titulo);
   });
 });
