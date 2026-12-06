@@ -28,6 +28,34 @@ export default function PlantillaCiudadanos() {
   const cartaBtn = useRef(null);
   const root = useRef(null);
 
+  useEffect(() => {
+    const pagina = root.current;
+    let frame = 0;
+    const medir = () => {
+      frame = 0;
+      const alto = header.current.getBoundingClientRect().height;
+      pagina.style.setProperty('--cdm-header-height', `${alto}px`);
+      const recorrido = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const progreso = recorrido ? Math.min(1, Math.max(0, window.scrollY / recorrido)) : 0;
+      pagina.style.setProperty('--cdm-reading-progress', String(progreso));
+    };
+    const programar = () => {
+      if (!frame) frame = window.requestAnimationFrame(medir);
+    };
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(programar);
+    observer?.observe(pagina);
+    observer?.observe(header.current);
+    window.addEventListener('scroll', programar, { passive: true });
+    window.addEventListener('resize', programar);
+    programar();
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', programar);
+      window.removeEventListener('resize', programar);
+      observer?.disconnect();
+    };
+  }, []);
+
   const abrirIntencion = () => {
     carta.current.showModal();
     carta.current.querySelector('.cdm-carta__cuerpo').scrollTop = 0;
@@ -95,12 +123,13 @@ export default function PlantillaCiudadanos() {
           {NAV.map((item) => <a key={item.id} href={`#${item.id}`} onClick={() => setMenu(false)}>{item.nombre}</a>)}
           <a className="cdm-button" href="#contacto" onClick={() => setMenu(false)}>Conversemos</a>
         </nav>
+        <span className="cdm-lectura" aria-hidden="true" />
       </header>
 
       <div id="cdm-contenido" tabIndex={-1}>
         <section className="cdm-hero" id="inicio" aria-labelledby="cdm-titulo">
           <figure className="cdm-masthead">
-            <img src={caracas} alt="Caracas al pie del Ávila, paisaje de la ciudad donde tiene sede la fundación." width="1600" height="720" fetchPriority="high" />
+            <img src={caracas} alt="Caracas al pie del Ávila, paisaje de la ciudad donde tiene sede la fundación." width="1920" height="1440" fetchPriority="high" />
             <figcaption>Caracas, Venezuela. Nuestro punto de partida.</figcaption>
           </figure>
           <div className="cdm-wrap cdm-hero__texto">
