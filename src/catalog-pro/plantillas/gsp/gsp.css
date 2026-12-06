@@ -184,7 +184,7 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
 .plantilla-gsp .gsp-hero h1 { font-size: clamp(2.75rem, min(11vw, 11vh), 6rem); font-size: clamp(2.75rem, min(11vw, 11svh), 6rem); line-height: 0.95; }
 .plantilla-gsp .gsp-hero__bajada { margin-top: 24px; font-size: 1.25rem; line-height: 1.5; color: var(--g-claro); max-width: 40ch; }
 .plantilla-gsp .gsp-hero__acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-.plantilla-gsp .gsp-hero__acciones .gsp-btn { flex: 1 1 160px; }
+.plantilla-gsp .gsp-hero__acciones .gsp-btn { flex: 1 1 130px; }
 /* El control sigue dentro del viewport aunque crezca el escenario. */
 .plantilla-gsp .gsp-saltar-intro {
   position: fixed;
