@@ -1,0 +1,20 @@
+.plantilla-gsp .gsp-catalogo__imagen { display: block; }
+.plantilla-gsp .gsp-catalogo__imagen:focus-visible { outline-offset: calc(-1 * var(--ds-space-2)); }
+.plantilla-gsp .gsp-servicio-ficha { margin-block-start: var(--g-seccion); }
+.plantilla-gsp .gsp-servicio-ficha__equipo { margin-block-end: var(--ds-space-8); }
+.plantilla-gsp .gsp-servicio-ficha__equipo img { width: 100%; max-width: 444px; max-height: 480px; object-fit: contain; margin-inline: auto; }
+.plantilla-gsp .gsp-servicio-ficha__equipo figcaption { margin-block-start: var(--ds-space-3); color: var(--g-texto2); text-align: center; }
+.plantilla-gsp .gsp-servicio-ficha__seccion {
+  display: grid;
+  gap: var(--ds-space-4);
+  border-top: 1px solid var(--g-texto2);
+  padding-block: var(--ds-space-8);
+}
+.plantilla-gsp .gsp-servicio-ficha__seccion h2 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.15; }
+.plantilla-gsp .gsp-servicio-ficha__seccion :is(p, ul) { max-width: 65ch; }
+.plantilla-gsp .gsp-servicio-ficha__seccion p + p { margin-block-start: var(--ds-space-4); }
+.plantilla-gsp .gsp-servicio-ficha__seccion ul { list-style: disc; padding-inline-start: var(--ds-space-6); }
+.plantilla-gsp .gsp-servicio-ficha__seccion li + li { margin-block-start: var(--ds-space-3); }
+@media (min-width: 900px) {
+  .plantilla-gsp .gsp-servicio-ficha__seccion { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--ds-space-layout-16); }
+}

@@ -4,7 +4,7 @@ import { Foto } from "./GspPartes";
 
 const ETIQUETAS = ["Cabillas", "Sensores", "Separador", "Bomba BCP", "Gas lift"];
 
-export default function GspServicios({ quieto, enlaceDetalle, enlaceConsulta }) {
+export default function GspServicios({ quieto, enlaceDetalle }) {
   const [actual, setActual] = useState(0);
   const [enPantalla, setEnPantalla] = useState(false);
   const [documentoVisible, setDocumentoVisible] = useState(() => !document.hidden);
@@ -85,9 +85,11 @@ export default function GspServicios({ quieto, enlaceDetalle, enlaceConsulta }) 
               <div className="gsp-catalogo__texto">
                 <h3><a {...enlaceDetalle(servicio.slug)}>{servicio.titulo}</a></h3>
                 <p>{servicio.resumen}</p>
-                <a className="gsp-catalogo__consulta" {...enlaceConsulta(servicio)}>Consultar este servicio</a>
+                <a className="gsp-catalogo__consulta" {...enlaceDetalle(servicio.slug)}>Ver ficha técnica</a>
               </div>
-              <Foto nombre={servicio.imagen} />
+              <a className="gsp-catalogo__imagen" {...enlaceDetalle(servicio.slug)} aria-label={`Ver ficha técnica de ${servicio.titulo}`}>
+                <Foto nombre={servicio.imagen} />
+              </a>
             </div>
           </div>
         </div>

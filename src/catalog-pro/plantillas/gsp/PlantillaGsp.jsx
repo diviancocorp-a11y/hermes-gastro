@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./gsp.css";
 import "./gsp-landing-aprobada.css";
+import "./gsp-ficha-servicio.css";
 import GspServicios from "./GspServicios";
 import usePausarAnimaciones, { prefiereMenosMovimiento } from "../usePausarAnimaciones";
 import { CONTACTO, EMPRESA, EQUIPO, SERVICIOS } from "./contenido";
@@ -249,7 +250,6 @@ export default function PlantillaGsp({ settings = {} }) {
 
               <GspServicios quieto={quieto}
                 enlaceDetalle={(id) => ({ href: urlCon(id), onClick: alClicServicio(id) })}
-                enlaceConsulta={(s) => ({ href: urlCon(null, "contacto", s.slug), onClick: alClicServicio(null, "contacto", s.slug) })}
               />
               <GspFausto quieto={quieto} evaluacion={evaluacion} ficha={ficha} prioridadFoto={window.location.hash === "#fausto"} />
 
@@ -268,16 +268,34 @@ function DetalleServicio({ servicio, tituloRef, alClic, numero }) {
   const otros = SERVICIOS.filter((s) => s.slug !== servicio.slug);
   return (
     <>
-      <article className="gsp-detalle" aria-labelledby="gsp-h1">
+      <article className="cp-root gsp-detalle" aria-labelledby="gsp-h1">
         <div className="gsp-wrap">
           <a className="gsp-volver" href={urlCon(null, "servicios")} onClick={alClic(null, "servicios")}>Volver a todos los servicios</a>
           <div className="gsp-detalle__grid">
             <div className="gsp-detalle__texto">
               <h1 id="gsp-h1" ref={tituloRef} tabIndex={-1}>{servicio.titulo}</h1>
               {servicio.detalle.map((t) => <p key={t}>{t}</p>)}
-              <a className="gsp-btn gsp-btn--verde" href="#contacto">Contactar por este servicio</a>
+              <a className="gsp-btn gsp-btn--verde" href={urlCon(servicio.slug, "contacto", servicio.slug)} onClick={alClic(servicio.slug, "contacto", servicio.slug)}>Contactar por este servicio</a>
             </div>
             <Foto nombre={servicio.imagen} prioridad />
+          </div>
+          <div className="gsp-servicio-ficha">
+            {servicio.imagenTecnica && (
+              <figure className="gsp-servicio-ficha__equipo">
+                <Foto nombre={servicio.imagenTecnica} />
+                <figcaption>{servicio.imagenTecnicaPie}</figcaption>
+              </figure>
+            )}
+            {servicio.ficha.map((seccion, indice) => (
+              <section className="gsp-servicio-ficha__seccion" key={seccion.titulo} aria-labelledby={`gsp-servicio-seccion-${indice}`}>
+                <h2 id={`gsp-servicio-seccion-${indice}`}>{seccion.titulo}</h2>
+                <div>
+                  {seccion.parrafos?.map((texto) => <p key={texto}>{texto}</p>)}
+                  {seccion.puntos && <ul>{seccion.puntos.map((texto) => <li key={texto}>{texto}</li>)}</ul>}
+                </div>
+              </section>
+            ))}
+            <a className="gsp-btn gsp-btn--verde" href={urlCon(servicio.slug, "contacto", servicio.slug)} onClick={alClic(servicio.slug, "contacto", servicio.slug)}>Consultar la aplicación en mi pozo</a>
           </div>
         </div>
       </article>

@@ -48,6 +48,23 @@ la usa el tenant `gsptecnole` (ver `PLANTILLAS_EXCLUSIVAS`).
   Pausar animaciones libera la intro y guarda esa elección para próximas visitas.
 - Test: `src/test/plantillaGsp.test.jsx`.
 
+## Fichas de servicios (6/dic/2026)
+
+El título, la imagen y «Ver ficha técnica» del catálogo abren `?servicio=<slug>`.
+La ficha presenta alcance, funcionamiento o condiciones de selección y desde
+allí lleva al contacto con el servicio preseleccionado. Se conservan los cinco
+servicios y sus URLs.
+
+Las fichas amplían el brief con las presentaciones entregadas por GSP en
+`fwdpresentaciones.zip`: `PRESENTA. GSP SENSORES.pptx` (diapositivas 2–5),
+`PRESENTA. SEPARADORES.pptx` (2 y 7) y `PRESENTA. GAS LIFT actualizada.pptx`
+(2 y 5). Cabillas conserva el alcance del brief, sin especificaciones nuevas.
+Las fuentes se anotan junto a los datos de `contenido.js`; los PowerPoint no se
+incorporan al repo. No se extrapolan porcentajes de pruebas, la referencia
+ambigua «500 Lbs» ni especificaciones de equipos distintos a cada servicio.
+La imagen técnica de separadores procede de la diapositiva 4 de
+`PRESENTA. SEPARADORES.pptx`; se conserva sin recorte en su ficha.
+
 ## Hero con torre de perforación (intro automática)
 
 `GspHeroPozo.jsx` ocupa una pantalla. El video se reproduce al abrir las compuertas, una
@@ -150,8 +167,9 @@ accesible y estado expandido. Video, imagen final, texto y cabecera mantienen su
 reloj y geometría. El degradado al pie del hero ya está montado durante el video.
 Fausto se une al verde del caso mediante un tramo de transición sin texto encima.
 
-El contacto conserva su altura en el flujo entre el caso y el pie verdes. Su panel
-claro se abre con clip-path según el desplazamiento, sin mover las secciones ni
-interceptar el scroll. Al abrirse entero queda abierto. El foco, el toque, el ancla
-#contacto, la pausa y el movimiento reducido lo muestran completo; sin Web Animations
-se muestra el formulario normal. Los detalles de servicio no usan este revelado.
+El contacto parte de altura cero entre el caso y el pie verdes, sin reservar un
+espacio vacío. Al llegar cerca del centro del viewport, su altura crece con el
+desplazamiento y separa ambas secciones. Al subir se cierra de forma reversible.
+El foco, el toque, el ancla #contacto, la pausa y el movimiento reducido permiten
+acceder al formulario completo; sin Web Animations se muestra el formulario
+normal. Los detalles de servicio no usan esta apertura.

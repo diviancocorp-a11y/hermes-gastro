@@ -15,8 +15,10 @@ import retratoPatete from "./assets/retrato-patete.webp";
 import retratoFaustinelli from "./assets/retrato-faustinelli.webp";
 import logoGsp from "./assets/gsp-logo-principal.svg";
 import logoGspBlanco from "./assets/gsp-logo-blanco.svg";
+import separadoresPresentacion from "./assets/separadores-gsp-presentacion.png";
 
 export const IMAGENES = {
+  "separadores-presentacion": { src: separadoresPresentacion, ancho: 444, alto: 561, alt: "Cuatro separadores de gas de fondo con tubos metálicos y ranuras laterales, presentados por GSP Tecnole" },
   "campo-operario": { src: campoOperario, ancho: 1200, alto: 1600, alt: "Operario de GSP Tecnole trabajando sobre el cabezal de un pozo petrolero, con casco blanco y overol azul" },
   "campo-cabezal": { src: campoCabezal, ancho: 1280, alto: 960, alt: "Técnico de GSP Tecnole instalando un componente en el cabezal de un pozo, junto a un supervisor de la operadora" },
   "campo-manometro": { src: campoManometro, ancho: 1280, alto: 960, alt: "Manómetro de presión instalado en la línea de un pozo, con sus válvulas y conexiones en acero inoxidable" },
