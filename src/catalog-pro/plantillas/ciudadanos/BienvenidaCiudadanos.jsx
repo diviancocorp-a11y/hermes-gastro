@@ -2,18 +2,20 @@ import { useEffect, useState } from 'react';
 import logo from './assets/logo-encuentro.png';
 import './bienvenida.css';
 
-const CLAVE = 'cdm-bienvenida-v1';
+const CLAVE = 'cdm-bienvenida-v2';
 const SALUDOS = [
-  ['es', 'Bienvenidos, ciudadanos del mundo'],
-  ['en', 'Welcome, citizens of the world'],
-  ['fr', 'Bienvenue, citoyens du monde'],
-  ['pt', 'Bem-vindos, cidadãos do mundo'],
-  ['it', 'Benvenuti, cittadini del mondo'],
-  ['de', 'Willkommen, Weltbürger'],
-  ['ro', 'Bine ați venit, cetățeni ai lumii'],
-  ['ar', 'أهلًا بكم، يا مواطني العالم'],
-  ['ja', '世界市民の皆さん、ようこそ'],
+  ['es', 'Bienvenidos'],
+  ['en', 'Welcome'],
+  ['fr', 'Bienvenue'],
+  ['pt', 'Bem-vindos'],
+  ['it', 'Benvenuti'],
+  ['de', 'Willkommen'],
+  ['ro', 'Bine ați venit'],
+  ['ar', 'أهلًا بكم'],
+  ['ja', 'ようこそ'],
 ];
+const FILAS = Array.from({ length: 7 }, (_, fila) =>
+  Array.from({ length: 5 }, (_, palabra) => SALUDOS[(fila * 2 + palabra) % SALUDOS.length]));
 
 function necesitaBienvenida() {
   if (typeof window === 'undefined' || window.location.hash || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
@@ -29,7 +31,7 @@ export default function BienvenidaCiudadanos({ children }) {
     const terminar = () => setVisible(false);
     const movimiento = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     const cambiarMovimiento = (event) => { if (event.matches) terminar(); };
-    const timer = window.setTimeout(terminar, 1600);
+    const timer = window.setTimeout(terminar, 3000);
     window.addEventListener('hashchange', terminar);
     movimiento?.addEventListener?.('change', cambiarMovimiento);
     return () => {
@@ -43,7 +45,13 @@ export default function BienvenidaCiudadanos({ children }) {
     <div className="cdm-bienvenida__contenido" inert={visible ? true : undefined}>{children}</div>
     {visible && <div className="cdm-bienvenida">
       <div className="cdm-bienvenida__idiomas" aria-hidden="true">
-        {SALUDOS.map(([idioma, texto]) => <span key={idioma} lang={idioma} dir={idioma === 'ar' ? 'rtl' : 'ltr'}>{texto}</span>)}
+        {FILAS.map((saludos, fila) => <div className="cdm-bienvenida__fila" key={fila}>
+          <div className="cdm-bienvenida__track">
+            {[0, 1].map((copia) => <div className="cdm-bienvenida__grupo" key={copia}>
+              {saludos.map(([idioma, texto]) => <span key={idioma} lang={idioma} dir={idioma === 'ar' ? 'rtl' : 'ltr'}>{texto}</span>)}
+            </div>)}
+          </div>
+        </div>)}
       </div>
       <div className="cdm-bienvenida__centro" aria-hidden="true">
         <img src={logo} alt="" width="1120" height="1404" fetchPriority="high" />
