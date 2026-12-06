@@ -1,0 +1,173 @@
+@font-face { font-family: 'CDM Lora'; src: url('./assets/LoraItalic.ttf') format('truetype'); font-style: italic; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'CDM Source'; src: url('./assets/Source.ttf') format('truetype'); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'CDM Source'; src: url('./assets/SourceBold.ttf') format('truetype'); font-style: normal; font-weight: 600; font-display: swap; }
+
+.cp-root.plantilla-ciudadanos {
+  --cdm-navy: #102A3A;
+  --cdm-teal: #168B88;
+  --cdm-coral: #D86C54;
+  --cdm-blue: #3D759A;
+  --cdm-ochre: #C39A45;
+  --cdm-white: var(--ds-color-neutral-0, white);
+  --cdm-title: 'CDM Source', sans-serif;
+  --cdm-body: 'CDM Source', sans-serif;
+  --cdm-signature: 'CDM Lora', Georgia, serif;
+  --cdm-gutter: clamp(20px, 3vw, 48px);
+  --cdm-section: clamp(76px, 11vw, 160px);
+  --cdm-gap: clamp(28px, 5vw, 76px);
+  --cdm-small: 16px;
+  --cdm-text: clamp(18px, 1.4vw, 20px);
+  --cdm-lead: clamp(23px, 2.2vw, 32px);
+  --cdm-heading: clamp(34px, 4.3vw, 64px);
+  --cdm-display: clamp(38px, 5.7vw, 88px);
+  --cdm-motion: 780ms;
+  --cdm-ease: cubic-bezier(.22, 1, .36, 1);
+  --bg: var(--cdm-white);
+  --tx: var(--cdm-navy);
+  --ac: var(--cdm-teal);
+  --font-heading: var(--cdm-title);
+  background: var(--cdm-white);
+  color: var(--cdm-navy);
+  font-family: var(--cdm-body);
+  font-size: var(--cdm-text);
+  line-height: 1.55;
+  isolation: isolate;
+}
+.plantilla-ciudadanos *, .plantilla-ciudadanos *::before, .plantilla-ciudadanos *::after { box-sizing: border-box; }
+.plantilla-ciudadanos :where(h1, h2, h3, p, figure, blockquote) { margin: 0; }
+.plantilla-ciudadanos :where(h1, h2, h3) { font-family: var(--cdm-title); font-weight: 600; letter-spacing: -.035em; text-wrap: balance; }
+.plantilla-ciudadanos :where(h1, h2) em, .plantilla-ciudadanos .cdm-footer__nombre em { font-family: var(--cdm-signature); font-weight: 400; font-style: italic; }
+.plantilla-ciudadanos h1 { font-size: var(--cdm-display); line-height: 1.06; }
+.plantilla-ciudadanos h2 { font-size: var(--cdm-heading); line-height: 1.1; }
+.plantilla-ciudadanos h3 { font-size: var(--cdm-lead); line-height: 1.2; }
+.plantilla-ciudadanos :where(p + p, h2 + p, h3 + p) { margin-top: 24px; }
+.plantilla-ciudadanos img { display: block; max-width: 100%; }
+.plantilla-ciudadanos a { color: inherit; text-underline-offset: .2em; }
+.plantilla-ciudadanos button, .plantilla-ciudadanos select { font: inherit; }
+.plantilla-ciudadanos :where(a, button, select, summary):focus-visible { outline: 3px solid var(--cdm-navy); outline-offset: 3px; box-shadow: 0 0 0 6px var(--cdm-white); } /* taste-skill-ignore: anillo bicolor solo en foco, sin sombra en reposo. */
+.plantilla-ciudadanos :where(button, a, summary) { -webkit-tap-highlight-color: transparent; }
+.plantilla-ciudadanos :where(a, button) { transition: transform 180ms var(--cdm-ease); }
+.plantilla-ciudadanos :where(button, .cdm-button):active { transform: translateY(2px); }
+.plantilla-ciudadanos [id] { scroll-margin-top: 24px; }
+.plantilla-ciudadanos .cdm-wrap { width: min(100%, 1600px); margin-inline: auto; padding-inline: var(--cdm-gutter); }
+.plantilla-ciudadanos .cdm-section { padding-block: var(--cdm-section); }
+.plantilla-ciudadanos .cdm-editorial { display: grid; grid-template-columns: 42fr 58fr; column-gap: var(--cdm-gap); }
+.plantilla-ciudadanos .cdm-lead { font-size: var(--cdm-lead); line-height: 1.35; }
+.plantilla-ciudadanos .cdm-skip { position: absolute; z-index: 20; left: var(--cdm-gutter); top: 12px; background: var(--cdm-navy); color: var(--cdm-white); padding: 12px 20px; transform: translateY(-180%); }
+.plantilla-ciudadanos .cdm-skip:focus { transform: none; }
+.plantilla-ciudadanos .cdm-header { position: relative; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 20px var(--cdm-gutter); background: var(--cdm-white); }
+.plantilla-ciudadanos .cdm-logo { display: block; width: clamp(240px, 22vw, 310px); flex: 0 0 auto; }
+.plantilla-ciudadanos .cdm-logo img { width: 100%; height: auto; }
+.plantilla-ciudadanos .cdm-nav { display: flex; gap: clamp(24px, 3.5vw, 56px); align-items: center; font-size: var(--cdm-small); font-weight: 600; }
+.plantilla-ciudadanos .cdm-nav > a { display: flex; min-height: 44px; align-items: center; text-decoration: none; }
+.plantilla-ciudadanos .cdm-nav > a:not(.cdm-button):hover { text-decoration: underline; }
+.plantilla-ciudadanos .cdm-button { display: inline-flex; align-items: center; justify-content: center; gap: 24px; min-height: 52px; padding: 13px 24px; background: var(--cdm-navy); color: var(--cdm-white); font-size: var(--cdm-small); font-weight: 600; text-decoration: none; border: 0; border-radius: 0; width: fit-content; }
+.plantilla-ciudadanos .cdm-button:hover { transform: translateY(-3px); }
+.plantilla-ciudadanos .cdm-menu { display: none; }
+.plantilla-ciudadanos .cdm-masthead { background: var(--cdm-navy); }
+.plantilla-ciudadanos .cdm-masthead img { width: 100%; height: clamp(240px, 24vw, 320px); object-fit: cover; object-position: center 58%; animation: cdm-image-arrives 1400ms var(--cdm-ease) both; }
+.plantilla-ciudadanos .cdm-masthead figcaption { color: var(--cdm-white); padding: 12px var(--cdm-gutter); font-size: var(--cdm-small); }
+.plantilla-ciudadanos .cdm-hero__texto { display: grid; grid-template-columns: 42fr 58fr; gap: var(--cdm-gap); padding-block: 52px 76px; align-items: start; }
+.plantilla-ciudadanos .cdm-hero__intro { max-width: 32ch; padding-top: 5px; }
+.plantilla-ciudadanos .cdm-hero__titulo .cdm-button { margin-top: 32px; }
+.plantilla-ciudadanos .cdm-nosotros { background: var(--cdm-ochre); }
+.plantilla-ciudadanos .cdm-desde { align-self: start; display: grid; gap: 12px; }
+.plantilla-ciudadanos .cdm-desde p { font-family: var(--cdm-title); font-size: clamp(86px, 12vw, 180px); line-height: 1; letter-spacing: -.06em; }
+.plantilla-ciudadanos .cdm-desde span { font-size: var(--cdm-small); }
+.plantilla-ciudadanos .cdm-proyecto { background: var(--cdm-navy); color: var(--cdm-white); }
+.plantilla-ciudadanos .cdm-proyecto__contexto { padding-top: 8px; font-size: var(--cdm-small); }
+.plantilla-ciudadanos .cdm-gallery { margin-top: 64px; }
+.plantilla-ciudadanos .cdm-gallery__controles { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+.plantilla-ciudadanos .cdm-gallery__controles button { min-height: 48px; padding: 10px 20px; border: 0; border-radius: 0; background: var(--cdm-white); color: var(--cdm-navy); cursor: pointer; }
+.plantilla-ciudadanos .cdm-gallery__controles button[aria-pressed='true'] { background: var(--cdm-ochre); }
+.plantilla-ciudadanos .cdm-gallery__controles button:hover { transform: translateY(-2px); }
+.plantilla-ciudadanos .cdm-gallery__frames { display: flex; align-items: flex-start; gap: var(--cdm-gap); }
+.plantilla-ciudadanos .cdm-gallery__frame { flex: 1; max-width: 34%; padding-top: 90px; }
+.plantilla-ciudadanos .cdm-gallery__frame--principal { flex: 2; max-width: 66%; padding-top: 0; order: -1; }
+.plantilla-ciudadanos .cdm-gallery__frame img { width: 100%; height: clamp(290px, 41vw, 600px); object-fit: contain; background: var(--cdm-navy); }
+.plantilla-ciudadanos .cdm-gallery__frame--principal img { height: clamp(420px, 58vw, 760px); }
+.plantilla-ciudadanos figcaption { font-size: var(--cdm-small); line-height: 1.45; margin-top: 14px; }
+.plantilla-ciudadanos .cdm-gallery__estado { font-size: var(--cdm-small); margin-top: 28px; }
+.plantilla-ciudadanos .cdm-proyecto__nota { margin-top: 80px; }
+.plantilla-ciudadanos blockquote { font-family: var(--cdm-title); font-size: var(--cdm-lead); line-height: 1.4; max-width: 25ch; }
+.plantilla-ciudadanos cite { display: block; font-family: var(--cdm-body); font-size: var(--cdm-small); font-style: normal; margin-top: 24px; }
+.plantilla-ciudadanos summary { cursor: pointer; min-height: 48px; padding-block: 12px; font-weight: 600; }
+.plantilla-ciudadanos .cdm-intencion summary { font-size: var(--cdm-text); }
+.plantilla-ciudadanos .cdm-intencion[open] summary { margin-bottom: 24px; }
+.plantilla-ciudadanos .cdm-intencion p { margin-top: 24px; }
+.plantilla-ciudadanos .cdm-firma { font-weight: 600; }
+.plantilla-ciudadanos .cdm-vision__cuerpo { display: grid; grid-template-columns: 58fr 42fr; gap: var(--cdm-gap); margin-top: 64px; }
+.plantilla-ciudadanos .cdm-vision__paisaje { margin-top: 80px; }
+.plantilla-ciudadanos .cdm-vision__paisaje img { width: 100%; height: clamp(320px, 48vw, 650px); object-fit: cover; }
+.plantilla-ciudadanos .cdm-vision__ideas { display: grid; gap: 56px; }
+.plantilla-ciudadanos .cdm-vision__ideas article:nth-child(2) { margin-left: 28px; }
+.plantilla-ciudadanos .cdm-vision__propuesta { font-weight: 600; margin-top: 16px; }
+.plantilla-ciudadanos .cdm-vision__ideas p + p { margin-top: 12px; }
+.plantilla-ciudadanos .cdm-participa { background: var(--cdm-teal); }
+.plantilla-ciudadanos .cdm-participa__frase { font-size: max(24px, var(--cdm-lead)); line-height: 1.35; }
+.plantilla-ciudadanos .cdm-participa .cdm-editorial > div { background: var(--cdm-white); padding: clamp(24px, 3vw, 48px); }
+.plantilla-ciudadanos .cdm-participa__eleccion { display: grid; gap: 16px; margin-top: 36px; }
+.plantilla-ciudadanos label { font-size: var(--cdm-text); font-weight: 600; }
+.plantilla-ciudadanos select { appearance: auto; width: 100%; min-height: 56px; padding: 12px 16px; border: 0; border-radius: 0; background: var(--cdm-white); color: var(--cdm-navy); }
+.plantilla-ciudadanos .cdm-nota { font-size: var(--cdm-small); margin: 0; }
+.plantilla-ciudadanos .cdm-contacto__datos { display: grid; gap: 28px; }
+.plantilla-ciudadanos .cdm-contacto h2 { align-self: start; }
+.plantilla-ciudadanos .cdm-contacto__datos p { margin: 0; }
+.plantilla-ciudadanos .cdm-contacto__datos a[href^='tel:'] { display: inline-flex; min-height: 44px; align-items: center; }
+.plantilla-ciudadanos .cdm-contacto__email { font-size: var(--cdm-lead); text-decoration-thickness: .06em; overflow-wrap: anywhere; }
+.plantilla-ciudadanos address { font-style: normal; max-width: 43ch; }
+.plantilla-ciudadanos .cdm-footer { background: var(--cdm-navy); color: var(--cdm-white); padding-block: 64px 32px; }
+.plantilla-ciudadanos .cdm-footer__superior, .plantilla-ciudadanos .cdm-footer__legal { display: flex; justify-content: space-between; gap: 28px; font-size: var(--cdm-small); }
+.plantilla-ciudadanos .cdm-footer__superior a { display: flex; align-items: center; min-height: 44px; }
+.plantilla-ciudadanos .cdm-footer__nombre { font-family: var(--cdm-body); font-size: clamp(48px, 11vw, 180px); line-height: .98; letter-spacing: -.055em; margin-block: 76px 64px; }
+.plantilla-ciudadanos .cdm-footer__legal p { margin: 0; }
+.plantilla-ciudadanos .cdm-creditos { font-size: var(--cdm-small); margin-top: 24px; max-width: 90ch; }
+.plantilla-ciudadanos .cdm-creditos p { margin-top: 16px; }
+.plantilla-ciudadanos .cdm-visible { animation: cdm-arrives var(--cdm-motion) var(--cdm-ease) both; }
+.plantilla-ciudadanos .cdm-visible + .cdm-visible { animation-delay: 80ms; }
+@keyframes cdm-arrives { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes cdm-image-arrives { from { opacity: .6; transform: scale(1.015); } to { opacity: 1; transform: none; } }
+
+@media (min-width: 801px) and (max-height: 850px) {
+  .plantilla-ciudadanos .cdm-header { padding-block: 16px; }
+  .plantilla-ciudadanos .cdm-masthead img { height: 280px; }
+  .plantilla-ciudadanos .cdm-hero__texto { padding-top: 40px; }
+}
+@media (max-width: 800px) {
+  .plantilla-ciudadanos .cdm-header { padding-block: 16px; }
+  .plantilla-ciudadanos .cdm-logo { width: min(220px, calc(100vw - 132px)); }
+  .plantilla-ciudadanos .cdm-menu { display: inline-flex; justify-content: center; align-items: center; min-width: 64px; min-height: 48px; padding: 12px; background: var(--cdm-navy); color: var(--cdm-white); border: 0; border-radius: 0; cursor: pointer; }
+  .plantilla-ciudadanos .cdm-nav { display: none; position: absolute; top: 100%; inset-inline: 0; padding: 24px var(--cdm-gutter); background: var(--cdm-white); }
+  .plantilla-ciudadanos .cdm-nav--abierto { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+  .plantilla-ciudadanos .cdm-nav .cdm-button { width: 100%; }
+  .plantilla-ciudadanos .cdm-editorial, .plantilla-ciudadanos .cdm-hero__texto, .plantilla-ciudadanos .cdm-vision__cuerpo { grid-template-columns: 1fr; }
+  .plantilla-ciudadanos .cdm-hero__texto { padding-block: 36px 64px; gap: 28px; }
+  .plantilla-ciudadanos .cdm-hero__intro { max-width: 50ch; order: 2; }
+  .plantilla-ciudadanos .cdm-hero__titulo { order: 1; }
+  .plantilla-ciudadanos .cdm-desde { margin-bottom: 8px; }
+  .plantilla-ciudadanos .cdm-desde p { font-size: 100px; }
+  .plantilla-ciudadanos .cdm-masthead img { height: 260px; }
+  .plantilla-ciudadanos .cdm-proyecto__contexto { padding-top: 0; }
+  .plantilla-ciudadanos .cdm-gallery { margin-top: 40px; }
+  .plantilla-ciudadanos .cdm-gallery__frames { gap: 20px; }
+  .plantilla-ciudadanos .cdm-gallery__frame { padding-top: 52px; }
+  .plantilla-ciudadanos .cdm-gallery__frame img { height: 280px; }
+  .plantilla-ciudadanos .cdm-gallery__frame--principal { padding-top: 0; }
+  .plantilla-ciudadanos .cdm-gallery__frame--principal img { height: 430px; }
+  .plantilla-ciudadanos .cdm-proyecto__nota { margin-top: 48px; }
+  .plantilla-ciudadanos .cdm-vision__cuerpo { margin-top: 44px; }
+  .plantilla-ciudadanos .cdm-vision__paisaje { margin-top: 0; }
+  .plantilla-ciudadanos .cdm-vision__paisaje img { height: 360px; }
+  .plantilla-ciudadanos .cdm-vision__ideas article:nth-child(2) { margin-left: 0; }
+}
+@media (max-width: 480px) {
+  .plantilla-ciudadanos .cdm-gallery__frames { flex-direction: column; gap: 32px; }
+  .plantilla-ciudadanos .cdm-gallery__frame, .plantilla-ciudadanos .cdm-gallery__frame--principal { max-width: 100%; width: 100%; padding-top: 0; }
+  .plantilla-ciudadanos .cdm-gallery__frame img { height: 230px; }
+  .plantilla-ciudadanos .cdm-gallery__frame--principal img { height: 480px; }
+  .plantilla-ciudadanos .cdm-footer__superior, .plantilla-ciudadanos .cdm-footer__legal { flex-direction: column; gap: 16px; }
+  .plantilla-ciudadanos .cdm-footer__nombre { margin-block: 56px 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plantilla-ciudadanos *, .plantilla-ciudadanos *::before, .plantilla-ciudadanos *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
