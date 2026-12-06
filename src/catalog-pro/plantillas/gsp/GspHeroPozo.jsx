@@ -10,6 +10,9 @@ import finalEscritorio from "./assets/hero-pozo-final-16x9.webp";
 import finalMovil from "./assets/hero-pozo-final-9x16.webp";
 
 import logoPrincipal from "./assets/gsp-logo-principal.svg";
+import puertas from "./assets/gsp-puertas.webp";
+import volante from "./assets/gsp-volante.webp";
+import fx from "./assets/gsp-intro-fx.mp3";
 
 // Video de la escena. Forma: { src, srcMovil, poster, posterMovil, final, finalMovil } | null.
 // poster = primer cuadro; final = ultimo cuadro (torre de noche), el estado final sin video.
@@ -24,9 +27,8 @@ export const VIDEO_HERO = {
 };
 
 // El crudo alcanza la lente alrededor de 4,25 s y la cubre antes del corte a negro.
-const REVELADO_EN_S = 6.55;
 // Respaldo del fin de la animación si el navegador no emite animationend.
-const LIMITE_REVELADO_MS = 1100;
+const LIMITE_REVELADO_MS = 450;
 // Si el video no arranca en este tiempo (red lenta), se pasa al estado final.
 const ESPERA_ARRANQUE_MS = 5000;
 // Plazo desde el montaje, incluso si el video llega a reproducirse y se congela.
@@ -91,6 +93,9 @@ const esMovil = () => typeof window.matchMedia === "function" && window.matchMed
 
 export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
   const [videoEnCurso, setVideoEnCurso] = useState(false);
+  const [activada, setActivada] = useState(false);
+  const fxRef = useRef(null);
+  const valvulaRef = useRef(null);
   const [revelando, setRevelando] = useState(false);
   // Una misma variante para video, póster y cuadro final durante todo el montaje.
   const [movil] = useState(esMovil);
@@ -100,7 +105,7 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
   const enfocarTituloRef = useRef(false);
 
   const aFinal = useCallback(() => {
-    if (saltarRef.current && document.activeElement === saltarRef.current) {
+    if ([saltarRef.current, valvulaRef.current].includes(document.activeElement)) {
       enfocarTituloRef.current = true;
     }
     finalizarIntro();
@@ -121,15 +126,18 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
 
   useEffect(() => {
     if (!enIntro) return undefined;
-    let activo = true;
-    const finalizarSiActivo = () => { if (activo) aFinal(); };
     const movimiento = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     if (movimiento?.matches) {
-      queueMicrotask(finalizarSiActivo);
-      return () => { activo = false; };
+      queueMicrotask(aFinal);
+      return undefined;
     }
 
     marcarIntroVista();
+    if (!activada) {
+      const cambiar = (e) => { if (e.matches) aFinal(); };
+      movimiento?.addEventListener?.("change", cambiar);
+      return () => { movimiento?.removeEventListener?.("change", cambiar); };
+    }
     const video = videoRef.current;
     const espera = setTimeout(aFinal, ESPERA_ARRANQUE_MS);
     const limite = setTimeout(aFinal, LIMITE_INTRO_MS);
@@ -140,19 +148,15 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
     if (movimiento?.addEventListener) movimiento.addEventListener("change", alCambiarMovimiento);
     else movimiento?.addListener?.(alCambiarMovimiento);
 
-    try {
-      video.play()?.catch(finalizarSiActivo);
-    } catch { queueMicrotask(finalizarSiActivo); }
 
     return () => {
-      activo = false;
       clearTimeout(espera);
       clearTimeout(limite);
       video.removeEventListener("playing", alReproducir);
       if (movimiento?.removeEventListener) movimiento.removeEventListener("change", alCambiarMovimiento);
       else movimiento?.removeListener?.(alCambiarMovimiento);
     };
-  }, [enIntro, aFinal]);
+  }, [enIntro, activada, aFinal]);
 
   useEffect(() => {
     if (!enIntro || !revelando) return undefined;
@@ -171,25 +175,15 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
     setRevelando(true);
   }, []);
 
-  const alAvanzar = useCallback((video) => {
-    const segundo = video.currentTime;
-    if (segundo >= REVELADO_EN_S) {
-      revelar();
-      return true;
-    }
-    return false;
-  }, [revelar]);
-
-  // timeupdate puede llegar espaciado: el frame permite pausar en la ventana negra.
-  useEffect(() => {
-    if (!enIntro || revelando) return undefined;
-    let frame;
-    const mirar = () => {
-      if (videoRef.current && !alAvanzar(videoRef.current)) frame = window.requestAnimationFrame(mirar);
-    };
-    frame = window.requestAnimationFrame(mirar);
-    return () => window.cancelAnimationFrame(frame);
-  }, [enIntro, revelando, alAvanzar]);
+  const abrirCompuertas = () => {
+    if (activada) return;
+    enfocarTituloRef.current = true;
+    setActivada(true);
+    try {
+      videoRef.current.play()?.catch(aFinal);
+      fxRef.current?.play()?.catch(() => {});
+    } catch { aFinal(); }
+  };
 
   const saltar = () => {
     enfocarTituloRef.current = true;
@@ -215,6 +209,18 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
         {enIntro && (
           <button type="button" className="gsp-btn gsp-btn--tinta gsp-saltar-intro" ref={saltarRef} onClick={saltar}>Saltar intro</button>
         )}
+        {enIntro && !revelando && (
+          <button
+            type="button"
+            ref={valvulaRef}
+            className={activada ? "gsp-valvula gsp-valvula--girando" : "gsp-valvula"}
+            aria-disabled={activada}
+            onClick={abrirCompuertas}
+          >
+            <img src={volante} alt="" />
+            <span>Abrir compuertas</span>
+          </button>
+        )}
         <div className="gsp-pozo" aria-hidden="true">
           {VIDEO_HERO ? (
             <>
@@ -234,14 +240,18 @@ export default function GspHeroPozo({ enIntro, finalizarIntro, tituloRef }) {
             ref={capaIntroRef}
           >
             <video
-              ref={videoRef} className="gsp-pozo__medio" autoPlay muted playsInline preload="auto" poster={poster}
-              src={fuenteVideo} onTimeUpdate={(e) => { if (!revelando) alAvanzar(e.currentTarget); }} onEnded={revelar} onError={aFinal}
+              ref={videoRef} className="gsp-pozo__medio" muted playsInline preload="auto" poster={poster}
+              src={fuenteVideo} onEnded={revelar} onError={aFinal}
             />
+            <audio ref={fxRef} src={fx} preload="auto" />
             {!revelando && (
-              <div className={videoEnCurso ? "gsp-compuerta gsp-compuerta--abierta" : "gsp-compuerta"}>
+              <div className={`gsp-compuerta${videoEnCurso ? " gsp-compuerta--abierta" : ""}${activada ? " gsp-compuerta--activada" : ""}`} style={{ "--g-puertas": `url(${puertas})` }}>
                 <span className="gsp-compuerta__hoja" />
                 <span className="gsp-compuerta__hoja" />
-                <img src={logoPrincipal} alt="" />
+                <div className="gsp-compuerta__placa"><img src={logoPrincipal} alt="" /></div>
+                <span className="gsp-compuerta__medidor" />
+                <span className="gsp-compuerta__medidor gsp-compuerta__medidor--menor" />
+                <span className="gsp-compuerta__vapor" />
               </div>
             )}
           </div>
