@@ -98,7 +98,7 @@ export default function PlantillaCiudadanos() {
           <div className="cdm-wrap cdm-hero__texto">
             <p className="cdm-hero__intro cdm-reveal">Somos la Fundación Ciudadanos del Mundo. Desde Venezuela, construimos una visión de encuentro a través del turismo, el arte y el intercambio cultural.</p>
             <div className="cdm-hero__titulo">
-              <h1 id="cdm-titulo" className="cdm-reveal">Un mundo que <br />se encuentra</h1>
+              <h1 id="cdm-titulo" className="cdm-reveal">Un mundo que se <em>encuentra</em></h1>
               <a className="cdm-button cdm-reveal" href="#proyectos">Ver proyectos <span aria-hidden="true">↗</span></a>
             </div>
           </div>
@@ -108,7 +108,7 @@ export default function PlantillaCiudadanos() {
           <div className="cdm-wrap cdm-editorial">
             <div className="cdm-desde cdm-reveal"><p>2003</p><span>El año en que comenzó nuestra historia en Venezuela.</span></div>
             <div>
-              <h2 id="cdm-nosotros-titulo" className="cdm-reveal">Un mismo latido</h2>
+              <h2 id="cdm-nosotros-titulo" className="cdm-reveal">Un mismo <em>latido</em></h2>
               <p className="cdm-lead cdm-reveal">El arte tiende puentes donde antes había distancias.</p>
               <p className="cdm-reveal">Somos una fundación sin fines de lucro establecida en Venezuela. Nos mueve el encuentro entre personas de distintos orígenes y la posibilidad de construir, desde nuestras diferencias, un espacio común.</p>
               <p className="cdm-reveal">Con Milagro Camacho C., escultora y presidenta de la fundación, impulsamos una visión que une turismo, intercambio cultural y creación artística. La libertad y la paz son el horizonte que compartimos.</p>
@@ -121,7 +121,7 @@ export default function PlantillaCiudadanos() {
             <div className="cdm-editorial cdm-proyecto__apertura">
               <p className="cdm-proyecto__contexto cdm-reveal">Caracas · Proyecto en desarrollo<br />Milagro Camacho C. · 2026</p>
               <div>
-                <h2 id="cdm-proyecto-titulo" className="cdm-reveal">Libertad y Paz</h2>
+                <h2 id="cdm-proyecto-titulo" className="cdm-reveal">Libertad y <em>Paz</em></h2>
                 <p className="cdm-lead cdm-reveal">Una obra para el encuentro.</p>
                 <p className="cdm-reveal">Una silueta se eleva con una rama de olivo y rompe sus cadenas. A sus pies, un reloj guarda la memoria del tiempo. Esta propuesta de escultura en bronce nace para dejar un testimonio de libertad y paz en Caracas.</p>
               </div>
@@ -154,7 +154,7 @@ export default function PlantillaCiudadanos() {
           <div className="cdm-wrap">
             <div className="cdm-editorial">
               <p className="cdm-reveal">Una visión para Margarita.<br />Propuestas en etapa de idea.</p>
-              <div><h2 id="cdm-vision-titulo" className="cdm-reveal">Imaginamos encuentros</h2><p className="cdm-reveal">El mar nos conecta. Pensamos la isla de Margarita como un lugar para compartir voces, conocer otras culturas y tender nuevos vínculos. Estas ideas todavía no tienen fechas de apertura.</p></div>
+              <div><h2 id="cdm-vision-titulo" className="cdm-reveal">Imaginamos <em>encuentros</em></h2><p className="cdm-reveal">El mar nos conecta. Pensamos la isla de Margarita como un lugar para compartir voces, conocer otras culturas y tender nuevos vínculos. Estas ideas todavía no tienen fechas de apertura.</p></div>
             </div>
             <div className="cdm-vision__cuerpo">
               <figure className="cdm-vision__paisaje cdm-reveal"><img src={margarita} alt="Playa El Agua, en la isla de Margarita: paisaje de contexto de las propuestas futuras." width="1200" height="900" loading="lazy" /><figcaption>Playa El Agua, isla de Margarita. Paisaje de contexto.</figcaption></figure>
@@ -167,7 +167,7 @@ export default function PlantillaCiudadanos() {
 
         <section className="cdm-participa cdm-section" id="participa" aria-labelledby="cdm-participa-titulo">
           <div className="cdm-wrap cdm-editorial">
-            <p className="cdm-participa__frase cdm-reveal">Hay muchas formas<br />de <em>encontrarnos.</em></p>
+            <p className="cdm-participa__frase cdm-reveal">Hay muchas formas<br />de encontrarnos.</p>
             <div>
               <h2 id="cdm-participa-titulo" className="cdm-reveal">Sé parte</h2>
               <p className="cdm-reveal">Artistas, delegaciones, organizaciones y personas con ganas de colaborar: abramos una conversación.</p>
@@ -197,7 +197,7 @@ export default function PlantillaCiudadanos() {
       <footer className="cdm-footer">
         <div className="cdm-wrap">
           <div className="cdm-footer__superior"><p>Fundación sin fines de lucro<br />Venezuela · Desde 2003</p><a href="#inicio">Volver al inicio ↑</a></div>
-          <p className="cdm-footer__nombre">Ciudadanos<br /><em>del Mundo</em></p>
+          <p className="cdm-footer__nombre">Ciudadanos<br /><em>del</em> Mundo</p>
           <div className="cdm-footer__legal"><p>RIF {FUNDACION.rif}</p><p>Creado por <a href="https://divianco.app" target="_blank" rel="noopener noreferrer">Divianco</a></p></div>
           <details className="cdm-creditos"><summary>Créditos de imágenes</summary><p>Caracas y Ávila: <a href="https://commons.wikimedia.org/wiki/File:Caracas_skyline_and_Avila_mountain_from_my_penthouse.JPG" target="_blank" rel="noopener noreferrer">Flauta</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. Playa El Agua: <a href="https://commons.wikimedia.org/wiki/File:Playa_El_Agua_con_banistas_a_lo_lejos.jpg" target="_blank" rel="noopener noreferrer">Wilfredo Rodríguez</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a>. Paisajes de contexto; no representan actividades de la fundación. Propuesta artística «Libertad y Paz»: imágenes facilitadas por la fundación.</p></details>
         </div>

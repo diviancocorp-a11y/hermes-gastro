@@ -9,3 +9,5 @@ La migración de alta sigue el precedente de GSP. El valor técnico `retail` sat
 El sitio presenta el proyecto de escultura «Libertad y Paz». Sus imágenes están identificadas como propuesta y vista de estudio. Los proyectos de Margarita se presentan como iniciativas en etapa de idea. Para colaborar se ofrecen vías de contacto. DICO todavía no tiene un módulo de donaciones para este tenant.
 
 La autoridad visual es el [manual de marca](https://drive.google.com/file/d/1fWJKe_zOs7BJI-t_Fnyhu7twdIsHFSOq/view).
+
+La firma tipográfica sigue el manual v1.5: Source Sans 3 predomina en títulos, subtítulos, textos y controles. Lora cursiva se reserva para el cierre breve de los títulos principales y la palabra «del» en el nombre del pie. El logo aprobado conserva su dibujo original.
