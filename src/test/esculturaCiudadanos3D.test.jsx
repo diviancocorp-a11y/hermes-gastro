@@ -1,4 +1,6 @@
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import _Escultura3D from '../catalog-pro/plantillas/ciudadanos/escultura3d/Escultura3D';
 import { montarEscena } from '../catalog-pro/plantillas/ciudadanos/escultura3d/escena';
@@ -16,6 +18,21 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.resetAllMocks(); });
 
 describe('escultura en la página de la fundación', () => {
+  it('conserva la esfera suspendida, la proyección localizada y las letras físicas en el modelo exportado', () => {
+    const bytes = readFileSync(resolve('src/catalog-pro/plantillas/ciudadanos/escultura3d/libertad-y-paz.glb'));
+    const modelo = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString('utf8'));
+    const nodos = Object.fromEntries(modelo.nodes.map(nodo => [nodo.name, nodo]));
+    expect(nodos.Cuello).toBeUndefined();
+    expect(nodos.TituloMedalla).toBeDefined();
+    expect(nodos.TituloMedallaPaz).toBeDefined();
+    const esfera = modelo.meshes[nodos.Cabeza.mesh].primitives[0];
+    const hombro = modelo.meshes[nodos.TrazoCadena.mesh].primitives[0];
+    const bordeInferior = nodos.Cabeza.translation[1] + modelo.accessors[esfera.attributes.POSITION].min[1];
+    expect(bordeInferior - modelo.accessors[hombro.attributes.POSITION].max[1]).toBeGreaterThan(.1);
+    expect(modelo.materials[esfera.material].emissiveTexture).toBeDefined();
+    const silueta = modelo.meshes[nodos.TrazoOlivo.mesh].primitives[0];
+    expect(modelo.materials[silueta.material].emissiveTexture).toBeUndefined();
+  });
   it('reserva el modelo para cuando es visible y conserva el foco de lectura', async () => {
     const liberar = vi.fn();
     montarEscena.mockImplementation((_canvas, alMostrar) => { alMostrar(); return { liberar }; });

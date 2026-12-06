@@ -134,15 +134,19 @@ export function montarEscena(canvas, alMostrar, alFallar) {
     const sala=new RoomEnvironment(), pmrem=new T.PMREMGenerator(renderer);
     try { entorno=pmrem.fromScene(sala,.035); }
     finally { sala.dispose(); pmrem.dispose(); }
-    escena.environment=entorno.texture; escena.environmentIntensity=.72;
-    escena.add(new T.HemisphereLight(0xffefdf,0x71828b,.45));
-    luz=new T.DirectionalLight(0xffe1b8,3.25);
+    escena.environment=entorno.texture; escena.environmentIntensity=.52;
+    escena.add(new T.HemisphereLight(0xb7d4f3,0x544a42,.37));
+    luz=new T.DirectionalLight(0xffc28b,2.55);
     luz.position.set(-3.6,7.8,4); luz.castShadow=true;
     Object.assign(luz.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:.2,far:18});
     luz.target.position.copy(objetivo); escena.add(luz,luz.target);
     luz.shadow.mapSize.set(1024,1024); luz.shadow.normalBias=.011; luz.shadow.bias=-.0003;
-    const recorte=new T.DirectionalLight(0xffe7c9,2.1);
+    const recorte=new T.DirectionalLight(0xa6cfff,2.6);
     recorte.position.set(3,5,-3); escena.add(recorte);
+    const reflector = new T.SpotLight(0xffe4af, 9.5, 7, .095, .65, 2);
+    reflector.position.set(.10,4.82,3.91);
+    reflector.target.position.set(.10,3.59,.052);
+    escena.add(reflector, reflector.target);
     const sombraSuave = new T.ShadowMaterial({ opacity: .20, depthWrite: false });
     // Atenuar la sombra antes del borde del encuadre transparente.
     sombraSuave.onBeforeCompile = (shader) => {

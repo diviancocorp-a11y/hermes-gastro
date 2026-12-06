@@ -132,7 +132,7 @@ export default function PlantillaCiudadanos() {
                 </div>
                 <div>
                   <p className="cdm-lead cdm-reveal">Una obra para el encuentro.</p>
-                  <p className="cdm-reveal">Una silueta se eleva con una rama de olivo y rompe sus cadenas. A sus pies, un reloj guarda la memoria del tiempo. Esta propuesta de escultura en bronce nace para dejar un testimonio de libertad y paz en Caracas.</p>
+                  <p className="cdm-reveal">Una silueta alza una rama de olivo y rompe sus cadenas. Sobre un reloj que guarda la memoria del tiempo, la propuesta en bronce une libertad y paz.</p>
                 </div>
               </div>
             </div>
@@ -140,12 +140,15 @@ export default function PlantillaCiudadanos() {
               <Suspense fallback={<p className="cdm-proyecto__carga" role="status">Preparando la vista de la obra…</p>}>
                 <Escultura3D />
               </Suspense>
-              <p className="cdm-proyecto__interpretacion">Interpretación digital a partir de las vistas de la obra.</p>
+              <p className="cdm-proyecto__interpretacion">Estudio conceptual de levitación magnética e iluminación nocturna.</p>
             </div>
+          </div>
+          <div className="cdm-proyecto__papel">
+            <div className="cdm-wrap">
             <div className="cdm-editorial cdm-proyecto__nota">
               <blockquote className="cdm-reveal">«El tiempo es testigo; la libertad y la paz, nuestro legado.»<cite>Milagro Camacho C.</cite></blockquote>
               <div className="cdm-proyecto__lectura cdm-reveal">
-                <button type="button" className="cdm-button cdm-button--papel" ref={cartaBtn} onClick={abrirIntencion}>Leer la intención artística</button>
+                <button type="button" className="cdm-carta-link" ref={cartaBtn} onClick={abrirIntencion}><span>Leer la intención artística</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19 19 5M5 5h14v14" /></svg></button>
               </div>
             </div>
             <div className="cdm-proceso">
@@ -155,14 +158,17 @@ export default function PlantillaCiudadanos() {
               </figure>
               <div className="cdm-proceso__autora cdm-reveal">
                 <h3>La obra toma forma</h3>
-                <p><strong>Milagro Camacho C.</strong><br />Escultora y presidenta de la Fundación Ciudadanos del Mundo.</p>
-                <p>Su intención artística nace de la necesidad de dejar un testimonio tangible, permanente y esperanzador para Caracas y para el mundo.</p>
+                <p>Milagro Camacho C., escultora y presidenta de la fundación, busca dejar un testimonio de libertad y paz para Caracas y para el mundo.</p>
               </div>
             </div>
+            </div>
+          </div>
+          <div className="cdm-proyecto__significados">
+            <div className="cdm-wrap">
             <dl className="cdm-simbolos">
               <div className="cdm-reveal"><dt>La libertad</dt><dd>La silueta se eleva y rompe sus ataduras: un espacio para ser y crecer.</dd></div>
               <div className="cdm-reveal"><dt>La paz</dt><dd>La rama de olivo expresa la armonía que sostiene la vida en comunidad.</dd></div>
-              <div className="cdm-reveal"><dt>La memoria</dt><dd>La base en forma de reloj recuerda que cada hora y cada esfuerzo forman parte de nuestra historia.<p>El reloj se detiene a las 5:21 a. m., hora de Venezuela del anuncio de la captura de Nicolás Maduro, el 3 de enero de 2026. Para la fundación, simboliza el cierre de una etapa y la mirada hacia el futuro del país.</p><a className="cdm-simbolos__fuente" href="https://www.cftc.gov/media/13761/EnfGannonKenVanDykeComplaint042326/download" target="_blank" rel="noopener noreferrer">Referencia documental del anuncio</a></dd></div>
+              <div className="cdm-reveal"><dt>La memoria</dt><dd>El reloj guarda la memoria del tiempo y se detiene a las 5:21 a. m.: la hora de Venezuela del anuncio de la captura de Nicolás Maduro, el 3 de enero de 2026. Para la fundación, simboliza el cierre de una etapa y la mirada hacia el futuro del país.<a className="cdm-simbolos__fuente" href="https://www.cftc.gov/media/13761/EnfGannonKenVanDykeComplaint042326/download" target="_blank" rel="noopener noreferrer">Referencia documental del anuncio</a></dd></div>
             </dl>
             <dialog className="cdm-carta" ref={carta} aria-labelledby="cdm-carta-titulo" aria-describedby="cdm-carta-intro" onCancel={(event) => { event.preventDefault(); cerrarIntencion(); }} onClose={() => cartaBtn.current?.focus()}>
               <button type="button" className="cdm-button cdm-carta__cerrar" onClick={cerrarIntencion}>Cerrar carta</button>
@@ -171,6 +177,7 @@ export default function PlantillaCiudadanos() {
               <div className="cdm-carta__texto">{INTENCION.map((parrafo) => <p key={parrafo.slice(0, 45)}>{parrafo}</p>)}</div>
               <p className="cdm-carta__firma">Milagro Camacho C.<br /><span>Escultora y presidenta de la Fundación Ciudadanos del Mundo</span></p>
             </dialog>
+            </div>
           </div>
         </section>
 

@@ -94,17 +94,15 @@ export function crearModelo() {
   const placa = document.createElement('canvas');
   placa.width = placa.height = 384;
   const inscripcion = placa.getContext('2d');
-  inscripcion.fillStyle = '#b99565'; inscripcion.fillRect(0,0,384,384);
+  inscripcion.fillStyle = '#c7a676'; inscripcion.fillRect(0,0,384,384);
   inscripcion.strokeStyle = '#775939'; inscripcion.lineWidth = 4;
   inscripcion.beginPath(); inscripcion.arc(192,192,181,0,Math.PI*2); inscripcion.stroke();
-  inscripcion.fillStyle = '#34271e'; inscripcion.textAlign = 'center';
-  inscripcion.font = 'bold 28px Georgia, serif'; inscripcion.fillText('LIBERTAD Y PAZ',192,175);
-  inscripcion.font = '22px Georgia, serif'; inscripcion.fillText('Milagro Camacho C.',192,217);
   const textoPlaca = new T.CanvasTexture(placa); textoPlaca.colorSpace = T.SRGBColorSpace;
-  const medallon = pieza(new T.CircleGeometry(.43,64), new T.MeshStandardMaterial({
-    map:textoPlaca, roughness:.5, metalness:.3,
-  }), 0,.34,1.83);
-  medallon.rotation.x = -.7;
+  const medallon = pieza(new T.CircleGeometry(.52,80), new T.MeshStandardMaterial({
+    map:textoPlaca, roughness:.72, metalness:.18,
+  }), 0,.37,1.89);
+  medallon.scale.set(1.62,.89,1);
+  medallon.rotation.x = -.64;
 
   // Un trazo sube desde el pie derecho al olivo. El otro pasa por delante
   // de la cadera y conecta el pie izquierdo con la cadena suspendida.
@@ -125,9 +123,7 @@ export function crearModelo() {
     [.68,2.68,.095,.044,.045,.4], [.77,2.62,.115,.031,.034,.4],
     [.85,2.62,.125,.039,.031,.1],
   ]), bronce);
-  const tete = pieza(new T.SphereGeometry(.169, 32, 24), bronce, .084, 3.44, .05);
-  tete.scale.set(.97, 1.08, .94);
-  pieza(new T.CylinderGeometry(.016, .019, .21, 12), bronce, .096, 3.18, .05);
+  pieza(new T.SphereGeometry(.197, 64, 40), bronce.clone(), .10, 3.59, .052);
 
   function tubo(puntos, radio, material) {
     const curva = new T.CatmullRomCurve3(puntos.map(p => new T.Vector3(...p)));
@@ -201,12 +197,12 @@ export function crearModelo() {
 export async function exportarBase() {
   const modelo = crearModelo();
   const nombres = ['Base', 'Filete', 'Grada', 'FileteSuperior', 'Zocalo', 'Reloj',
-    'Placa', 'TrazoOlivo', 'TrazoCadena', 'Cabeza', 'Cuello', 'Tallo'];
+    'Placa', 'TrazoOlivo', 'TrazoCadena', 'Cabeza', 'Tallo'];
   const superficies = ['Piedra', 'Filete', 'Piedra', 'Filete', 'Piedra', 'Reloj',
-    'Inscripcion', 'Bronce', 'Bronce', 'Bronce', 'Bronce', 'Olivo'];
+    'Inscripcion', 'Bronce', 'Bronce', 'Esfera', 'Olivo'];
   modelo.children.forEach((pieza, i) => {
-    pieza.name = nombres[i] || (i < 21 ? 'Hoja' + i : 'Cadena' + i);
-    pieza.material.name = superficies[i] || (i < 21 ? 'Olivo' : 'Eslabon');
+    pieza.name = nombres[i] || (i < 20 ? 'Hoja' + i : 'Cadena' + i);
+    pieza.material.name = superficies[i] || (i < 20 ? 'Olivo' : 'Eslabon');
   });
   const datos = await new GLTFExporter().parseAsync(modelo, { binary: true });
   return Array.from(new Uint8Array(datos));

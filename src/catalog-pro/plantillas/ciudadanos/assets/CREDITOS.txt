@@ -28,3 +28,11 @@ Fotografia de contexto geografico. No representa una actividad de la fundacion.
 
 Fuentes: Lora y Source Sans 3, SIL Open Font License 1.1.
 Ver Lora-OFL.txt y SourceSans3-OFL.txt en esta carpeta.
+
+Mapamundi de luz sobre la cabeza de la escultura
+Costas: Natural Earth, Land 1:110m, dominio público.
+https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/
+https://www.naturalearthdata.com/about/terms-of-use/
+Máscara equirectangular local a partir de ne_110m_land.zip (SHA-256
+1926c621afd6ac67c3f36639bb1236134a48d82226dc675d3e3df53d02d2a3de).
+La receta de Blender convierte esta máscara en la proyección nocturna del estudio.

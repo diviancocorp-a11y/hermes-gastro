@@ -9,6 +9,8 @@
   --cdm-blue: #3D759A;
   --cdm-ochre: #C39A45;
   --cdm-white: var(--ds-color-neutral-0, white);
+  --cdm-paper: color-mix(in srgb, var(--cdm-ochre) 6%, var(--cdm-white));
+  --cdm-mist: color-mix(in srgb, var(--cdm-teal) 12%, var(--cdm-white));
   --cdm-title: 'CDM Source', sans-serif;
   --cdm-body: 'CDM Source', sans-serif;
   --cdm-signature: 'CDM Lora', Georgia, serif;
@@ -74,27 +76,33 @@
 .plantilla-ciudadanos .cdm-desde { align-self: start; display: grid; gap: 12px; }
 .plantilla-ciudadanos .cdm-desde p { font-family: var(--cdm-title); font-size: clamp(86px, 12vw, 180px); line-height: 1; letter-spacing: -.06em; }
 .plantilla-ciudadanos .cdm-desde span { font-size: var(--cdm-small); }
-.plantilla-ciudadanos .cdm-proyecto { background: var(--cdm-navy); color: var(--cdm-white); }
+.plantilla-ciudadanos .cdm-proyecto { padding-block: clamp(64px, 7vw, 96px) 0; background: var(--cdm-navy); color: var(--cdm-white); }
+.plantilla-ciudadanos .cdm-proyecto > .cdm-wrap { padding-bottom: 40px; }
+.plantilla-ciudadanos .cdm-proyecto__papel { padding-block: 48px; background: var(--cdm-paper); color: var(--cdm-navy); }
+.plantilla-ciudadanos .cdm-proyecto__significados { padding-block: 48px; background: var(--cdm-mist); color: var(--cdm-navy); }
 .plantilla-ciudadanos .cdm-proyecto__apertura h2 { font-size: clamp(48px, 8vw, 96px); }
-.plantilla-ciudadanos .cdm-proyecto__presentacion { margin-top: 48px; row-gap: 32px; }
+.plantilla-ciudadanos .cdm-proyecto__presentacion { margin-top: 32px; row-gap: 24px; }
 .plantilla-ciudadanos .cdm-proyecto__autoria { max-width: 35ch; }
 .plantilla-ciudadanos .cdm-proyecto__contexto { font-size: var(--cdm-small); }
-.plantilla-ciudadanos .cdm-proyecto__estudio { margin-top: 64px; }
+.plantilla-ciudadanos .cdm-proyecto__estudio { margin-top: 32px; }
 .plantilla-ciudadanos .cdm-proyecto__interpretacion { margin-top: 16px; font-size: var(--cdm-small); }
 .plantilla-ciudadanos .cdm-proyecto__carga { display: grid; place-items: center; min-height: 480px; font-size: var(--cdm-small); }
 .plantilla-ciudadanos figcaption { font-size: var(--cdm-small); line-height: 1.45; margin-top: 14px; }
-.plantilla-ciudadanos .cdm-button--papel { background: var(--cdm-white); color: var(--cdm-navy); cursor: pointer; }
+.plantilla-ciudadanos .cdm-carta-link { display: inline-flex; align-items: center; gap: 16px; min-height: 48px; padding: 10px 0; border: 0; border-radius: 0; background: transparent; color: var(--cdm-navy); font-weight: 600; cursor: pointer; }
+.plantilla-ciudadanos .cdm-carta-link span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.plantilla-ciudadanos .cdm-carta-link svg { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 180ms var(--cdm-ease); }
+.plantilla-ciudadanos .cdm-carta-link:hover svg { transform: translate(3px, -3px); }
 .plantilla-ciudadanos .cdm-proyecto__lectura { align-self: center; }
-.plantilla-ciudadanos .cdm-proceso { display: grid; grid-template-columns: 58fr 42fr; gap: var(--cdm-gap); align-items: center; margin-top: 96px; }
+.plantilla-ciudadanos .cdm-proceso { display: grid; grid-template-columns: 52fr 48fr; gap: var(--cdm-gap); align-items: center; margin-top: 32px; }
 .plantilla-ciudadanos .cdm-proceso__foto img { width: 100%; height: auto; }
 .plantilla-ciudadanos .cdm-proceso__autora { max-width: 38ch; }
-.plantilla-ciudadanos .cdm-simbolos { display: grid; gap: 40px; margin-block: 80px 0; }
+.plantilla-ciudadanos .cdm-simbolos { display: grid; gap: 24px; margin: 0; }
 .plantilla-ciudadanos .cdm-simbolos > div { display: grid; grid-template-columns: 42fr 58fr; gap: var(--cdm-gap); }
 .plantilla-ciudadanos .cdm-simbolos dt { font-size: var(--cdm-lead); font-weight: 600; }
 .plantilla-ciudadanos .cdm-simbolos dd { margin: 0; max-width: 55ch; }
 .plantilla-ciudadanos .cdm-simbolos dd p { margin-top: 24px; }
 .plantilla-ciudadanos .cdm-simbolos__fuente { display: inline-block; margin-top: 16px; font-size: var(--cdm-small); }
-.plantilla-ciudadanos .cdm-proyecto__nota { margin-top: 80px; row-gap: 32px; }
+.plantilla-ciudadanos .cdm-proyecto__nota { margin-top: 0; row-gap: 16px; }
 .plantilla-ciudadanos blockquote { font-family: var(--cdm-title); font-size: var(--cdm-lead); line-height: 1.4; max-width: 25ch; }
 .plantilla-ciudadanos cite { display: block; font-family: var(--cdm-body); font-size: var(--cdm-small); font-style: normal; margin-top: 24px; }
 .plantilla-ciudadanos summary { cursor: pointer; min-height: 48px; padding-block: 12px; font-weight: 600; }
@@ -159,11 +167,12 @@
   .plantilla-ciudadanos .cdm-desde p { font-size: 100px; }
   .plantilla-ciudadanos .cdm-masthead img { height: 260px; }
   .plantilla-ciudadanos .cdm-proyecto__contexto { padding-top: 0; }
-  .plantilla-ciudadanos .cdm-proyecto__presentacion { margin-top: 32px; }
-  .plantilla-ciudadanos .cdm-proyecto__estudio { margin-top: 40px; }
-  .plantilla-ciudadanos .cdm-proyecto__nota { margin-top: 48px; }
-  .plantilla-ciudadanos .cdm-proceso { grid-template-columns: 1fr; margin-top: 64px; }
-  .plantilla-ciudadanos .cdm-simbolos { gap: 32px; margin-top: 48px; }
+  .plantilla-ciudadanos .cdm-proyecto__presentacion { margin-top: 24px; row-gap: 20px; }
+  .plantilla-ciudadanos .cdm-proyecto__estudio { margin-top: 24px; }
+  .plantilla-ciudadanos .cdm-proyecto > .cdm-wrap { padding-bottom: 32px; }
+  .plantilla-ciudadanos .cdm-proyecto__papel, .plantilla-ciudadanos .cdm-proyecto__significados { padding-block: 32px; }
+  .plantilla-ciudadanos .cdm-proceso { grid-template-columns: 1fr; margin-top: 32px; gap: 24px; }
+  .plantilla-ciudadanos .cdm-simbolos { gap: 24px; margin-top: 0; }
   .plantilla-ciudadanos .cdm-simbolos > div { grid-template-columns: 1fr; gap: 12px; }
   .plantilla-ciudadanos .cdm-vision__cuerpo { margin-top: 44px; }
   .plantilla-ciudadanos .cdm-vision__paisaje { margin-top: 0; }
