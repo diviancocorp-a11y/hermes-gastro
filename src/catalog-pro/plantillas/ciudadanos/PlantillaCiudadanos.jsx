@@ -9,6 +9,7 @@ import archivo from './assets/archivo-encuentro-rumania.png';
 import caracas from './assets/caracas-avila.jpg';
 import margarita from './assets/margarita-playa.jpg';
 import './ciudadanos.css';
+import BienvenidaCiudadanos from './BienvenidaCiudadanos';
 
 const Escultura3D = lazyReload(() => import('./escultura3d/Escultura3D'));
 
@@ -81,6 +82,7 @@ export default function PlantillaCiudadanos() {
 
   return (
     <div className="cp-root plantilla-ciudadanos" ref={root}>
+      <BienvenidaCiudadanos>
       <a className="cdm-skip" href="#cdm-contenido">Saltar al contenido</a>
       <header className="cdm-header" ref={header}>
         <a className="cdm-logo" href="#inicio" aria-label={`${FUNDACION.nombre}, inicio`} onClick={() => setMenu(false)}>
@@ -247,6 +249,7 @@ export default function PlantillaCiudadanos() {
           <details className="cdm-creditos"><summary>Créditos de imágenes</summary><p>Caracas y Ávila: <a href="https://commons.wikimedia.org/wiki/File:Caracas_skyline_and_Avila_mountain_from_my_penthouse.JPG" target="_blank" rel="noopener noreferrer">Flauta</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. Playa El Agua: <a href="https://commons.wikimedia.org/wiki/File:Playa_El_Agua_con_banistas_a_lo_lejos.jpg" target="_blank" rel="noopener noreferrer">Wilfredo Rodríguez</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a>. Paisajes de contexto; no representan actividades de la fundación. Propuesta artística «Libertad y Paz», fotografías de la maqueta y del proceso: imágenes facilitadas por la fundación.</p></details>
         </div>
       </footer>
+      </BienvenidaCiudadanos>
     </div>
   );
 }

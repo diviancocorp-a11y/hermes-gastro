@@ -1,0 +1,42 @@
+.plantilla-ciudadanos .cdm-bienvenida {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: var(--cdm-white);
+  overflow: hidden;
+  font-family: var(--cdm-body);
+}
+.plantilla-ciudadanos .cdm-bienvenida__idiomas {
+  position: absolute;
+  inset: 5vh 5vw;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: space-between;
+  gap: 5vh 28vw;
+  pointer-events: none;
+}
+.plantilla-ciudadanos .cdm-bienvenida__idiomas span {
+  max-width: 26ch;
+  color: var(--cdm-teal);
+  opacity: .16;
+  font-size: clamp(18px, 2.4vw, 36px);
+  line-height: 1.2;
+  font-weight: 600;
+}
+.plantilla-ciudadanos .cdm-bienvenida__idiomas span:nth-child(even) { justify-self: end; text-align: end; color: var(--cdm-blue); }
+.plantilla-ciudadanos .cdm-bienvenida__idiomas span:nth-child(3n) { color: var(--cdm-coral); }
+.plantilla-ciudadanos .cdm-bienvenida__idiomas span:last-child { grid-column: 1 / -1; justify-self: center; color: var(--cdm-ochre); }
+.plantilla-ciudadanos .cdm-bienvenida__centro { position: relative; display: grid; justify-items: center; gap: 28px; background: var(--cdm-white); padding: 24px; }
+.plantilla-ciudadanos .cdm-bienvenida__centro img { display: block; width: clamp(200px, 19vw, 260px); height: auto; }
+.plantilla-ciudadanos .cdm-bienvenida__aro { display: block; width: 38px; height: 38px; border: 2px solid var(--cdm-mist); border-top-color: var(--cdm-teal); border-radius: 50%; animation: cdm-bienvenida-giro 800ms linear 2; }
+.plantilla-ciudadanos .cdm-bienvenida__estado { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes cdm-bienvenida-giro { to { transform: rotate(360deg); } }
+@media (max-width: 600px) {
+  .plantilla-ciudadanos .cdm-bienvenida__centro img { width: 170px; }
+  .plantilla-ciudadanos .cdm-bienvenida__centro { padding: 16px; gap: 24px; }
+  .plantilla-ciudadanos .cdm-bienvenida__idiomas { inset: 4vh 5vw; gap: 5vh 10vw; }
+  .plantilla-ciudadanos .cdm-bienvenida__idiomas span { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .plantilla-ciudadanos .cdm-bienvenida__aro { animation: none; } }

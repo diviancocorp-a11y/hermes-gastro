@@ -21,3 +21,5 @@ Refinado en Blender 5.3: asset GLB con fundición de bronce, variación de páti
 Dirección vigente de Ricky: cabeza suspendida mediante levitación magnética, con separación visible y sin mapa en su superficie. El visor representa el concepto artístico, sin documentar una prueba física del mecanismo. La medalla conserva el tamaño y tipografía originales, con inscripción más oscura. La sección alterna campos de color y el acceso a la carta se integra como enlace editorial.
 
 Archivo cultural: recorte de prensa aportado por Ricky sobre un traje típico rumano y una fotografía cuyo pie identifica a Milagro Camacho junto al embajador de Rumania. No se asignan fecha, medio ni nombre del diplomático, que no quedan confirmados en el recorte.
+
+Apertura: bienvenida multilingüe de marca sobre blanco, con logo centrado y aro decorativo. Se limita a la primera visita por pestaña mediante sessionStorage, dura 1,6 segundos y se omite con movimiento reducido o un enlace con fragmento. No espera a Three ni a recursos de red; el contenido queda temporalmente inert y recupera la interacción sin tomar el foco ni mover el scroll.
