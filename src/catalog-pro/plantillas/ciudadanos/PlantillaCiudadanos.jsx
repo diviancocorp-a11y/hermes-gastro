@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { applyTenantHead } from '../../../lib/tenantHead';
 import { FUNDACION, INTENCION, INTERESES, VISION, enlaceColaboracion } from './contenido';
 import logo from './assets/logo-encuentro.png';
+import firmaLateral from './assets/logo-encuentro-lateral.png';
 import noche from './assets/escultura-noche.png';
 import frontal from './assets/escultura-frontal.png';
 import caracas from './assets/caracas-avila.jpg';
@@ -78,7 +79,7 @@ export default function PlantillaCiudadanos() {
       <a className="cdm-skip" href="#cdm-contenido">Saltar al contenido</a>
       <header className="cdm-header" ref={header}>
         <a className="cdm-logo" href="#inicio" aria-label={`${FUNDACION.nombre}, inicio`} onClick={() => setMenu(false)}>
-          <img src={logo} alt="Fundación Ciudadanos del Mundo" width="1120" height="1404" />
+          <img src={firmaLateral} alt="Fundación Ciudadanos del Mundo" width="780" height="305" />
         </a>
         <button type="button" className="cdm-menu" aria-expanded={menu} aria-controls="cdm-nav" ref={menuBtn} onClick={() => setMenu((anterior) => !anterior)}>
           {menu ? 'Cerrar' : 'Menú'}
