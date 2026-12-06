@@ -1,5 +1,16 @@
 # Plantilla exclusiva `gsp` (GSP Tecnole)
 
+## Audio de apertura (ElevenLabs, 6/dic/2026)
+
+`assets/gsp-intro-fx.mp3` contiene los cinco efectos de ElevenLabs Sound
+Effects v2, sin musica, voces ni ambiente continuo. La mezcla arranca al
+clic en «Abrir compuertas»: valvula 0,00 s; vapor y compuertas 0,58 s;
+erupcion 2,28 s; impacto en lente 4,83 s. Dura 6,65 s y conserva margen
+para la musica (pico de referencia -11 dBFS, sin limitador).
+La entrega web usa MP3 estereo, 48 kHz, 192 kbps. Los cinco WAV individuales
+y la mezcla WAV de 48 kHz/24 bits se entregaron aparte. La sincronizacion
+por fotograma queda pendiente de revisar con el video.
+
 Web de una pagina con los servicios petroleros de GSP Tecnole, con vista de
 detalle por servicio (`?servicio=<slug>`). Sin carrito, precios ni pagos. Solo
 la usa el tenant `gsptecnole` (ver `PLANTILLAS_EXCLUSIVAS`).
