@@ -202,6 +202,9 @@ html:has(.plantilla-gsp .gsp-hero--intro) .skip-to-content[href="#main-content"]
   .plantilla-gsp .gsp-saltar-intro { inset-block-end: calc(env(safe-area-inset-bottom) + var(--ds-space-6)); }
 }
 @media (max-width: 700px) {
+  .plantilla-gsp .gsp-hero--intro.gsp-hero--texto-visible .gsp-saltar-intro {
+    inset-block-end: calc(env(safe-area-inset-bottom) + var(--ds-space-8) + var(--g-touch) + var(--ds-space-4));
+  }
   .plantilla-gsp .gsp-hero__escenario { align-items: start; padding-block: var(--ds-space-8); }
   .plantilla-gsp .gsp-hero__texto {
     display: flex;
