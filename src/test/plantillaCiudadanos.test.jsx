@@ -56,7 +56,7 @@ describe('landing Ciudadanos del Mundo', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Quiero aportar Acompañar/ }));
     expect(screen.getByText(/Este formulario no realiza pagos/)).toBeInTheDocument();
     expect(screen.getByLabelText('La obra Libertad y Paz')).toBeChecked();
-    expect(screen.getByRole('button', { name: 'Enviar solicitud' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeInTheDocument();
     history.replaceState(null, '', '/');
   });
 

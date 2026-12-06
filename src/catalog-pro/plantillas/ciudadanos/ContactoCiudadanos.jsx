@@ -18,6 +18,7 @@ export default function ContactoCiudadanos() {
   const [errores, setErrores] = useState({});
   const [estado, setEstado] = useState('inicio');
   const [fallo, setFallo] = useState('');
+  const [paso, setPaso] = useState(1);
   const titulo = useRef(null);
   const solicitud = useRef(null);
   const enfocar = useRef(false);
@@ -32,7 +33,7 @@ export default function ContactoCiudadanos() {
     const desdeEnlace = (event) => {
       if (window.location.hash !== '#aportes' || pendiente.current) return;
       if (event) enfocar.current = true;
-      setCategoria('aporte'); setEstado('datos'); setErrores({}); setFallo('');
+      setCategoria('aporte'); setPaso(1); setEstado('datos'); setErrores({}); setFallo('');
     };
     desdeEnlace();
     window.addEventListener('hashchange', desdeEnlace);
@@ -43,12 +44,12 @@ export default function ContactoCiudadanos() {
     enfocar.current = false;
     titulo.current?.focus({ preventScroll: true });
     titulo.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
-  }, [categoria, estado]);
+  }, [categoria, estado, paso]);
 
   const elegir = (valor) => {
     if (pendiente.current) return;
     enfocar.current = true;
-    setCategoria(valor); setEstado('datos'); setErrores({}); setFallo('');
+    setCategoria(valor); setPaso(1); setEstado('datos'); setErrores({}); setFallo('');
     solicitud.current = null;
     if (valor === 'aporte') window.history.replaceState(null, '', '#aportes');
   };
@@ -62,7 +63,10 @@ export default function ContactoCiudadanos() {
     setErrores((actual) => ({ ...actual, [name]: undefined }));
     solicitud.current = null;
   };
-  const validar = () => {
+  const ir = (etapa) => {
+    enfocar.current = true; setPaso(etapa); setErrores({}); setFallo('');
+  };
+  const validar = (etapa = 0) => {
     const problemas = {};
     if (datos.name.trim().length < 2) problemas.name = 'Escribe tu nombre (al menos dos caracteres).';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.email.trim())) problemas.email = 'Escribe un correo válido, por ejemplo nombre@correo.com.';
@@ -72,7 +76,18 @@ export default function ContactoCiudadanos() {
       try { const url = new URL(datos.portfolio); if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new Error(); } catch { problemas.portfolio = 'Usa un enlace completo que comience con https:// o http://.'; }
     }
     if (!datos.consent) problemas.consent = 'Necesitamos tu autorización para responder a esta solicitud.';
-    return problemas;
+    const campos = etapa === 1 ? ['message', 'portfolio'] : etapa === 2 ? ['name', 'email', 'phone'] : etapa === 3 ? ['consent'] : Object.keys(problemas);
+    return Object.fromEntries(Object.entries(problemas).filter(([name]) => campos.includes(name)));
+
+  };
+  const continuar = (event) => {
+    event.preventDefault();
+    const problemas = validar(paso); setErrores(problemas);
+    if (Object.keys(problemas).length) {
+      event.currentTarget.elements.namedItem(Object.keys(problemas)[0])?.focus();
+      return;
+    }
+    ir(paso + 1);
   };
   const enviar = async (event) => {
     event.preventDefault();
@@ -101,7 +116,7 @@ export default function ContactoCiudadanos() {
   };
   const campo = (name, label, tipo = 'text', opcional = false) => <div className={name === 'message' ? 'cdm-form__campo cdm-form__campo--ancho' : 'cdm-form__campo'} key={name}>
     <label htmlFor={`cdm-${name}`}>{label}{opcional && <span> (opcional)</span>}</label>
-    {name === 'message' ? <textarea id={`cdm-${name}`} name={name} rows={5} maxLength={LIMITES[name]} value={datos[name]} onChange={cambiar} required aria-invalid={!!errores[name]} aria-describedby={errores[name] ? `cdm-error-${name}` : undefined} /> : <input id={`cdm-${name}`} name={name} type={tipo} maxLength={LIMITES[name]} value={datos[name]} onChange={cambiar} required={!opcional} autoComplete={{ name: 'name', email: 'email', phone: 'tel', organization: 'organization', country: 'country-name' }[name]} aria-invalid={!!errores[name]} aria-describedby={errores[name] ? `cdm-error-${name}` : undefined} />}
+    {name === 'message' ? <textarea id={`cdm-${name}`} name={name} rows={3} maxLength={LIMITES[name]} value={datos[name]} onChange={cambiar} required aria-invalid={!!errores[name]} aria-describedby={errores[name] ? `cdm-error-${name}` : undefined} /> : <input id={`cdm-${name}`} name={name} type={tipo} maxLength={LIMITES[name]} value={datos[name]} onChange={cambiar} required={!opcional} autoComplete={{ name: 'name', email: 'email', phone: 'tel', organization: 'organization', country: 'country-name' }[name]} aria-invalid={!!errores[name]} aria-describedby={errores[name] ? `cdm-error-${name}` : undefined} />}
     {errores[name] && <p className="cdm-form__error" id={`cdm-error-${name}`}>{errores[name]}</p>}
   </div>;
 
@@ -114,24 +129,43 @@ export default function ContactoCiudadanos() {
         <div id="aportes" className={categoria === 'aporte' ? 'cdm-aportes cdm-aportes--activo' : 'cdm-aportes'}>
           {!categoria && <><h3>Un aporte, un encuentro posible</h3><p>Puedes acompañar «Libertad y Paz» o la labor de la fundación. Coordinaremos contigo la forma de participar.</p><button className="cdm-carta-link" type="button" onClick={() => elegir('aporte')}>Quiero aportar <span aria-hidden="true">↗</span></button></>}
           {categoria && <>
-            {estado !== 'enviado' && <button className="cdm-form__atras" type="button" disabled={estado === 'enviando'} onClick={volver}>← Cambiar motivo</button>}
-            <h3 ref={titulo} tabIndex={-1}>{estado === 'enviado' ? 'Gracias por abrir esta conversación' : MOTIVOS.find(([id]) => id === categoria)[1]}</h3>
-            {estado === 'enviado' ? <div className="cdm-form__exito" role="status"><p>Recibimos tu solicitud. El equipo de la fundación podrá contactarte con los datos que compartiste.</p><button className="cdm-carta-link" type="button" onClick={() => { setDatos(INICIAL); solicitud.current = null; volver(); }}>Iniciar otra conversación</button></div> : <form className="cdm-form" onSubmit={enviar} noValidate aria-busy={estado === 'enviando'}>
-              <p>Los campos sin la indicación «opcional» son obligatorios.</p>
-              {categoria === 'aporte' && <fieldset className="cdm-form__proyectos" disabled={estado === 'enviando'}><legend>¿Qué te gustaría acompañar?</legend>{[['libertad-y-paz', 'La obra Libertad y Paz'], ['fundacion', 'La labor de la fundación']].map(([id, nombre]) => <label key={id}><input type="radio" name="project" value={id} checked={datos.project === id} onChange={cambiar} />{nombre}</label>)}<p className="cdm-nota">Este formulario no realiza pagos. Te contactaremos para coordinar tu aporte.</p></fieldset>}
-              <fieldset disabled={estado === 'enviando'} className="cdm-form__campos"><legend className="cdm-form__oculto">Datos de contacto y propuesta</legend>
-                {campo('name', 'Nombre completo')}{campo('email', 'Correo electrónico', 'email')}{campo('phone', 'Número de teléfono con código de país', 'tel')}
-                {['embajada', 'evento', 'otro'].includes(categoria) && campo('organization', categoria === 'embajada' ? 'Embajada o delegación' : 'Organización', 'text', true)}
-                {categoria === 'embajada' && campo('country', 'País representado', 'text', true)}
-                {categoria === 'artista' && <>{campo('discipline', 'Disciplina artística', 'text', true)}{campo('portfolio', 'Enlace a tu trabajo', 'url', true)}</>}
-                {campo('message', categoria === 'evento' ? 'Cuéntanos tu idea de evento' : categoria === 'aporte' ? 'Cuéntanos cómo te gustaría aportar' : 'Tu propuesta o consulta')}
-                <div className="cdm-form__trampa" aria-hidden="true"><label htmlFor="cdm-website">Sitio web de control</label><input id="cdm-website" name="website" tabIndex={-1} autoComplete="off" value={datos.website} onChange={cambiar} /></div>
-                <div className="cdm-form__campo--ancho"><label className="cdm-form__consent"><input type="checkbox" name="consent" checked={datos.consent} onChange={cambiar} required aria-invalid={!!errores.consent} aria-describedby={errores.consent ? 'cdm-error-consent' : undefined} /><span>Autorizo a la Fundación Ciudadanos del Mundo a usar estos datos para gestionar y responder a mi solicitud. <a href="#cdm-privacidad">Información de privacidad</a>.</span></label>{errores.consent && <p className="cdm-form__error" id="cdm-error-consent">{errores.consent}</p>}</div>
-              </fieldset>
-              {Object.keys(errores).some((key) => errores[key]) && <p className="cdm-form__error" role="alert">Revisa los campos señalados antes de enviar.</p>}
+            {estado !== 'enviado' && <>
+              <ol className="cdm-form__pasos" aria-label="Etapas de la conversación">{['Tu propuesta', 'Tus datos', 'Revisar y enviar'].map((nombre, indice) => <li key={nombre} aria-current={paso === indice + 1 ? 'step' : undefined}><span>{indice + 1}</span>{nombre}</li>)}</ol>
+              <button className="cdm-form__atras" type="button" disabled={estado === 'enviando'} onClick={() => paso === 1 ? volver() : ir(paso - 1)}>{paso === 1 ? '← Cambiar motivo' : '← Atrás'}</button>
+            </>}
+            <h3 ref={titulo} tabIndex={-1}>{estado === 'enviado' ? 'Gracias por abrir esta conversación' : ['Tu propuesta', 'Tus datos', 'Revisar y enviar'][paso - 1]}</h3>
+            {estado === 'enviado' ? <div className="cdm-form__exito" role="status"><p>Recibimos tu solicitud. El equipo de la fundación podrá contactarte con los datos que compartiste.</p><button className="cdm-carta-link" type="button" onClick={() => { setDatos(INICIAL); solicitud.current = null; volver(); }}>Iniciar otra conversación</button></div> : <form className="cdm-form" onSubmit={paso < 3 ? continuar : enviar} noValidate aria-busy={estado === 'enviando'}>
+              <p className="cdm-form__motivo">{MOTIVOS.find(([id]) => id === categoria)[1]}</p>
+              {paso < 3 && <p>Los campos sin la indicación «opcional» son obligatorios.</p>}
+              {paso === 1 && <>
+                {categoria === 'aporte' && <fieldset className="cdm-form__proyectos"><legend>¿Qué te gustaría acompañar?</legend>{[['libertad-y-paz', 'La obra Libertad y Paz'], ['fundacion', 'La labor de la fundación']].map(([id, nombre]) => <label key={id}><input type="radio" name="project" value={id} checked={datos.project === id} onChange={cambiar} />{nombre}</label>)}<p className="cdm-nota">Este formulario no realiza pagos. Te contactaremos para coordinar tu aporte.</p></fieldset>}
+                <fieldset className="cdm-form__campos"><legend className="cdm-form__oculto">Tu propuesta y su contexto</legend>
+                  {campo('message', categoria === 'evento' ? 'Cuéntanos tu idea de evento' : categoria === 'aporte' ? 'Cuéntanos cómo te gustaría aportar' : 'Tu propuesta o consulta')}
+                  {['embajada', 'evento', 'otro'].includes(categoria) && campo('organization', categoria === 'embajada' ? 'Embajada o delegación' : 'Organización', 'text', true)}
+                  {categoria === 'embajada' && campo('country', 'País representado', 'text', true)}
+                  {categoria === 'artista' && <>{campo('discipline', 'Disciplina artística', 'text', true)}{campo('portfolio', 'Enlace a tu trabajo', 'url', true)}</>}
+                </fieldset>
+              </>}
+              {paso === 2 && <fieldset className="cdm-form__campos"><legend className="cdm-form__oculto">Tus datos de contacto</legend>{campo('name', 'Nombre completo')}{campo('email', 'Correo electrónico', 'email')}{campo('phone', 'Número de teléfono con código de país', 'tel')}</fieldset>}
+              {paso === 3 && <>
+                <div className="cdm-form__revision">
+                  <div><h4>Tu propuesta</h4><button type="button" onClick={() => ir(1)} disabled={estado === 'enviando'}>Editar propuesta</button></div>
+                  <dl><dt>Motivo</dt><dd>{MOTIVOS.find(([id]) => id === categoria)[1]}</dd>{categoria === 'aporte' && <><dt>Proyecto</dt><dd>{datos.project === 'fundacion' ? 'La labor de la fundación' : 'Libertad y Paz'}</dd></>}<dt>Mensaje</dt><dd>{datos.message}</dd>
+                  {['embajada', 'evento', 'otro'].includes(categoria) && datos.organization && <><dt>Organización</dt><dd>{datos.organization}</dd></>}
+                  {categoria === 'embajada' && datos.country && <><dt>País</dt><dd>{datos.country}</dd></>}
+                  {categoria === 'artista' && datos.discipline && <><dt>Disciplina</dt><dd>{datos.discipline}</dd></>}
+                  {categoria === 'artista' && datos.portfolio && <><dt>Trabajo artístico</dt><dd>{datos.portfolio}</dd></>}</dl>
+                  <div><h4>Tus datos</h4><button type="button" onClick={() => ir(2)} disabled={estado === 'enviando'}>Editar datos</button></div><dl><dt>Nombre</dt><dd>{datos.name}</dd><dt>Correo</dt><dd>{datos.email}</dd><dt>Teléfono</dt><dd>{datos.phone}</dd></dl>
+                </div>
+                {categoria === 'aporte' && <p className="cdm-nota">Enviar esta solicitud no realiza ningún pago.</p>}
+                <label className="cdm-form__consent"><input type="checkbox" name="consent" checked={datos.consent} onChange={cambiar} required disabled={estado === 'enviando'} aria-invalid={!!errores.consent} aria-describedby={errores.consent ? 'cdm-error-consent' : undefined} /><span>Autorizo a la Fundación Ciudadanos del Mundo a usar estos datos para gestionar y responder a mi solicitud. <a href="#cdm-privacidad">Información de privacidad</a>.</span></label>{errores.consent && <p className="cdm-form__error" id="cdm-error-consent">{errores.consent}</p>}
+              </>}
+              <div className="cdm-form__trampa" aria-hidden="true"><label htmlFor="cdm-website">Sitio web de control</label><input id="cdm-website" name="website" tabIndex={-1} autoComplete="off" value={datos.website} onChange={cambiar} /></div>
+              {Object.keys(errores).some((key) => errores[key]) && <p className="cdm-form__error" role="alert">Revisa los campos señalados para continuar.</p>}
               {fallo && <div><p className="cdm-form__error" role="alert">{fallo}</p><p className="cdm-form__rescate">También puedes <a href={`mailto:${FUNDACION.email}`}>escribir por correo</a> o <a href="https://wa.me/584143001727" target="_blank" rel="noopener noreferrer">contactarnos por WhatsApp</a>.</p></div>}
-              <button className="cdm-button" type="submit" disabled={estado === 'enviando'}>{estado === 'enviando' ? 'Enviando solicitud…' : fallo ? 'Reintentar envío' : 'Enviar solicitud'}</button>
+              <button className="cdm-button" type="submit" disabled={estado === 'enviando'}>{paso < 3 ? 'Continuar' : estado === 'enviando' ? 'Enviando solicitud…' : fallo ? 'Reintentar envío' : 'Enviar solicitud'}</button>
             </form>}
+
           </>}
         </div>
       </div>

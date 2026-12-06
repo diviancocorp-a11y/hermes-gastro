@@ -1,6 +1,7 @@
 export const FUNDACION = {
   nombre: 'Fundación Ciudadanos del Mundo',
   email: 'f.ciudadmundo@gmail.com',
+  instagram: 'https://www.instagram.com/cdm.org/',
   telefono: '+58 212 574 3464',
   celular: '+58 414 300 1727',
   direccion: 'Edif. Centro Parque Carabobo, Torre A, Piso 7, Ofic. 712, Av. Universidad, Caracas, Venezuela.',
