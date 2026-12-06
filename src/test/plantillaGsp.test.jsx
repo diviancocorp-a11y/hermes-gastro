@@ -359,6 +359,7 @@ describe('plantilla gsp: hero con intro automatica', () => {
   const imagenFinal = () => document.querySelector('.gsp-pozo img');
   const capaIntro = () => document.querySelector('.gsp-intro');
   const compuerta = () => document.querySelector('.gsp-compuerta');
+  const abrir = () => fireEvent.click(screen.getByRole('button', { name: 'Abrir compuertas' }));
   const saltar = () => screen.queryByRole('button', { name: 'Saltar intro' });
   const enSegundo = (s) => {
     Object.defineProperty(video(), 'currentTime', { configurable: true, value: s });
@@ -386,11 +387,13 @@ describe('plantilla gsp: hero con intro automatica', () => {
     expect(document.querySelector('.gsp-pozo').getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('el video arranca solo: autoplay, mudo, inline, sin loop ni controles, fuente de escritorio y poster del primer cuadro', () => {
+  it('el video espera el clic de la válvula: mudo, inline, sin loop ni controles, fuente de escritorio y poster del primer cuadro', () => {
     pintar();
     const v = video();
     expect(v).toBeTruthy();
-    expect(v.hasAttribute('autoplay')).toBe(true);
+    expect(v.hasAttribute('autoplay')).toBe(false);
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+    abrir();
     expect(v.muted).toBe(true);
     expect(v.hasAttribute('playsinline')).toBe(true);
     expect(v.getAttribute('preload')).toBe('auto');
@@ -412,28 +415,30 @@ describe('plantilla gsp: hero con intro automatica', () => {
 
   it('cruzar el breakpoint no cambia la fuente ni el cuadro de una intro en curso', () => {
     pintar();
+    abrir();
     const original = video();
     window.matchMedia = mm(false, true);
     enSegundo(5);
     expect(video()).toBe(original);
     expect(video().getAttribute('src')).toBe(VIDEO_HERO.src);
     expect(video().getAttribute('poster')).toBe(VIDEO_HERO.poster);
-    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
     fireEvent.ended(video());
     fireEvent.animationEnd(capaIntro());
     esFinal();
     expect(imagenFinal().getAttribute('src')).toBe(VIDEO_HERO.final);
   });
 
-  it('abre la compuerta al reproducir y revela la portada después del corte a negro', () => {
+  it('abre la compuerta al reproducir y revela la portada al finalizar el video', () => {
     pintar();
     const medio = video();
     const pausar = vi.spyOn(medio, 'pause').mockImplementation(() => {});
     expect(compuerta().querySelector('img').getAttribute('src')).toBe(document.querySelector('.gsp-header .gsp-logo img').getAttribute('src'));
     expect(compuerta().classList.contains('gsp-compuerta--abierta')).toBe(false);
+    abrir();
     fireEvent.playing(medio);
     expect(compuerta().classList.contains('gsp-compuerta--abierta')).toBe(true);
-    enSegundo(6.55);
+    fireEvent.ended(medio);
     expect(pausar).toHaveBeenCalledOnce();
     expect(compuerta()).toBeNull();
     fireEvent.animationEnd(capaIntro());
@@ -446,8 +451,8 @@ describe('plantilla gsp: hero con intro automatica', () => {
     const cuadro = imagenFinal();
     const titulo = screen.getByRole('heading', { level: 1 });
     fireEvent.playing(video());
-    enSegundo(6.6);
-    act(() => vi.advanceTimersByTime(1099));
+    fireEvent.ended(video());
+    act(() => vi.advanceTimersByTime(449));
     expect(video()).toBeTruthy();
     act(() => vi.advanceTimersByTime(1));
     esFinal();
@@ -460,17 +465,19 @@ describe('plantilla gsp: hero con intro automatica', () => {
   it('espera hasta cinco segundos si el video nunca arranca', () => {
     vi.useFakeTimers();
     pintar();
+    abrir();
     act(() => vi.advanceTimersByTime(4999));
     expect(video()).toBeTruthy();
     act(() => vi.advanceTimersByTime(1));
     esFinal();
   });
 
-  it('si reproduce y se congela, sale a los 16 s desde el montaje y recupera el foco', () => {
+  it('si reproduce y se congela, sale a los 16 s desde el clic y recupera el foco', () => {
     vi.useFakeTimers();
     pintar();
     const titulo = screen.getByRole('heading', { level: 1 });
     const foco = vi.spyOn(titulo, 'focus');
+    abrir();
     saltar().focus();
     act(() => vi.advanceTimersByTime(4000));
     fireEvent.playing(video());
@@ -495,19 +502,17 @@ describe('plantilla gsp: hero con intro automatica', () => {
     expect(document.activeElement).toBe(titulo);
   });
 
-  it('limpia los temporizadores y el frame al desmontar una intro en curso', () => {
+  it('limpia los temporizadores al desmontar una intro en curso', () => {
     vi.useFakeTimers();
     const programar = vi.spyOn(globalThis, 'setTimeout');
     const cancelar = vi.spyOn(globalThis, 'clearTimeout');
-    const cuadro = vi.spyOn(window, 'requestAnimationFrame');
-    const cancelarCuadro = vi.spyOn(window, 'cancelAnimationFrame');
     const { unmount } = pintar();
+    abrir();
     const timer = (ms) => programar.mock.results[programar.mock.calls.findIndex(([, espera]) => espera === ms)].value;
     unmount();
     expect(hero()).toBeNull();
     expect(cancelar).toHaveBeenCalledWith(timer(5000));
     expect(cancelar).toHaveBeenCalledWith(timer(16000));
-    expect(cancelarCuadro).toHaveBeenCalledWith(cuadro.mock.results[0].value);
   });
 
   it('Saltar intro se ve durante la intro y lleva al estado final con el foco en el titulo', () => {
@@ -569,7 +574,8 @@ describe('plantilla gsp: hero con intro automatica', () => {
 
   it('si play() se rechaza (iOS en modo ahorro) queda el estado final', async () => {
     HTMLMediaElement.prototype.play.mockRejectedValue(new Error('NotAllowedError'));
-    await act(async () => { pintar(); });
+    pintar();
+    await act(async () => { abrir(); });
     esFinal();
   });
 
@@ -584,8 +590,9 @@ describe('plantilla gsp: hero con intro automatica', () => {
     const disponibles = () => [...document.querySelectorAll(
       '.plantilla-gsp :is(a[href], button, input, select, textarea, summary, [tabindex])',
     )].filter((elemento) => !elemento.closest('[inert], [hidden]'));
-    expect(disponibles()).toEqual([saltar()]);
-    enSegundo(6.6);
+    expect(disponibles()).toEqual([saltar(), screen.getByRole('button', { name: 'Abrir compuertas' })]);
+    abrir();
+    fireEvent.ended(video());
     expect(disponibles()).toEqual([saltar()]);
     fireEvent.animationEnd(capaIntro());
     esFinal();
