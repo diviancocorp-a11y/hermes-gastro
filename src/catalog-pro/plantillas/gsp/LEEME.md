@@ -90,6 +90,7 @@ Al terminar, el video se retira inmediatamente, sin fundir dos encuadres.
 El bloque de texto empieza a los 7,25 s del reloj del video, durante el
 escurrimiento, solo con opacidad durante 600 ms, sin desplazarse
 ni escalonar el título, la bajada o las acciones.
+La cabecera aparece en el mismo fundido del texto y conserva la navegacion bloqueada hasta que termina la intro.
 Con movimiento reducido se muestra el estado final sin transición.
 Los fondos finales se reencuadraron el 6/dic/2026 para mostrar la corona y
 la base completas. En móvil, el texto ocupa el cielo y las acciones el pie.
