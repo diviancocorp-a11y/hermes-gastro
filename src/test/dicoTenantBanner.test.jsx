@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter as _MemoryRouter, Route as _Route, Routes as _Routes } from 'react-router-dom';
 import _CatalogFooter from '../catalog-pro/CatalogFooter';
 import _PopFooter from '../catalog-pro/plantillas/PopFooter';
@@ -43,16 +43,28 @@ describe('banner Dico compartido', () => {
     const { container } = render(<_MemoryRouter initialEntries={['/info/prueba']}><_Routes><_Route path="/info/:slug" element={<_InfoPage />} /></_Routes></_MemoryRouter>);
     await screen.findByRole('heading', { name: 'Información' }); comprobarBanner(container);
   });
-  it('mantiene en CDM cinco canales, tres columnas y cuatro preguntas independientes', () => {
+  it('mantiene en Ciudadanos los cinco canales y las cuatro preguntas del pie', () => {
     const { container } = render(<_FooterCiudadanos />);
     expect(container.querySelectorAll('.cdm-footer__burbujas a')).toHaveLength(5);
     const mapa = screen.getByRole('link', { name: `Ver dirección en Google Maps: ${FUNDACION.direccion}` });
     expect(new URL(mapa.href).searchParams.get('query')).toBe(FUNDACION.direccion);
-    expect(container.querySelectorAll('.cdm-footer__columnas > *')).toHaveLength(3);
-    expect(container.querySelector('.cdm-footer__columnas')).not.toHaveTextContent('Contacto');
+    expect(screen.getByRole('link', { name: 'Instagram de la fundación' })).toHaveAttribute('href', 'https://www.instagram.com/cdm.org/');
+    expect(screen.queryByRole('navigation', { name: 'La fundación' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Participar' })).not.toBeInTheDocument();
     expect(container.querySelectorAll('.cdm-footer__preguntas details')).toHaveLength(4);
-    expect(container.querySelector('.cdm-footer__faq').compareDocumentPosition(container.querySelector('.cdm-footer__columnas'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(container.querySelector('.cdm-footer__documentos .cdm-creditos')).toHaveTextContent('CC BY-SA 3.0');
-    expect(container.querySelector('.cdm-footer__documentos #cdm-privacidad')).toBeInTheDocument();
+  });
+  it('abre los créditos de imágenes en el diálogo de legales de Ciudadanos', () => {
+    const { container } = render(<_FooterCiudadanos />);
+    const documento = container.querySelector('dialog');
+    documento.showModal = () => documento.setAttribute('open', '');
+    documento.close = () => {
+      documento.removeAttribute('open');
+      fireEvent(documento, new Event('close'));
+    };
+    fireEvent.click(screen.getByRole('link', { name: 'Créditos de imágenes' }));
+    const modal = screen.getByRole('dialog', { name: 'Créditos de imágenes' });
+    expect(within(modal).getByText('CC BY-SA 3.0')).toBeVisible();
+    fireEvent.click(within(modal).getByRole('button', { name: 'Cerrar documento' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

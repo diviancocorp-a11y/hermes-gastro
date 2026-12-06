@@ -25,7 +25,7 @@ describe('landing Ciudadanos del Mundo', () => {
   it('abre la carta completa despues de la obra y devuelve el foco al cerrarla', () => {
     render(<_PlantillaCiudadanos />);
     const abrir = screen.getByRole('button', { name: 'Leer la intención artística' });
-    const carta = document.querySelector('.cdm-carta');
+    const carta = document.querySelector('dialog[aria-labelledby="cdm-carta-titulo"]');
     // jsdom no implementa los metodos del dialog nativo.
     carta.showModal = vi.fn(() => carta.setAttribute('open', ''));
     carta.close = vi.fn(() => {
@@ -71,40 +71,53 @@ describe('landing Ciudadanos del Mundo', () => {
   });
 
   it('actualiza el progreso de lectura sin estado React y limpia el frame pendiente', () => {
-    const frames = [];
-    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => { frames.push(callback); return frames.length; });
-    const cancelar = vi.spyOn(window, 'cancelAnimationFrame');
+    const frames = new Map();
+    let siguienteFrame = 0;
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      siguienteFrame += 1;
+      frames.set(siguienteFrame, callback);
+      return siguienteFrame;
+    });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => { frames.delete(id); });
+    const ejecutarFrames = () => {
+      const pendientes = [...frames.values()];
+      frames.clear();
+      pendientes.forEach((callback) => callback(0));
+    };
     vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(2000);
     vi.stubGlobal('innerHeight', 1000);
     vi.stubGlobal('scrollY', 0);
     const { container, unmount } = render(<_PlantillaCiudadanos />);
     const pagina = container.firstChild;
-    frames[0](0);
+    ejecutarFrames();
     expect(pagina.style.getPropertyValue('--cdm-reading-progress')).toBe('0');
     vi.stubGlobal('scrollY', 500);
     fireEvent.scroll(window);
-    frames[1](0);
+    ejecutarFrames();
     expect(pagina.style.getPropertyValue('--cdm-reading-progress')).toBe('0.5');
     vi.stubGlobal('scrollY', 1000);
     fireEvent.scroll(window);
-    frames[2](0);
+    ejecutarFrames();
     expect(pagina.style.getPropertyValue('--cdm-reading-progress')).toBe('1');
     expect(container.querySelector('.cdm-lectura')).toHaveAttribute('aria-hidden', 'true');
     fireEvent.resize(window);
+    expect(frames.size).toBeGreaterThan(0);
     unmount();
-    expect(cancelar).toHaveBeenCalledWith(4);
+    expect(frames.size).toBe(0);
     vi.unstubAllGlobals();
   });
 
   it('expone contactos y creditos sin inventar redes o sedes', () => {
     render(<_PlantillaCiudadanos />);
-    const archivo = within(document.getElementById('nosotros'));
-    expect(archivo.getByRole('heading', { name: 'Un encuentro con Rumania' })).toBeInTheDocument();
-    expect(archivo.getByRole('link', { name: /Abrir el recorte completo/ })).toHaveAttribute('target', '_blank');
     const contacto = within(document.querySelector('.cdm-footer__burbujas'));
     expect(contacto.getByRole('link', { name: 'Escribir por correo electrónico' })).toHaveAttribute('href', 'mailto:f.ciudadmundo@gmail.com');
     expect(contacto.getByRole('link', { name: /Conversar por WhatsApp/ })).toHaveAttribute('href', 'https://wa.me/584143001727');
     expect(screen.getByText(/RIF J-31038798-2/)).toBeInTheDocument();
-    expect(screen.getByText(/Paisajes de contexto; no representan actividades/)).toBeInTheDocument();
+    const creditos = document.querySelector('.cdm-footer__modal');
+    creditos.showModal = () => creditos.setAttribute('open', '');
+    fireEvent.click(screen.getByRole('link', { name: 'Créditos de imágenes' }));
+    const dialogo = screen.getByRole('dialog', { name: 'Créditos de imágenes' });
+    expect(dialogo).toHaveTextContent(/Paisajes de contexto; no representan actividades/);
+    history.replaceState(null, '', '/');
   });
 });

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import _ContactoCiudadanos from '../catalog-pro/plantillas/ciudadanos/ContactoCiudadanos';
 import _FooterCiudadanos from '../catalog-pro/plantillas/ciudadanos/FooterCiudadanos';
 import { submitFoundationContact } from '../services/foundationContact';
@@ -73,14 +73,26 @@ describe('conversaciones de la fundación por etapas', () => {
     await screen.findByRole('status');
     expect(submitFoundationContact.mock.calls[0][0]).toMatchObject({ category: 'aporte', project: 'fundacion' });
   });
-  it('abre privacidad sin borrar la revisión y ordena FAQ antes de columnas con Instagram confirmado', () => {
+  it('permite consultar privacidad y volver al formulario con los datos y el consentimiento', () => {
     const { container } = render(<><_ContactoCiudadanos /><_FooterCiudadanos /></>);
+    const documento = container.querySelector('dialog');
+    // jsdom no implementa showModal ni close del dialog nativo.
+    documento.showModal = () => documento.setAttribute('open', '');
+    documento.close = () => {
+      documento.removeAttribute('open');
+      fireEvent(documento, new Event('close'));
+    };
     fireEvent.click(screen.getByRole('button', { name: /^Soy artista/ })); revisar();
-    fireEvent.click(screen.getByRole('link', { name: 'Información de privacidad' }));
-    const documento = document.getElementById('cdm-privacidad');
-    expect(documento).toHaveAttribute('open'); expect(documento.querySelector('summary')).toHaveFocus();
+    const privacidad = screen.getByRole('link', { name: 'Información de privacidad' });
+    expect(privacidad).toHaveAttribute('href', '#cdm-privacidad');
+    fireEvent.click(privacidad);
+    expect(window.location.hash).toBe('#cdm-privacidad');
+    const modal = screen.getByRole('dialog', { name: 'Privacidad y datos de contacto' });
+    expect(modal).toBeVisible();
+    fireEvent.click(within(modal).getByRole('button', { name: 'Cerrar documento' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText('Ana García')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Instagram de la fundación' })).toHaveAttribute('href', 'https://www.instagram.com/cdm.org/');
-    expect(container.querySelector('.cdm-footer__faq').compareDocumentPosition(container.querySelector('.cdm-footer__columnas'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.getByRole('checkbox')).toBeChecked();
+    expect(submitFoundationContact).not.toHaveBeenCalled();
   });
 });
