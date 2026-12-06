@@ -72,6 +72,9 @@ describe('landing Ciudadanos del Mundo', () => {
 
   it('expone contactos y creditos sin inventar redes o sedes', () => {
     render(<_PlantillaCiudadanos />);
+    const archivo = within(document.getElementById('nosotros'));
+    expect(archivo.getByRole('heading', { name: 'Un encuentro con Rumania' })).toBeInTheDocument();
+    expect(archivo.getByRole('link', { name: /Abrir el recorte completo/ })).toHaveAttribute('target', '_blank');
     const contacto = within(document.getElementById('contacto'));
     expect(contacto.getByRole('link', { name: 'f.ciudadmundo@gmail.com' })).toHaveAttribute('href', 'mailto:f.ciudadmundo@gmail.com');
     expect(contacto.getByRole('link', { name: /Conversar por WhatsApp/ })).toHaveAttribute('href', 'https://wa.me/584143001727');

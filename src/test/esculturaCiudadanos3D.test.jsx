@@ -18,20 +18,22 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.resetAllMocks(); });
 
 describe('escultura en la página de la fundación', () => {
-  it('conserva la esfera suspendida, la proyección localizada y las letras físicas en el modelo exportado', () => {
+  it('conserva la esfera de bronce suspendida y la medalla original en el modelo exportado', () => {
     const bytes = readFileSync(resolve('src/catalog-pro/plantillas/ciudadanos/escultura3d/libertad-y-paz.glb'));
     const modelo = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString('utf8'));
     const nodos = Object.fromEntries(modelo.nodes.map(nodo => [nodo.name, nodo]));
     expect(nodos.Cuello).toBeUndefined();
-    expect(nodos.TituloMedalla).toBeDefined();
-    expect(nodos.TituloMedallaPaz).toBeDefined();
+    const medalla = modelo.meshes[nodos.Placa.mesh].primitives[0];
+    const extremosMedalla = modelo.accessors[medalla.attributes.POSITION];
+    expect(extremosMedalla.max[0] - extremosMedalla.min[0]).toBeCloseTo(.86);
+    expect(nodos.Placa.scale || [1, 1, 1]).toEqual([1, 1, 1]);
     const esfera = modelo.meshes[nodos.Cabeza.mesh].primitives[0];
     const hombro = modelo.meshes[nodos.TrazoCadena.mesh].primitives[0];
     const bordeInferior = nodos.Cabeza.translation[1] + modelo.accessors[esfera.attributes.POSITION].min[1];
     expect(bordeInferior - modelo.accessors[hombro.attributes.POSITION].max[1]).toBeGreaterThan(.1);
-    expect(modelo.materials[esfera.material].emissiveTexture).toBeDefined();
+    expect(modelo.materials[esfera.material].emissiveTexture).toBeUndefined();
     const silueta = modelo.meshes[nodos.TrazoOlivo.mesh].primitives[0];
-    expect(modelo.materials[silueta.material].emissiveTexture).toBeUndefined();
+    expect(esfera.material).toBe(silueta.material);
   });
   it('reserva el modelo para cuando es visible y conserva el foco de lectura', async () => {
     const liberar = vi.fn();

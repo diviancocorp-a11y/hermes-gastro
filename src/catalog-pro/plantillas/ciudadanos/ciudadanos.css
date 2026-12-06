@@ -11,6 +11,7 @@
   --cdm-white: var(--ds-color-neutral-0, white);
   --cdm-paper: color-mix(in srgb, var(--cdm-ochre) 6%, var(--cdm-white));
   --cdm-mist: color-mix(in srgb, var(--cdm-teal) 12%, var(--cdm-white));
+  --cdm-signature-ink: color-mix(in srgb, var(--cdm-teal) 75%, var(--cdm-navy));
   --cdm-title: 'CDM Source', sans-serif;
   --cdm-body: 'CDM Source', sans-serif;
   --cdm-signature: 'CDM Lora', Georgia, serif;
@@ -76,6 +77,9 @@
 .plantilla-ciudadanos .cdm-desde { align-self: start; display: grid; gap: 12px; }
 .plantilla-ciudadanos .cdm-desde p { font-family: var(--cdm-title); font-size: clamp(86px, 12vw, 180px); line-height: 1; letter-spacing: -.06em; }
 .plantilla-ciudadanos .cdm-desde span { font-size: var(--cdm-small); }
+.plantilla-ciudadanos .cdm-archivo { display: grid; grid-template-columns: 42fr 58fr; gap: var(--cdm-gap); align-items: center; margin-top: 56px; }
+.plantilla-ciudadanos .cdm-archivo figure img { width: 100%; height: 360px; object-fit: cover; object-position: center 35%; }
+.plantilla-ciudadanos .cdm-archivo .cdm-carta-link { margin-top: 16px; }
 .plantilla-ciudadanos .cdm-proyecto { padding-block: clamp(64px, 7vw, 96px) 0; background: var(--cdm-navy); color: var(--cdm-white); }
 .plantilla-ciudadanos .cdm-proyecto > .cdm-wrap { padding-bottom: 40px; }
 .plantilla-ciudadanos .cdm-proyecto__papel { padding-block: 48px; background: var(--cdm-paper); color: var(--cdm-navy); }
@@ -92,7 +96,7 @@
 .plantilla-ciudadanos .cdm-carta-link span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 .plantilla-ciudadanos .cdm-carta-link svg { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 180ms var(--cdm-ease); }
 .plantilla-ciudadanos .cdm-carta-link:hover svg { transform: translate(3px, -3px); }
-.plantilla-ciudadanos .cdm-proyecto__lectura { align-self: center; }
+.plantilla-ciudadanos .cdm-proyecto__lectura { margin-top: 16px; }
 .plantilla-ciudadanos .cdm-proceso { display: grid; grid-template-columns: 52fr 48fr; gap: var(--cdm-gap); align-items: center; margin-top: 32px; }
 .plantilla-ciudadanos .cdm-proceso__foto img { width: 100%; height: auto; }
 .plantilla-ciudadanos .cdm-proceso__autora { max-width: 38ch; }
@@ -103,12 +107,18 @@
 .plantilla-ciudadanos .cdm-simbolos dd p { margin-top: 24px; }
 .plantilla-ciudadanos .cdm-simbolos__fuente { display: inline-block; margin-top: 16px; font-size: var(--cdm-small); }
 .plantilla-ciudadanos .cdm-proyecto__nota { margin-top: 0; row-gap: 16px; }
-.plantilla-ciudadanos blockquote { font-family: var(--cdm-title); font-size: var(--cdm-lead); line-height: 1.4; max-width: 25ch; }
+.plantilla-ciudadanos blockquote { font-family: var(--cdm-title); font-size: var(--cdm-lead); line-height: 1.4; }
+.plantilla-ciudadanos .cdm-proyecto__nota blockquote { font-size: clamp(26px, 2.5vw, 36px); }
+.plantilla-ciudadanos .cdm-proyecto__nota blockquote em { font-family: var(--cdm-signature); font-style: italic; font-weight: 400; color: var(--cdm-signature-ink); }
 .plantilla-ciudadanos cite { display: block; font-family: var(--cdm-body); font-size: var(--cdm-small); font-style: normal; margin-top: 24px; }
 .plantilla-ciudadanos summary { cursor: pointer; min-height: 48px; padding-block: 12px; font-weight: 600; }
-.plantilla-ciudadanos .cdm-carta { width: min(840px, calc(100vw - 40px)); max-height: min(90dvh, 960px); margin: auto; padding: clamp(24px, 5vw, 64px); overflow: auto; overscroll-behavior: contain; border: 0; background: var(--cdm-white); color: var(--cdm-navy); font-family: var(--cdm-body); font-size: var(--cdm-text); line-height: 1.65; }
+.plantilla-ciudadanos .cdm-carta { width: min(840px, calc(100vw - 40px)); height: min(90dvh, 960px); max-height: min(90dvh, 960px); margin: auto; padding: 0; overflow: hidden; border: 0; background: var(--cdm-white); color: var(--cdm-navy); font-family: var(--cdm-body); font-size: var(--cdm-text); line-height: 1.65; }
+.plantilla-ciudadanos .cdm-carta[open] { display: flex; flex-direction: column; }
 .plantilla-ciudadanos .cdm-carta::backdrop { background: color-mix(in srgb, var(--cdm-navy) 76%, transparent); }
-.plantilla-ciudadanos .cdm-carta__cerrar { display: flex; margin-left: auto; margin-bottom: 36px; cursor: pointer; }
+.plantilla-ciudadanos .cdm-carta__barra { display: flex; justify-content: flex-end; flex: 0 0 auto; padding: 12px 16px; background: var(--cdm-white); }
+.plantilla-ciudadanos .cdm-carta__cerrar { display: grid; place-items: center; width: 44px; height: 44px; padding: 10px; border: 0; border-radius: 0; background: transparent; color: var(--cdm-navy); cursor: pointer; }
+.plantilla-ciudadanos .cdm-carta__cerrar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.plantilla-ciudadanos .cdm-carta__cuerpo { flex: 1; min-height: 0; padding: 12px clamp(24px, 5vw, 64px) clamp(24px, 5vw, 64px); overflow: auto; overscroll-behavior: contain; }
 .plantilla-ciudadanos .cdm-carta h2 { font-size: clamp(32px, 5vw, 48px); }
 .plantilla-ciudadanos .cdm-carta__intro { margin-top: 16px; font-size: var(--cdm-small); }
 .plantilla-ciudadanos .cdm-carta__texto { max-width: 65ch; margin-top: 36px; }
@@ -165,6 +175,8 @@
   .plantilla-ciudadanos .cdm-hero__titulo { order: 1; }
   .plantilla-ciudadanos .cdm-desde { margin-bottom: 8px; }
   .plantilla-ciudadanos .cdm-desde p { font-size: 100px; }
+  .plantilla-ciudadanos .cdm-archivo { grid-template-columns: 1fr; gap: 24px; margin-top: 40px; }
+  .plantilla-ciudadanos .cdm-archivo figure img { height: 340px; }
   .plantilla-ciudadanos .cdm-masthead img { height: 260px; }
   .plantilla-ciudadanos .cdm-proyecto__contexto { padding-top: 0; }
   .plantilla-ciudadanos .cdm-proyecto__presentacion { margin-top: 24px; row-gap: 20px; }

@@ -47,7 +47,7 @@ export default function Escultura3D() {
   return (
     <div className="cdm-estudio" data-estado={estado} ref={zona}>
       <div className="cdm-estudio__espacio">
-        {estado !== 'listo' && <img className="cdm-estudio__poster" src={poster} alt="Vista frontal nocturna de Libertad y Paz. Un mapamundi ilumina la cabeza suspendida sobre el cuerpo de bronce." width="530" height="710" loading="lazy" />}
+        {estado !== 'listo' && <img className="cdm-estudio__poster" src={poster} alt="Vista frontal nocturna de Libertad y Paz. La cabeza de bronce queda suspendida sobre los hombros." width="530" height="710" loading="lazy" />}
         <canvas ref={canvas} tabIndex={estado === 'listo' ? 0 : -1}
           aria-hidden={estado !== 'listo'} aria-label="Libertad y Paz, escultura en tres dimensiones" aria-describedby={instrucciones} />
       </div>

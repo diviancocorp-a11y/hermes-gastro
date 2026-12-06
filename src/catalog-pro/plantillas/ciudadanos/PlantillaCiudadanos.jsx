@@ -5,6 +5,7 @@ import { FUNDACION, INTENCION, INTERESES, VISION, enlaceColaboracion } from './c
 import logo from './assets/logo-encuentro.png';
 import firmaLateral from './assets/logo-encuentro-lateral.png';
 import proceso from './assets/milagro-camacho-maqueta.png';
+import archivo from './assets/archivo-encuentro-rumania.png';
 import caracas from './assets/caracas-avila.jpg';
 import margarita from './assets/margarita-playa.jpg';
 import './ciudadanos.css';
@@ -28,7 +29,7 @@ export default function PlantillaCiudadanos() {
 
   const abrirIntencion = () => {
     carta.current.showModal();
-    carta.current.scrollTop = 0;
+    carta.current.querySelector('.cdm-carta__cuerpo').scrollTop = 0;
   };
   const cerrarIntencion = () => carta.current.close();
 
@@ -119,6 +120,17 @@ export default function PlantillaCiudadanos() {
               <p className="cdm-reveal">Con Milagro Camacho C., escultora y presidenta de la fundación, impulsamos una visión que une turismo, intercambio cultural y creación artística. La libertad y la paz son el horizonte que compartimos.</p>
             </div>
           </div>
+          <div className="cdm-wrap cdm-archivo">
+            <figure className="cdm-reveal">
+              <a href={archivo} target="_blank" rel="noopener noreferrer" aria-label="Abrir el recorte histórico completo en una pestaña nueva"><img src={archivo} alt="Vista parcial de un recorte sobre un traje típico rumano, con fotografías de un encuentro cultural." width="720" height="1280" loading="lazy" /></a>
+              <figcaption>Archivo proporcionado por la fundación.</figcaption>
+            </figure>
+            <div className="cdm-reveal">
+              <h3>Un encuentro con Rumania</h3>
+              <p>Este recorte recoge la entrega de un traje típico rumano. Su pie de foto menciona a Milagro Camacho en compañía del embajador rumano.</p>
+              <a className="cdm-carta-link" href={archivo} target="_blank" rel="noopener noreferrer"><span>Abrir el recorte completo</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19 19 5M5 5h14v14" /></svg></a>
+            </div>
+          </div>
         </section>
 
         <section className="cdm-proyecto cdm-section" id="proyectos" aria-labelledby="cdm-proyecto-titulo">
@@ -145,8 +157,8 @@ export default function PlantillaCiudadanos() {
           </div>
           <div className="cdm-proyecto__papel">
             <div className="cdm-wrap">
-            <div className="cdm-editorial cdm-proyecto__nota">
-              <blockquote className="cdm-reveal">«El tiempo es testigo; la libertad y la paz, nuestro legado.»<cite>Milagro Camacho C.</cite></blockquote>
+            <div className="cdm-proyecto__nota">
+              <blockquote className="cdm-reveal">«El tiempo es testigo; la <em>libertad y la paz</em>, nuestro legado.»<cite>Milagro Camacho C.</cite></blockquote>
               <div className="cdm-proyecto__lectura cdm-reveal">
                 <button type="button" className="cdm-carta-link" ref={cartaBtn} onClick={abrirIntencion}><span>Leer la intención artística</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19 19 5M5 5h14v14" /></svg></button>
               </div>
@@ -171,11 +183,13 @@ export default function PlantillaCiudadanos() {
               <div className="cdm-reveal"><dt>La memoria</dt><dd>El reloj guarda la memoria del tiempo y se detiene a las 5:21 a. m.: la hora de Venezuela del anuncio de la captura de Nicolás Maduro, el 3 de enero de 2026. Para la fundación, simboliza el cierre de una etapa y la mirada hacia el futuro del país.<a className="cdm-simbolos__fuente" href="https://www.cftc.gov/media/13761/EnfGannonKenVanDykeComplaint042326/download" target="_blank" rel="noopener noreferrer">Referencia documental del anuncio</a></dd></div>
             </dl>
             <dialog className="cdm-carta" ref={carta} aria-labelledby="cdm-carta-titulo" aria-describedby="cdm-carta-intro" onCancel={(event) => { event.preventDefault(); cerrarIntencion(); }} onClose={() => cartaBtn.current?.focus()}>
-              <button type="button" className="cdm-button cdm-carta__cerrar" onClick={cerrarIntencion}>Cerrar carta</button>
+              <div className="cdm-carta__barra"><button type="button" className="cdm-carta__cerrar" aria-label="Cerrar carta" onClick={cerrarIntencion}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg></button></div>
+              <div className="cdm-carta__cuerpo">
               <h2 id="cdm-carta-titulo">Libertad y <em>Paz</em></h2>
               <p id="cdm-carta-intro" className="cdm-carta__intro">Nota de intención artística de Milagro Camacho C.</p>
               <div className="cdm-carta__texto">{INTENCION.map((parrafo) => <p key={parrafo.slice(0, 45)}>{parrafo}</p>)}</div>
               <p className="cdm-carta__firma">Milagro Camacho C.<br /><span>Escultora y presidenta de la Fundación Ciudadanos del Mundo</span></p>
+              </div>
             </dialog>
             </div>
           </div>

@@ -16,7 +16,7 @@ from pathlib import Path
 
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector, noise
+from mathutils import Vector, noise
 
 argumentos = argparse.ArgumentParser()
 argumentos.add_argument('--salida', required=True, type=Path)
@@ -121,83 +121,6 @@ for ob in list(bpy.context.scene.objects):
             uv.data[idx].uv=(a,b)
     mesh.update()
 
-# Toma fija del reflector desde delante, ligeramente por encima de la esfera.
-# La imagen de emisión pertenece solo a la cara que recibe la luz. Las UV
-# conservan el meridiano de la esfera cuando el visitante gira a su alrededor.
-cabeza = bpy.data.objects['Cabeza']
-esfera = cabeza.active_material
-principled = next(n for n in esfera.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
-principled.inputs['Base Color'].default_value = (.081,.061,.049,1)
-principled.inputs['Metallic'].default_value = .71
-principled.inputs['Roughness'].default_value = .36
-principled.inputs['Emission Strength'].default_value = 1.7
-centro = cabeza.matrix_world.translation
-malla = cabeza.data
-uv = malla.uv_layers.active or malla.uv_layers.new(name='Esfera')
-for cara in malla.polygons:
-    coords = []
-    for indice in cara.loop_indices:
-        direccion = (cabeza.matrix_world @ malla.vertices[malla.loops[indice].vertex_index].co - centro).normalized()
-        coords.append([math.atan2(direccion.x,-direccion.y)/(2*math.pi)+.5, math.asin(max(-1,min(1,direccion.z)))/math.pi+.5])
-    if max(p[0] for p in coords)-min(p[0] for p in coords)>.5:
-        for p in coords:
-            if p[0]<.5: p[0]+=1
-    for indice, punto in zip(cara.loop_indices,coords):
-        uv.data[indice].uv=punto
-
-costas = bpy.data.images.load(str(repo/'scripts'/'escultura-ciudadanos-tierra.png'))
-ancho,alto = costas.size[:]
-pixeles = np.empty(ancho*alto*4,dtype='float32')
-costas.pixels.foreach_get(pixeles)
-tierra = pixeles.reshape(alto,ancho,4)[...,0]
-w,h=768,384
-lon=((np.arange(w)+.5)/w-.5)*2*np.pi
-lat=((np.arange(h)+.5)/h-.5)*np.pi
-nx=np.cos(lat[:,None])*np.sin(lon); frontal=np.cos(lat[:,None])*np.cos(lon)
-arriba=np.sin(lat[:,None]); inclinacion=.31
-coseno=frontal*np.cos(inclinacion)+arriba*np.sin(inclinacion)
-fy=arriba*np.cos(inclinacion)-frontal*np.sin(inclinacion)
-# Una proyección pseudocilíndrica reduce la distorsión en los extremos del mapamundi.
-latitud=(fy/.86)*np.pi/2
-longitud=nx/(.94*(.69+.31*np.cos(latitud)))
-xmap=(longitud*.5+.5)*ancho; ymap=(latitud/np.pi+.5)*alto
-ix=np.clip(xmap.astype(int),0,ancho-1); iy=np.clip(ymap.astype(int),0,alto-1)
-mascara=tierra[iy,ix]*((abs(longitud)<1)&(abs(latitud)<np.pi/2))
-caida=np.clip((coseno-.08)/.61,0,1)
-caida=caida*caida*(3-2*caida)
-oceano=np.array([.055,.122,.15]); luz_tierra=np.array([.98,.70,.33])
-rgb=caida[...,None]*(oceano+mascara[...,None]*(luz_tierra-oceano))
-proyeccion=bpy.data.images.new('Luz del reflector · Natural Earth',width=w,height=h,alpha=False)
-proyeccion.colorspace_settings.name='sRGB'
-proyeccion.pixels.foreach_set(np.concatenate([rgb,np.ones((h,w,1))],axis=-1).astype('float32').ravel())
-proyeccion.filepath_raw=str(base/'proyeccion-luz.png');proyeccion.file_format='PNG'
-proyeccion.save();proyeccion.pack()
-esfera.node_tree.links.new(textura(esfera.node_tree.nodes,proyeccion).outputs['Color'],principled.inputs['Emission Color'])
-bpy.data.images.remove(costas)
-
-# Letras de bronce ennegrecido con relieve, alineadas con la placa satinada.
-placa=bpy.data.objects['Placa']; centro_placa=placa.matrix_world.translation
-normal=Vector((0,-math.cos(.64),math.sin(.64))); horizontal=Vector((1,0,0))
-vertical=normal.cross(horizontal); orientacion=Matrix((horizontal,vertical,normal)).transposed().to_4x4()
-letras=bpy.data.materials.new('Letras de la medalla');letras.use_nodes=True
-shader=letras.node_tree.nodes.get('Principled BSDF')
-shader.inputs['Base Color'].default_value=(.008,.006,.004,1)
-shader.inputs['Roughness'].default_value=.87;shader.inputs['Metallic'].default_value=.03
-for nombre,texto,ancho_max,alto_max,desfase in [
-    ('TituloMedalla','LIBERTAD',1.22,.235,.125),
-    ('TituloMedallaPaz','Y PAZ',.82,.205,-.080),
-    ('FirmaMedalla','Milagro Camacho C.',.98,.082,-.255),
-]:
-    tipo=bpy.data.curves.new(nombre,'FONT');tipo.body=texto;tipo.align_x='CENTER';tipo.align_y='CENTER'
-    tipo.extrude=.009;tipo.bevel_depth=.002;tipo.bevel_resolution=1;tipo.resolution_u=5
-    objeto=bpy.data.objects.new(nombre,tipo);bpy.context.collection.objects.link(objeto)
-    objeto.data.materials.append(letras);bpy.context.view_layer.update()
-    escala=min(ancho_max/objeto.dimensions.x,alto_max/objeto.dimensions.y)
-    objeto.matrix_world=orientacion.copy()
-    objeto.location=centro_placa+vertical*desfase+normal*.006
-    objeto.scale=(escala,escala,escala)
-    bpy.context.view_layer.objects.active=objeto;objeto.select_set(True)
-    bpy.ops.object.convert(target='MESH');objeto.select_set(False)
 def hand(name, length,width,z, angle):
     # Las mallas quedan centradas sobre el pivote. La orientación final se
     # decide en el visor con la hora de la autora, sin editar el GLB.
