@@ -10,6 +10,14 @@ El sitio presenta el proyecto de escultura «Libertad y Paz». Sus imágenes est
 
 La autoridad visual es el [manual de marca](https://drive.google.com/file/d/1fWJKe_zOs7BJI-t_Fnyhu7twdIsHFSOq/view).
 
+## Conversaciones y aportes
+
+`#contacto` reúne cinco motivos: aporte, embajada o delegación, artista, propuesta de evento y otros. `#participa` mantiene un acceso al mismo flujo. `#aportes` abre el apartado para coordinar una contribución a Libertad y Paz o a la labor de la fundación. No se cobran importes, no se muestran cuentas ni se prometen beneficios fiscales.
+
+El formulario requiere nombre, correo, teléfono, mensaje y consentimiento. Solicita datos opcionales pertinentes al motivo, conserva lo escrito al volver y mantiene el identificador de solicitud al reintentar un envío sin cambios. La confirmación aparece únicamente después de la respuesta del servicio `submitFoundationContact`. La vista previa bloquea el envío y ofrece correo y WhatsApp como alternativas.
+
+Las solicitudes se persisten con acceso restringido en Dico. Este alcance todavía no incluye una bandeja administrativa ni notificaciones por correo; el mensaje de éxito informa que el equipo podrá contactar a la persona, sin prometer respuesta automática. El pie conserva los contactos institucionales y los créditos, e incorpora preguntas frecuentes, información de privacidad, uso del sitio y almacenamiento de la bienvenida. El enlace de privacidad abre y enfoca su documento sin borrar los datos del formulario.
+
 La firma tipográfica sigue el manual v1.5: Source Sans 3 predomina en títulos, subtítulos, textos y controles. Lora cursiva se reserva para el cierre breve de los títulos principales y la palabra «del» en el nombre del pie. El logo aprobado conserva su dibujo original.
 
 La sección Libertad y Paz atribuye la obra a Milagro Camacho C., escultora y presidenta, y reúne su intención artística, la fotografía del proceso de la maqueta y su vista posterior. El estudio 3D es una reconstrucción interpretativa a partir de estas referencias, con geometría procedural; no es un escaneo ni un levantamiento de precisión. El motor Three y el GLB se cargan automáticamente al entrar en pantalla, sin tomar el foco, y se liberan al salir de la página. Las fotografías siguen disponibles si WebGL falla.

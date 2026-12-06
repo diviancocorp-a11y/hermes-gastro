@@ -51,13 +51,13 @@ describe('landing Ciudadanos del Mundo', () => {
     expect(foto.compareDocumentPosition(document.querySelector('.cdm-simbolos'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  it('prepara un correo real con el interes elegido sin fingir un envio', () => {
+  it('ofrece un apartado de aportes sin procesar pagos', () => {
     render(<_PlantillaCiudadanos />);
-    fireEvent.change(screen.getByLabelText('¿Cómo te gustaría participar?'), { target: { value: 'alianzas' } });
-    const link = screen.getByRole('link', { name: /Escribir a la fundación/ });
-    expect(link.getAttribute('href')).toMatch(/^mailto:f\.ciudadmundo@gmail\.com\?/);
-    expect(decodeURIComponent(link.getAttribute('href'))).toContain('Propuesta de alianza');
-    expect(screen.queryByText(/mensaje enviado/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Quiero aportar Acompañar/ }));
+    expect(screen.getByText(/Este formulario no realiza pagos/)).toBeInTheDocument();
+    expect(screen.getByLabelText('La obra Libertad y Paz')).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Enviar solicitud' })).toBeInTheDocument();
+    history.replaceState(null, '', '/');
   });
 
   it('cierra el menu con Escape y devuelve el foco al control', () => {
@@ -101,7 +101,7 @@ describe('landing Ciudadanos del Mundo', () => {
     const archivo = within(document.getElementById('nosotros'));
     expect(archivo.getByRole('heading', { name: 'Un encuentro con Rumania' })).toBeInTheDocument();
     expect(archivo.getByRole('link', { name: /Abrir el recorte completo/ })).toHaveAttribute('target', '_blank');
-    const contacto = within(document.getElementById('contacto'));
+    const contacto = within(document.querySelector('.cdm-footer__columnas'));
     expect(contacto.getByRole('link', { name: 'f.ciudadmundo@gmail.com' })).toHaveAttribute('href', 'mailto:f.ciudadmundo@gmail.com');
     expect(contacto.getByRole('link', { name: /Conversar por WhatsApp/ })).toHaveAttribute('href', 'https://wa.me/584143001727');
     expect(screen.getByText(/RIF J-31038798-2/)).toBeInTheDocument();

@@ -13,17 +13,6 @@ export const VISION = [
   { nombre: 'Villa Consular', propuesta: 'Un lugar para el intercambio', texto: 'Un espacio de encuentro entre delegados de distintas naciones, con Margarita como punto de conexión.' },
 ];
 
-export const INTERESES = [
-  { id: 'artistas', nombre: 'Soy artista', asunto: 'Participación artística', texto: 'Me gustaría conversar sobre cómo participar como artista en los proyectos de la fundación.' },
-  { id: 'alianzas', nombre: 'Quiero proponer una alianza', asunto: 'Propuesta de alianza', texto: 'Me gustaría proponer una alianza con la Fundación Ciudadanos del Mundo.' },
-  { id: 'colaboracion', nombre: 'Quiero colaborar', asunto: 'Colaboración con la fundación', texto: 'Me gustaría conocer las formas de colaborar con los proyectos de la Fundación Ciudadanos del Mundo.' },
-];
-
-export function enlaceColaboracion(interes) {
-  const elegido = INTERESES.find((item) => item.id === interes) || INTERESES[0];
-  return `mailto:${FUNDACION.email}?subject=${encodeURIComponent(elegido.asunto)}&body=${encodeURIComponent(`Hola, Fundación Ciudadanos del Mundo.\n\n${elegido.texto}\n\nMi nombre es: \nMi contacto es: `)}`;
-}
-
 export const INTENCION = [
   'Hay momentos en la vida de una creadora —y en la historia de una sociedad— en los que las palabras dejan de ser suficientes para expresar lo que el alma anhela. De esa necesidad profunda de dejar un testimonio tangible, permanente y esperanzador para Caracas y para el mundo, nace «Libertad y Paz».',
   'A lo largo de mi trayectoria al frente de la Fundación Ciudadanos del Mundo, he tenido el privilegio de observar cómo el arte tiende puentes donde antes había distancias, y cómo los seres humanos, sin importar su origen, comparten un mismo latido universal. Ese latido tiene dos nombres esenciales: la libertad y la paz.',
