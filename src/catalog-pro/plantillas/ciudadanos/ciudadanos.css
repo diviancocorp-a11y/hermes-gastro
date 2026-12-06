@@ -75,7 +75,13 @@
 .plantilla-ciudadanos .cdm-desde p { font-family: var(--cdm-title); font-size: clamp(86px, 12vw, 180px); line-height: 1; letter-spacing: -.06em; }
 .plantilla-ciudadanos .cdm-desde span { font-size: var(--cdm-small); }
 .plantilla-ciudadanos .cdm-proyecto { background: var(--cdm-navy); color: var(--cdm-white); }
-.plantilla-ciudadanos .cdm-proyecto__contexto { padding-top: 8px; font-size: var(--cdm-small); }
+.plantilla-ciudadanos .cdm-proyecto__apertura h2 { font-size: clamp(48px, 8vw, 96px); }
+.plantilla-ciudadanos .cdm-proyecto__presentacion { margin-top: 48px; row-gap: 32px; }
+.plantilla-ciudadanos .cdm-proyecto__autoria { max-width: 35ch; }
+.plantilla-ciudadanos .cdm-proyecto__contexto { font-size: var(--cdm-small); }
+.plantilla-ciudadanos .cdm-proyecto__estudio { margin-top: 64px; }
+.plantilla-ciudadanos .cdm-proyecto__interpretacion { margin-top: 16px; font-size: var(--cdm-small); }
+.plantilla-ciudadanos .cdm-proyecto__carga { display: grid; place-items: center; min-height: 480px; font-size: var(--cdm-small); }
 .plantilla-ciudadanos .cdm-gallery { margin-top: 64px; }
 .plantilla-ciudadanos .cdm-gallery__controles { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
 .plantilla-ciudadanos .cdm-gallery__controles button { min-height: 48px; padding: 10px 20px; border: 0; border-radius: 0; background: var(--cdm-white); color: var(--cdm-navy); cursor: pointer; }
@@ -88,6 +94,13 @@
 .plantilla-ciudadanos .cdm-gallery__frame--principal img { height: clamp(420px, 58vw, 760px); }
 .plantilla-ciudadanos figcaption { font-size: var(--cdm-small); line-height: 1.45; margin-top: 14px; }
 .plantilla-ciudadanos .cdm-gallery__estado { font-size: var(--cdm-small); margin-top: 28px; }
+.plantilla-ciudadanos .cdm-proceso { display: grid; grid-template-columns: 58fr 42fr; gap: var(--cdm-gap); align-items: center; margin-top: 96px; }
+.plantilla-ciudadanos .cdm-proceso__foto img { width: 100%; height: auto; }
+.plantilla-ciudadanos .cdm-proceso__autora { max-width: 38ch; }
+.plantilla-ciudadanos .cdm-simbolos { display: grid; gap: 40px; margin-block: 80px 0; }
+.plantilla-ciudadanos .cdm-simbolos > div { display: grid; grid-template-columns: 42fr 58fr; gap: var(--cdm-gap); }
+.plantilla-ciudadanos .cdm-simbolos dt { font-size: var(--cdm-lead); font-weight: 600; }
+.plantilla-ciudadanos .cdm-simbolos dd { margin: 0; max-width: 55ch; }
 .plantilla-ciudadanos .cdm-proyecto__nota { margin-top: 80px; }
 .plantilla-ciudadanos blockquote { font-family: var(--cdm-title); font-size: var(--cdm-lead); line-height: 1.4; max-width: 25ch; }
 .plantilla-ciudadanos cite { display: block; font-family: var(--cdm-body); font-size: var(--cdm-small); font-style: normal; margin-top: 24px; }
@@ -148,6 +161,8 @@
   .plantilla-ciudadanos .cdm-desde p { font-size: 100px; }
   .plantilla-ciudadanos .cdm-masthead img { height: 260px; }
   .plantilla-ciudadanos .cdm-proyecto__contexto { padding-top: 0; }
+  .plantilla-ciudadanos .cdm-proyecto__presentacion { margin-top: 32px; }
+  .plantilla-ciudadanos .cdm-proyecto__estudio { margin-top: 40px; }
   .plantilla-ciudadanos .cdm-gallery { margin-top: 40px; }
   .plantilla-ciudadanos .cdm-gallery__frames { gap: 20px; }
   .plantilla-ciudadanos .cdm-gallery__frame { padding-top: 52px; }
@@ -155,6 +170,9 @@
   .plantilla-ciudadanos .cdm-gallery__frame--principal { padding-top: 0; }
   .plantilla-ciudadanos .cdm-gallery__frame--principal img { height: 430px; }
   .plantilla-ciudadanos .cdm-proyecto__nota { margin-top: 48px; }
+  .plantilla-ciudadanos .cdm-proceso { grid-template-columns: 1fr; margin-top: 64px; }
+  .plantilla-ciudadanos .cdm-simbolos { gap: 32px; margin-top: 48px; }
+  .plantilla-ciudadanos .cdm-simbolos > div { grid-template-columns: 1fr; gap: 12px; }
   .plantilla-ciudadanos .cdm-vision__cuerpo { margin-top: 44px; }
   .plantilla-ciudadanos .cdm-vision__paisaje { margin-top: 0; }
   .plantilla-ciudadanos .cdm-vision__paisaje img { height: 360px; }

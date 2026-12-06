@@ -1,13 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { applyTenantHead } from '../../../lib/tenantHead';
+import { lazyReload } from '../../../lib/lazyReload';
 import { FUNDACION, INTENCION, INTERESES, VISION, enlaceColaboracion } from './contenido';
 import logo from './assets/logo-encuentro.png';
 import firmaLateral from './assets/logo-encuentro-lateral.png';
 import noche from './assets/escultura-noche.png';
 import frontal from './assets/escultura-frontal.png';
+import posterior from './assets/escultura-posterior.png';
+import proceso from './assets/milagro-camacho-maqueta.png';
 import caracas from './assets/caracas-avila.jpg';
 import margarita from './assets/margarita-playa.jpg';
 import './ciudadanos.css';
+
+const Escultura3D = lazyReload(() => import('./escultura3d/Escultura3D'));
 
 const NAV = [
   { id: 'nosotros', nombre: 'La fundación' },
@@ -18,6 +23,7 @@ const NAV = [
 const VISTAS = [
   { id: 'noche', nombre: 'Vista nocturna', src: noche, alt: 'Render nocturno de la propuesta artística Libertad y Paz, con una figura que alza una rama de olivo y rompe cadenas.', pie: 'Visualización nocturna de la propuesta artística. No es una fotografía de una obra instalada.' },
   { id: 'frontal', nombre: 'Vista frontal', src: frontal, alt: 'Vista frontal de la propuesta de escultura Libertad y Paz, de Milagro Camacho.', pie: 'Vista frontal del proyecto escultórico de Milagro Camacho, 2026.' },
+  { id: 'posterior', nombre: 'Vista posterior', src: posterior, alt: 'Vista posterior de la maqueta de Libertad y Paz, con la figura, la rama de olivo y las cadenas sobre su base.', pie: 'Vista posterior de la maqueta, facilitada por la fundación.' },
 ];
 
 export default function PlantillaCiudadanos() {
@@ -119,13 +125,24 @@ export default function PlantillaCiudadanos() {
 
         <section className="cdm-proyecto cdm-section" id="proyectos" aria-labelledby="cdm-proyecto-titulo">
           <div className="cdm-wrap">
-            <div className="cdm-editorial cdm-proyecto__apertura">
-              <p className="cdm-proyecto__contexto cdm-reveal">Caracas · Proyecto en desarrollo<br />Milagro Camacho C. · 2026</p>
-              <div>
-                <h2 id="cdm-proyecto-titulo" className="cdm-reveal">Libertad y <em>Paz</em></h2>
-                <p className="cdm-lead cdm-reveal">Una obra para el encuentro.</p>
-                <p className="cdm-reveal">Una silueta se eleva con una rama de olivo y rompe sus cadenas. A sus pies, un reloj guarda la memoria del tiempo. Esta propuesta de escultura en bronce nace para dejar un testimonio de libertad y paz en Caracas.</p>
+            <div className="cdm-proyecto__apertura">
+              <h2 id="cdm-proyecto-titulo" className="cdm-reveal">Libertad y <em>Paz</em></h2>
+              <div className="cdm-editorial cdm-proyecto__presentacion">
+                <div className="cdm-proyecto__autoria cdm-reveal">
+                  <p>Una obra de <strong>Milagro Camacho C.</strong><br />Escultora y presidenta de la fundación.</p>
+                  <p className="cdm-proyecto__contexto">Caracas · Proyecto en desarrollo · 2026</p>
+                </div>
+                <div>
+                  <p className="cdm-lead cdm-reveal">Una obra para el encuentro.</p>
+                  <p className="cdm-reveal">Una silueta se eleva con una rama de olivo y rompe sus cadenas. A sus pies, un reloj guarda la memoria del tiempo. Esta propuesta de escultura en bronce nace para dejar un testimonio de libertad y paz en Caracas.</p>
+                </div>
               </div>
+            </div>
+            <div className="cdm-proyecto__estudio">
+              <Suspense fallback={<p className="cdm-proyecto__carga" role="status">Preparando la vista de la obra…</p>}>
+                <Escultura3D />
+              </Suspense>
+              <p className="cdm-proyecto__interpretacion">Interpretación digital a partir de las vistas de la obra.</p>
             </div>
             <div className="cdm-gallery cdm-reveal" aria-label="Propuesta artística de la escultura">
               <div className="cdm-gallery__controles" role="group" aria-label="Elegir vista principal">
@@ -141,6 +158,22 @@ export default function PlantillaCiudadanos() {
               </div>
               <p className="cdm-gallery__estado" aria-live="polite">Vista principal: {VISTAS.find((item) => item.id === vista).nombre.toLowerCase()}.</p>
             </div>
+            <div className="cdm-proceso">
+              <figure className="cdm-proceso__foto cdm-reveal">
+                <img src={proceso} alt="Milagro Camacho C. trabaja con sus manos en la maqueta de Libertad y Paz." width="960" height="540" loading="lazy" />
+                <figcaption>Milagro Camacho C., durante el proceso de creación de la maqueta.</figcaption>
+              </figure>
+              <div className="cdm-proceso__autora cdm-reveal">
+                <h3>La obra toma forma</h3>
+                <p><strong>Milagro Camacho C.</strong><br />Escultora y presidenta de la Fundación Ciudadanos del Mundo.</p>
+                <p>Su intención artística nace de la necesidad de dejar un testimonio tangible, permanente y esperanzador para Caracas y para el mundo.</p>
+              </div>
+            </div>
+            <dl className="cdm-simbolos">
+              <div className="cdm-reveal"><dt>La libertad</dt><dd>La silueta se eleva y rompe sus ataduras: un espacio para ser y crecer.</dd></div>
+              <div className="cdm-reveal"><dt>La paz</dt><dd>La rama de olivo expresa la armonía que sostiene la vida en comunidad.</dd></div>
+              <div className="cdm-reveal"><dt>La memoria</dt><dd>La base en forma de reloj recuerda que cada hora y cada esfuerzo forman parte de nuestra historia.</dd></div>
+            </dl>
             <div className="cdm-editorial cdm-proyecto__nota">
               <blockquote className="cdm-reveal">«El tiempo es testigo; la libertad y la paz, nuestro legado.»<cite>Milagro Camacho C.</cite></blockquote>
               <details className="cdm-intencion cdm-reveal">
@@ -200,7 +233,7 @@ export default function PlantillaCiudadanos() {
           <div className="cdm-footer__superior"><p>Fundación sin fines de lucro<br />Venezuela · Desde 2003</p><a href="#inicio">Volver al inicio ↑</a></div>
           <p className="cdm-footer__nombre">Ciudadanos<br /><em>del</em> Mundo</p>
           <div className="cdm-footer__legal"><p>RIF {FUNDACION.rif}</p><p>Creado por <a href="https://divianco.app" target="_blank" rel="noopener noreferrer">Divianco</a></p></div>
-          <details className="cdm-creditos"><summary>Créditos de imágenes</summary><p>Caracas y Ávila: <a href="https://commons.wikimedia.org/wiki/File:Caracas_skyline_and_Avila_mountain_from_my_penthouse.JPG" target="_blank" rel="noopener noreferrer">Flauta</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. Playa El Agua: <a href="https://commons.wikimedia.org/wiki/File:Playa_El_Agua_con_banistas_a_lo_lejos.jpg" target="_blank" rel="noopener noreferrer">Wilfredo Rodríguez</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a>. Paisajes de contexto; no representan actividades de la fundación. Propuesta artística «Libertad y Paz»: imágenes facilitadas por la fundación.</p></details>
+          <details className="cdm-creditos"><summary>Créditos de imágenes</summary><p>Caracas y Ávila: <a href="https://commons.wikimedia.org/wiki/File:Caracas_skyline_and_Avila_mountain_from_my_penthouse.JPG" target="_blank" rel="noopener noreferrer">Flauta</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. Playa El Agua: <a href="https://commons.wikimedia.org/wiki/File:Playa_El_Agua_con_banistas_a_lo_lejos.jpg" target="_blank" rel="noopener noreferrer">Wilfredo Rodríguez</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a>. Paisajes de contexto; no representan actividades de la fundación. Propuesta artística «Libertad y Paz», fotografías de la maqueta y del proceso: imágenes facilitadas por la fundación.</p></details>
         </div>
       </footer>
     </div>

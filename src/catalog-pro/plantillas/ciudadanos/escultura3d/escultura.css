@@ -1,0 +1,67 @@
+.plantilla-ciudadanos .cdm-estudio {
+  color: var(--cdm-white);
+  background: var(--cdm-navy);
+}
+.plantilla-ciudadanos .cdm-estudio__espacio {
+  height: clamp(460px, 76svh, 840px);
+  position: relative;
+  isolation: isolate;
+}
+.plantilla-ciudadanos .cdm-estudio canvas,
+.plantilla-ciudadanos .cdm-estudio__poster {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.plantilla-ciudadanos .cdm-estudio__poster { object-fit: contain; }
+.plantilla-ciudadanos .cdm-estudio__poster--modelo { object-fit: cover; }
+.plantilla-ciudadanos .cdm-estudio canvas { cursor: grab; }
+.plantilla-ciudadanos .cdm-estudio canvas:active { cursor: grabbing; }
+.plantilla-ciudadanos .cdm-estudio canvas:focus-visible { outline-offset: -5px; }
+.plantilla-ciudadanos .cdm-estudio__abrir,
+.plantilla-ciudadanos .cdm-estudio__espera {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: var(--cdm-white);
+  color: var(--cdm-navy);
+  padding: 12px 20px;
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+}
+.plantilla-ciudadanos .cdm-estudio__abrir { cursor: pointer; }
+.plantilla-ciudadanos .cdm-estudio__abrir span { margin-left: 12px; }
+.plantilla-ciudadanos .cdm-estudio__herramientas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px 0;
+}
+.plantilla-ciudadanos .cdm-estudio__herramientas p,
+.plantilla-ciudadanos .cdm-estudio__error { font-size: var(--cdm-small); }
+.plantilla-ciudadanos .cdm-estudio__herramientas div { display: flex; flex-wrap: wrap; gap: 4px; }
+.plantilla-ciudadanos .cdm-estudio__herramientas button {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 12px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+  font: inherit;
+  font-size: var(--cdm-small);
+  cursor: pointer;
+}
+.plantilla-ciudadanos .cdm-estudio__herramientas button:hover {
+  color: var(--cdm-navy);
+  background: var(--cdm-white);
+}
+@media (max-width: 600px) {
+  .plantilla-ciudadanos .cdm-estudio__espacio { height: min(clamp(420px, 66svh, 640px), 145vw); }
+}
