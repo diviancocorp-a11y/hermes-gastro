@@ -14,6 +14,7 @@
 //   - el catalogo de cada negocio real: su get_catalog (el que pide la pagina)
 //     responde con productos, el titulo es el biz_name de ESE negocio, el tema
 //     salio de los settings reales y hay al menos un producto a la vista
+//   - CDM y Fundacion: portada institucional, identidad y banda Dico
 //   - en GSP, que el hero bloquee el desplazamiento y lo libere al saltar
 //   - que las fotos de esos productos respondan (test aparte)
 //   - con credenciales, el panel de un negocio de prueba: login y panel
@@ -25,11 +26,11 @@
 // PRs (ver .github/workflows/smoke-edificio.yml).
 //
 // ── USO ──
-//   SMOKE_TENANTS=cochi,mala-miga npm run test:smoke
+//   SMOKE_TENANTS=cdm,ciudadanosdelmundo,cochi npm run test:smoke
 //
-// SMOKE_TENANTS no tiene default: en CI sale de la variable del repo del mismo
-// nombre. Sin negocios, los tests de catalogo se saltean con aviso y quedan la
-// landing y el admin.
+// SMOKE_TENANTS no tiene default: en CI se arma con los tenants activos de la
+// base o, como respaldo, la variable del repo del mismo nombre. Sin tenants,
+// quedan la landing de Divianco y el admin.
 //
 // El admin necesita SMOKE_ADMIN_SLUG + SMOKE_ADMIN_EMAIL + SMOKE_ADMIN_PASSWORD
 // (un usuario de prueba, nunca uno real). Sin ellas ese test se saltea.
@@ -44,6 +45,11 @@ const RAIZ = process.env.SMOKE_RAIZ || 'divianco.app'
 // cada deploy (el mismo vicio que tuvo E2E cinco meses).
 const TENANTS = (process.env.SMOKE_TENANTS || '')
   .split(',').map((s) => s.trim()).filter(Boolean)
+
+const PORTADAS_INSTITUCIONALES = new Map([
+  ['cdm', { sitio: '.cdm-streaming', titulo: /^La isla\s*tiene tema\.$/ }],
+  ['ciudadanosdelmundo', { sitio: '.plantilla-ciudadanos', titulo: /^Un mundo que se encuentra$/ }],
+])
 
 const ADMIN_SLUG = process.env.SMOKE_ADMIN_SLUG
 const ADMIN_EMAIL = process.env.SMOKE_ADMIN_EMAIL
@@ -103,6 +109,25 @@ test.describe('catalogo', () => {
   })
 
   for (const slug of TENANTS) {
+    const portada = PORTADAS_INSTITUCIONALES.get(slug)
+    if (portada) {
+      test(`${slug}: muestra su portada institucional`, async ({ page }) => {
+        const errores = juntarErrores(page)
+        const res = await page.goto(`https://${slug}.${RAIZ}/`)
+        expect(res?.status(), 'la portada del tenant no respondio 200').toBe(200)
+        const sitio = page.locator(portada.sitio)
+        await expect(sitio.getByRole('heading', { level: 1, name: portada.titulo })).toBeVisible()
+
+        const banner = page.locator('[data-dico-tenant-banner]')
+        await expect(banner).toHaveCount(1)
+        await expect(banner).toBeVisible()
+        await expect(banner).toHaveAttribute('href', 'https://divianco.app')
+        await expect(banner.getByRole('img', { name: 'Dico' })).toHaveAttribute('src', '/brand/dico/dico-2d-neutral.png')
+        expect(errores, 'errores JS sin atrapar en la portada del tenant').toEqual([])
+      })
+      continue
+    }
+
     if (slug === 'gsptecnole') {
       test('gsptecnole: mantiene la portada fija hasta saltar la intro', async ({ page }) => {
         const errores = juntarErrores(page)
@@ -139,11 +164,13 @@ test.describe('catalogo', () => {
       // El negocio correcto: el titulo es el biz_name de ESTE slug, no 'Dico'
       // ni el de otro tenant.
       await expect(page).toHaveTitle(new RegExp(`^${escaparRegex(nombre)}`))
-      // Un producto a la vista, por su boton y no por una clase de CSS: es lo
-      // que toca el cliente para pedir.
-      await expect(
-        page.getByRole('button', { name: /Agregar al carrito|Producto agotado/ }).first(),
-      ).toBeVisible()
+      // Un producto a la vista, por su boton accesible. En Pop y Cochi se
+      // puede abrir el detalle tanto si esta a la venta como si esta agotado.
+      const plantilla = data?.settings?.catalog_template
+      const botonProducto = plantilla === 'pop' || plantilla === 'cochi'
+        ? /^Ver detalle de /
+        : /Agregar al carrito|Producto agotado/
+      await expect(page.getByRole('button', { name: botonProducto }).first()).toBeVisible()
 
       expect(errores, 'errores JS sin atrapar en el catalogo').toEqual([])
     })

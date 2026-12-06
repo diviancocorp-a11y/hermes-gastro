@@ -76,10 +76,13 @@ you can download the HTML report with screenshots/video of the failed step.
 
 - la landing de `divianco.app` renderiza;
 - el catalogo de cada negocio real de `SMOKE_TENANTS`: `get_catalog`
-  responde con productos, el titulo
+  responde con al menos un producto, el titulo
   es el `biz_name` de ese negocio, el tema salio de los settings reales y hay
-  un producto a la vista;
+  un producto a la vista por su boton accesible (detalle en Pop y Cochi);
 - las fotos de esos productos responden (test aparte);
+- las portadas de `cdm` y `ciudadanosdelmundo` responden 200, muestran su
+  identidad y una sola banda oficial de Dico;
+- en GSP, la introduccion fija la portada y permite volver a desplazarse al saltarla;
 - con credenciales, el panel de un negocio de prueba (login y panel);
 - en todos, que no haya errores JS sin atrapar.
 
@@ -88,17 +91,14 @@ por eso `.github/workflows/smoke-edificio.yml` corre despues de cada deploy de
 produccion y una vez por dia, no en los PRs.
 
 ```bash
-SMOKE_TENANTS=cochi,mala-miga npm run test:smoke
+SMOKE_TENANTS=cdm,ciudadanosdelmundo,cochi npm run test:smoke
 ```
 
-`SMOKE_TENANTS` no tiene valor por defecto. En CI sale de la **variable** del
-repo con ese nombre (**Settings → Secrets and variables → Actions →
-Variables**), separada por comas. Vacia, los catalogos se saltean con aviso y
-quedan la landing y el admin.
-
-Es la lista de negocios vigilados de todo el repo: `morning-health.yml` lee la
-misma variable. Un negocio nuevo se suma ahi y lo miran los dos; si queda
-vacia, el reporte de la mañana lo marca como problema.
+`SMOKE_TENANTS` no tiene valor por defecto. En CI, el smoke y el control de
+salud consultan los tenants activos de la base. Si la consulta no está
+disponible, usan la variable `SMOKE_TENANTS` del repo (**Settings → Secrets
+and variables → Actions → Variables**), separada por comas. Si la lista final
+queda vacía, solo quedan la landing de Divianco y el test del admin.
 
 El test del admin necesita tres secrets en GitHub (**Settings → Secrets and
 variables → Actions**): `SMOKE_ADMIN_SLUG`, `SMOKE_ADMIN_EMAIL` y
