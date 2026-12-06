@@ -141,3 +141,17 @@ para el crudo.
 blender --background --python scripts/gsp-blender-secuencia.py -- --out platform/brand/gsp-hero/secuencia --formato 16x9
 blender --background --python scripts/gsp-blender-secuencia.py -- --out platform/brand/gsp-hero/secuencia --formato 9x16
 ```
+
+## Continuidad móvil y contacto (6/dic/2026)
+
+La válvula y su etiqueta respetan el margen derecho en móvil. Los controles de
+cabecera usan iconos discretos con área táctil completa; el menú conserva nombre
+accesible y estado expandido. Video, imagen final, texto y cabecera mantienen su
+reloj y geometría. El degradado al pie del hero ya está montado durante el video.
+Fausto se une al verde del caso mediante un tramo de transición sin texto encima.
+
+El contacto conserva su altura en el flujo entre el caso y el pie verdes. Su panel
+claro se abre con clip-path según el desplazamiento, sin mover las secciones ni
+interceptar el scroll. Al abrirse entero queda abierto. El foco, el toque, el ancla
+#contacto, la pausa y el movimiento reducido lo muestran completo; sin Web Animations
+se muestra el formulario normal. Los detalles de servicio no usan este revelado.

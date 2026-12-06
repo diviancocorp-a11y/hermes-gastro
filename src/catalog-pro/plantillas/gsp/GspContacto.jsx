@@ -45,7 +45,7 @@ function Campo({ nombre, etiqueta, valor, cambiar, error, tipo = "text", opciona
   );
 }
 
-export default function GspContacto({ numero, servicioInicial = "", titulo = "Contacto", nivel = 2, solicitud }) {
+export default function GspContacto({ numero, servicioInicial = "", titulo = "Contacto", nivel = 2, solicitud, revelar = false, quieto = false }) {
   const [v, setV] = useState({
     nombre: "", empresa: "", telefono: "", correo: "", servicio: servicioInicial,
     pozo: "", evaluacion: "", otroServicio: "", consulta: "",
@@ -56,6 +56,50 @@ export default function GspContacto({ numero, servicioInicial = "", titulo = "Co
   const [errores, setErrores] = useState({});
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState("");
+  const apertura = useRef(null);
+  const abrirPanel = useRef(() => {});
+  useEffect(() => {
+    const panel = apertura.current;
+    const seccion = panel?.parentElement;
+    const reducido = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!revelar || quieto || reducido?.matches || !panel?.animate) return undefined;
+    const animacion = panel.animate([
+      { clipPath: "inset(50% 0 50% 0)" },
+      { clipPath: "inset(0% 0 0% 0)" },
+    ], { duration: 1000, fill: "both" });
+    animacion.pause();
+    let abierto = false;
+    let cuadro = 0;
+    const abrir = () => {
+      abierto = true;
+      animacion.currentTime = 1000;
+    };
+    abrirPanel.current = abrir;
+    const medir = () => {
+      cuadro = 0;
+      if (abierto) return;
+      if (window.location.hash === "#contacto" || reducido?.matches) { abrir(); return; }
+      const alto = window.innerHeight;
+      const progreso = Math.min(1, Math.max(0, (alto * 0.95 - seccion.getBoundingClientRect().top) / (alto * 0.55)));
+      animacion.currentTime = progreso * 1000;
+      if (progreso === 1) abrir();
+    };
+    const actualizar = () => { if (!cuadro && !abierto) cuadro = requestAnimationFrame(medir); };
+    medir();
+    window.addEventListener("scroll", actualizar, { passive: true });
+    window.addEventListener("resize", actualizar);
+    window.addEventListener("hashchange", medir);
+    reducido?.addEventListener?.("change", medir);
+    return () => {
+      cancelAnimationFrame(cuadro);
+      animacion.cancel();
+      abrirPanel.current = () => {};
+      window.removeEventListener("scroll", actualizar);
+      window.removeEventListener("resize", actualizar);
+      window.removeEventListener("hashchange", medir);
+      reducido?.removeEventListener?.("change", medir);
+    };
+  }, [revelar, quieto]);
   const timer = useRef(null);
   const embudo = useRef(null);
   const focoPendiente = useRef("");
@@ -150,7 +194,8 @@ export default function GspContacto({ numero, servicioInicial = "", titulo = "Co
     : paso === 2 ? PROYECTOS[motivo] : ["Datos de contacto", "¿Cómo te contactamos?"];
 
   return (
-    <section className="cp-root gsp-contacto gsp-contacto-embudo" id="contacto" aria-labelledby="contacto-h">
+    <section className={revelar ? "cp-root gsp-contacto gsp-contacto-embudo gsp-contacto--apertura" : "cp-root gsp-contacto gsp-contacto-embudo"} id="contacto" aria-labelledby="contacto-h" onFocusCapture={() => abrirPanel.current()} onPointerDownCapture={() => abrirPanel.current()}>
+      <div className="gsp-contacto__apertura" ref={apertura}>
       <div className="gsp-wrap gsp-contacto-layout">
         <div className="gsp-contacto__datos">
           <H id="contacto-h" className="gsp-h2" tabIndex={-1}>{titulo === "Contacto" ? "Hablemos de tu operación" : titulo}</H>
@@ -222,6 +267,7 @@ export default function GspContacto({ numero, servicioInicial = "", titulo = "Co
             </form>
           )}
         </div>
+      </div>
       </div>
     </section>
   );
