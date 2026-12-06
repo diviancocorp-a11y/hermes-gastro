@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FUNDACION } from './contenido';
 import firmaLateral from './assets/logo-encuentro-lateral.png';
 import DicoTenantBanner from '../../../components/dico/DicoTenantBanner';
@@ -12,27 +12,39 @@ function IconoContacto({ tipo }) {
 export default function FooterCiudadanos() {
   const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(FUNDACION.direccion)}`;
   const instagram = /^https:\/\/(www\.)?instagram\.com\//.test(FUNDACION.instagram || '') ? FUNDACION.instagram : null;
+  const [documento, setDocumento] = useState(null);
+  const modal = useRef(null);
+  const origen = useRef(null);
   useEffect(() => {
-    const abrirDocumento = (hash = window.location.hash) => {
-      if (typeof hash !== 'string') hash = window.location.hash;
-      if (!['#cdm-privacidad', '#cdm-uso', '#cdm-almacenamiento'].includes(hash)) return;
-      const documento = document.getElementById(hash.slice(1));
-      if (!documento) return;
-      documento.open = true;
-      documento.querySelector('summary').focus({ preventScroll: true });
+    const abrir = (hash, activador) => {
+      if (!['#cdm-privacidad', '#cdm-uso', '#cdm-almacenamiento', '#cdm-creditos'].includes(hash)) return;
+      origen.current = activador || document.querySelector(`.cdm-footer__legales a[href="${hash}"]`) || document.activeElement;
+      setDocumento(hash.slice(1));
     };
     const desdeEnlace = (event) => {
       const enlace = event.target.closest?.('a');
-      if (enlace) abrirDocumento(enlace.getAttribute('href'));
+      const hash = enlace?.getAttribute('href');
+      if (!['#cdm-privacidad', '#cdm-uso', '#cdm-almacenamiento', '#cdm-creditos'].includes(hash)) return;
+      event.preventDefault();
+      window.history.replaceState(null, '', hash);
+      abrir(hash, enlace);
     };
-    abrirDocumento();
-    window.addEventListener('hashchange', abrirDocumento);
+    const desdeHash = () => abrir(window.location.hash);
+    desdeHash();
+    window.addEventListener('hashchange', desdeHash);
     document.addEventListener('click', desdeEnlace);
     return () => {
-      window.removeEventListener('hashchange', abrirDocumento);
+      window.removeEventListener('hashchange', desdeHash);
       document.removeEventListener('click', desdeEnlace);
     };
   }, []);
+  useEffect(() => {
+    if (!documento) return;
+    if (!modal.current.open) modal.current.showModal();
+    modal.current.querySelector('.cdm-carta__cuerpo').scrollTop = 0;
+  }, [documento]);
+  const cerrar = () => modal.current.close();
+  const titulos = { 'cdm-uso': 'Términos y condiciones', 'cdm-privacidad': 'Privacidad y datos de contacto', 'cdm-almacenamiento': 'Cookies y almacenamiento del navegador', 'cdm-creditos': 'Créditos de imágenes' };
   return <footer className="cdm-footer">
     <section className="cdm-footer__faq" aria-labelledby="cdm-faq-titulo"><div className="cdm-wrap">
       <h2 id="cdm-faq-titulo">Preguntas <em>frecuentes</em></h2>
@@ -45,35 +57,30 @@ export default function FooterCiudadanos() {
     </div></section>
     <div className="cdm-footer__apertura"><div className="cdm-wrap cdm-footer__cabecera">
       <div className="cdm-footer__marca"><a href="#inicio" aria-label="Fundación Ciudadanos del Mundo, volver al inicio"><img src={firmaLateral} width="780" height="305" alt="Fundación Ciudadanos del Mundo" loading="lazy" /></a><p>Venezuela · Desde 2003</p></div>
-      <div className="cdm-footer__canales"><div className="cdm-footer__burbujas">
+      <div className="cdm-footer__acciones"><div className="cdm-footer__canales"><div className="cdm-footer__burbujas">
         <a href="https://wa.me/584143001727" target="_blank" rel="noopener noreferrer" aria-label="Conversar por WhatsApp"><IconoContacto tipo="whatsapp" /></a>
         {instagram ? <a href={instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram de la fundación"><IconoContacto tipo="instagram" /></a> : <button type="button" disabled aria-label="Instagram, perfil por confirmar"><IconoContacto tipo="instagram" /></button>}
         <a href={`mailto:${FUNDACION.email}`} aria-label="Escribir por correo electrónico"><IconoContacto tipo="email" /></a>
         <a href="tel:+582125743464" aria-label={`Llamar al ${FUNDACION.telefono}`}><IconoContacto tipo="telefono" /></a>
         <a href={mapa} target="_blank" rel="noopener noreferrer" aria-label={`Ver dirección en Google Maps: ${FUNDACION.direccion}`} title={FUNDACION.direccion}><IconoContacto tipo="direccion" /></a>
       </div>{!instagram && <p>Instagram · perfil por confirmar</p>}</div>
-      <a className="cdm-button" href="#contacto">Conversemos <span aria-hidden="true">↗</span></a>
+      <a className="cdm-button" href="#contacto">Conversemos <span aria-hidden="true">↗</span></a></div>
     </div></div>
-    <div className="cdm-wrap">
-
-
-      <div className="cdm-footer__columnas">
-        <nav aria-label="La fundación"><h3>La fundación</h3><a href="#nosotros">Nuestra historia</a><a href="#proyectos">Libertad y Paz</a><a href="#cdm-vision-titulo">Visión para Margarita</a></nav>
-        <nav aria-label="Participar"><h3>Participar</h3><a href="#contacto">Conversemos</a><a href="#aportes">Quiero aportar</a><a href="#participa">Alianzas y propuestas</a></nav>
-      <div className="cdm-footer__documentos"><h3>Legales</h3>
-
-        <details id="cdm-privacidad"><summary>Privacidad y datos de contacto</summary><p>La Fundación Ciudadanos del Mundo recibe los datos que compartes en este formulario para gestionar tu solicitud y comunicarse contigo. Se solicitan nombre, correo, número de teléfono y mensaje; los datos adicionales dependen del motivo y son opcionales.</p><p>Las solicitudes se guardan de forma protegida en Dico, plataforma provista por Divianco. Su acceso está restringido al equipo autorizado de la fundación. Evita incluir información sensible que no sea necesaria para tu consulta.</p><p>Para consultar, corregir o solicitar la eliminación de los datos que compartiste, escribe a <a href={`mailto:${FUNDACION.email}`}>{FUNDACION.email}</a>.</p></details>
-        <details id="cdm-uso"><summary>Uso del sitio</summary><p>Este sitio presenta la trayectoria, los proyectos y las propuestas de la Fundación Ciudadanos del Mundo. Las iniciativas identificadas como ideas o proyectos en desarrollo no representan obras o servicios ya disponibles.</p><p>Enviar una solicitud inicia una conversación con la fundación. No constituye un pago, una reserva, un acuerdo de colaboración ni una confirmación de participación.</p></details>
-        <details id="cdm-almacenamiento"><summary>Cookies y almacenamiento del navegador</summary><p>La bienvenida utiliza el almacenamiento de sesión del navegador para recordar que ya la viste en esta pestaña. Puedes eliminar ese almacenamiento desde la configuración de tu navegador.</p><p>Este formulario no requiere crear una cuenta ni utiliza el almacenamiento del navegador para guardar el contenido de tu consulta.</p></details>
-                <details className="cdm-creditos"><summary>Créditos de imágenes</summary><p>Caracas y Ávila: <a href="https://commons.wikimedia.org/wiki/File:Caracas_skyline_and_Avila_mountain_from_my_penthouse.JPG" target="_blank" rel="noopener noreferrer">Flauta</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. Playa El Agua: <a href="https://commons.wikimedia.org/wiki/File:Playa_El_Agua_con_banistas_a_lo_lejos.jpg" target="_blank" rel="noopener noreferrer">Wilfredo Rodríguez</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a>. Paisajes de contexto; no representan actividades de la fundación. Propuesta artística «Libertad y Paz», fotografías de la maqueta y del proceso: imágenes facilitadas por la fundación.</p></details>
-      </div>
-      </div>
-
-
-    </div>
+    <nav className="cdm-wrap cdm-footer__legales" aria-label="Información legal">
+      {Object.entries(titulos).map(([id, nombre]) => <a href={`#${id}`} key={id}>{nombre}</a>)}
+    </nav>
     <div className="cdm-footer__cierre"><div className="cdm-wrap">
       <div className="cdm-footer__legal"><p>© {new Date().getFullYear()} {FUNDACION.nombre}<br />RIF {FUNDACION.rif}</p></div>
       <DicoTenantBanner />
     </div></div>
+    <dialog className="cdm-carta cdm-footer__modal" ref={modal} aria-labelledby="cdm-documento-titulo" onCancel={(event) => { event.preventDefault(); cerrar(); }} onClose={() => { setDocumento(null); origen.current?.focus?.({ preventScroll: true }); }}>
+      <div className="cdm-carta__barra"><button className="cdm-carta__cerrar" type="button" onClick={cerrar} aria-label="Cerrar documento"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="m6 6 12 12M18 6 6 18" /></svg></button></div>
+      <div className="cdm-carta__cuerpo"><h2 id="cdm-documento-titulo">{titulos[documento]}</h2>
+        {documento === 'cdm-privacidad' && <div className="cdm-footer__texto-legal"><p>La Fundación Ciudadanos del Mundo recibe los datos que compartes en este formulario para gestionar tu solicitud y comunicarse contigo. Se solicitan nombre, correo, número de teléfono y mensaje; los datos adicionales dependen del motivo y son opcionales.</p><p>Las solicitudes se guardan de forma protegida en Dico, plataforma provista por Divianco. Su acceso está restringido al equipo autorizado de la fundación. Evita incluir información sensible que no sea necesaria para tu consulta.</p><p>Para consultar, corregir o solicitar la eliminación de los datos que compartiste, escribe a <a href={`mailto:${FUNDACION.email}`}>{FUNDACION.email}</a>.</p></div>}
+        {documento === 'cdm-uso' && <div className="cdm-footer__texto-legal"><p>Este sitio presenta la trayectoria, los proyectos y las propuestas de la Fundación Ciudadanos del Mundo. Las iniciativas identificadas como ideas o proyectos en desarrollo no representan obras o servicios ya disponibles.</p><p>Enviar una solicitud inicia una conversación con la fundación. No constituye un pago, una reserva, un acuerdo de colaboración ni una confirmación de participación.</p></div>}
+        {documento === 'cdm-almacenamiento' && <div className="cdm-footer__texto-legal"><p>La bienvenida utiliza el almacenamiento de sesión del navegador para recordar que ya la viste en esta pestaña. Puedes eliminar ese almacenamiento desde la configuración de tu navegador.</p><p>Este formulario no requiere crear una cuenta ni utiliza el almacenamiento del navegador para guardar el contenido de tu consulta.</p></div>}
+        {documento === 'cdm-creditos' && <div className="cdm-footer__texto-legal"><p>Caracas y Ávila: <a href="https://commons.wikimedia.org/wiki/File:Caracas_skyline_and_Avila_mountain_from_my_penthouse.JPG" target="_blank" rel="noopener noreferrer">Flauta</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. Playa El Agua: <a href="https://commons.wikimedia.org/wiki/File:Playa_El_Agua_con_banistas_a_lo_lejos.jpg" target="_blank" rel="noopener noreferrer">Wilfredo Rodríguez</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a>. Paisajes de contexto; no representan actividades de la fundación. Propuesta artística «Libertad y Paz», fotografías de la maqueta y del proceso: imágenes facilitadas por la fundación.</p></div>}
+      </div>
+    </dialog>
   </footer>;
 }

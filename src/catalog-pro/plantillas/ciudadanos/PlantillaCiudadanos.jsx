@@ -12,6 +12,7 @@ import './ciudadanos.css';
 import BienvenidaCiudadanos from './BienvenidaCiudadanos';
 import ContactoCiudadanos from './ContactoCiudadanos';
 import FooterCiudadanos from './FooterCiudadanos';
+import TrayectoriaCiudadanos from './TrayectoriaCiudadanos';
 
 const Escultura3D = lazyReload(() => import('./escultura3d/Escultura3D'));
 
@@ -164,6 +165,8 @@ export default function PlantillaCiudadanos() {
             </div>
           </div>
         </section>
+
+        <TrayectoriaCiudadanos />
 
         <section className="cdm-proyecto cdm-section" id="proyectos" aria-labelledby="cdm-proyecto-titulo">
           <div className="cdm-wrap">
