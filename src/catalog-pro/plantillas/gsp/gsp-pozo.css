@@ -5,7 +5,7 @@
 /* La columna absoluta de la tuberia se ubica contra la raiz. */
 .plantilla-gsp { position: relative; }
 
-.plantilla-gsp .gsp-pozo {
+.plantilla-gsp .gsp-regpozo {
   --pozo-ancho: 14px;     /* tuberia en pantallas angostas: entra en el gutter de 16 px */
   --pozo-linea: 1px;
   --pozo-marca: 4px;      /* marcas cortas de la regla de profundidad */
@@ -17,26 +17,26 @@
 }
 
 /* Estratos: un SVG de la medida de la raiz (1 unidad = 1 px) con una banda por limite. */
-.plantilla-gsp .gsp-pozo__bandas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; }
-.plantilla-gsp .gsp-pozo__fondo-arriba { fill: var(--g-tinta); }
-.plantilla-gsp .gsp-pozo__fondo-abajo { fill: var(--g-tinta); }
-.plantilla-gsp .gsp-pozo__capa--borde { fill: var(--g-borde); }
-.plantilla-gsp .gsp-pozo__capa--acero { fill: var(--g-acero); }
-.plantilla-gsp .gsp-pozo__capa--claro { fill: var(--g-claro); }
-.plantilla-gsp .gsp-pozo__rayado { fill: var(--g-acero); }
+.plantilla-gsp .gsp-regpozo__bandas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; }
+.plantilla-gsp .gsp-regpozo__fondo-arriba { fill: var(--g-tinta); }
+.plantilla-gsp .gsp-regpozo__fondo-abajo { fill: var(--g-tinta); }
+.plantilla-gsp .gsp-regpozo__capa--borde { fill: var(--g-borde); }
+.plantilla-gsp .gsp-regpozo__capa--acero { fill: var(--g-acero); }
+.plantilla-gsp .gsp-regpozo__capa--claro { fill: var(--g-claro); }
+.plantilla-gsp .gsp-regpozo__rayado { fill: var(--g-acero); }
 
 /* La tuberia: de #equipo al footer. top y alto los fija GspPozo.jsx midiendo el DOM. */
-.plantilla-gsp .gsp-pozo__tuberia {
+.plantilla-gsp .gsp-regpozo__tuberia {
   position: absolute;
   right: 0;
-  top: var(--gsp-pozo-top, 0px);
-  height: var(--gsp-pozo-alto, 0px);
+  top: var(--gsp-regpozo-top, 0px);
+  height: var(--gsp-regpozo-alto, 0px);
   width: var(--pozo-ancho);
 }
 
 /* Revestimiento (dos lineas paralelas) con el pozo entre ellas y la regla de profundidad adentro:
    marca corta cada 24 px y una larga cada 5. */
-.plantilla-gsp .gsp-pozo__eje {
+.plantilla-gsp .gsp-regpozo__eje {
   position: absolute;
   inset: 0;
   border-inline: var(--pozo-linea) solid var(--g-acero);
@@ -52,7 +52,7 @@
 }
 
 /* La sonda: fija al 45% del viewport, alineada sobre la tuberia. */
-.plantilla-gsp .gsp-pozo__sonda {
+.plantilla-gsp .gsp-regpozo__sonda {
   position: fixed;
   top: 45%;
   right: 0;
@@ -61,9 +61,9 @@
   opacity: 0;
   transition: opacity 240ms var(--ds-motion-ease-standard, ease);
 }
-.plantilla-gsp .gsp-pozo__sonda[data-visible="true"] { opacity: 1; }
+.plantilla-gsp .gsp-regpozo__sonda[data-visible="true"] { opacity: 1; }
 
-.plantilla-gsp .gsp-pozo__cuerpo {
+.plantilla-gsp .gsp-regpozo__cuerpo {
   position: absolute;
   left: 50%;
   top: 0;
@@ -78,28 +78,28 @@
 }
 
 /* Luz verde con halo; el halo es lo unico que pulsa solo (2,4 s). */
-.plantilla-gsp .gsp-pozo__luz {
+.plantilla-gsp .gsp-regpozo__luz {
   position: relative;
   width: 4px;
   height: 4px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--g-verde) 55%, var(--g-papel));
 }
-.plantilla-gsp .gsp-pozo__luz::before {
+.plantilla-gsp .gsp-regpozo__luz::before {
   content: "";
   position: absolute;
   inset: -9px;
   border-radius: 50%;
   background: radial-gradient(circle, color-mix(in srgb, var(--g-verde) 70%, transparent) 0, transparent 70%);
-  animation: gsp-pozo-pulso 2.4s ease-in-out infinite;
+  animation: gsp-regpozo-pulso 2.4s ease-in-out infinite;
 }
-@keyframes gsp-pozo-pulso {
+@keyframes gsp-regpozo-pulso {
   0%, 100% { opacity: 0.35; }
   50% { opacity: 1; }
 }
 
 /* Etiqueta de estacion: "02 · SERVICIOS". En angosto aparece mientras se scrollea. */
-.plantilla-gsp .gsp-pozo__etiqueta {
+.plantilla-gsp .gsp-regpozo__etiqueta {
   position: absolute;
   right: calc(100% + 6px);
   top: 0;
@@ -116,27 +116,28 @@
   opacity: 0;
   transition: opacity 300ms var(--ds-motion-ease-standard, ease);
 }
-.plantilla-gsp .gsp-pozo--moviendo .gsp-pozo__etiqueta { opacity: 1; }
+.plantilla-gsp .gsp-regpozo--moviendo .gsp-regpozo__etiqueta { opacity: 1; }
 
-/* Pausa o movimiento reducido: sin pulso y sin fade; la etiqueta queda fija mientras la sonda se ve. */
-.plantilla-gsp .gsp-pozo[data-quieto="true"] .gsp-pozo__luz::before { animation: none; opacity: 0.8; }
-.plantilla-gsp .gsp-pozo[data-quieto="true"] .gsp-pozo__etiqueta { opacity: 1; transition: none; }
-.plantilla-gsp .gsp-pozo[data-quieto="true"] .gsp-pozo__sonda { transition: none; }
+/* Pausa o movimiento reducido: sin pulso y sin transiciones. La etiqueta (en angosto) sigue saliendo solo
+   mientras hay scroll, que lo hace el usuario: aparece y desaparece seca, sin fade. */
+.plantilla-gsp .gsp-regpozo[data-quieto="true"] .gsp-regpozo__luz::before { animation: none; opacity: 0.8; }
+.plantilla-gsp .gsp-regpozo[data-quieto="true"] .gsp-regpozo__etiqueta { transition: none; }
+.plantilla-gsp .gsp-regpozo[data-quieto="true"] .gsp-regpozo__sonda { transition: none; }
 @media (prefers-reduced-motion: reduce) {
-  .plantilla-gsp .gsp-pozo__luz::before { animation: none; opacity: 0.8; }
-  .plantilla-gsp .gsp-pozo__etiqueta, .plantilla-gsp .gsp-pozo__sonda { transition: none; }
+  .plantilla-gsp .gsp-regpozo__luz::before { animation: none; opacity: 0.8; }
+  .plantilla-gsp .gsp-regpozo__etiqueta, .plantilla-gsp .gsp-regpozo__sonda { transition: none; }
 }
 
 /* Version ancha: el gutter derecho sobra (el contenido llega a 1280). Detras de la tuberia, un rayado
    fino a 45 grados (el estrato) que se desvanece hacia el contenido. */
 @media (min-width: 1440px) {
-  .plantilla-gsp .gsp-pozo {
+  .plantilla-gsp .gsp-regpozo {
     --pozo-ancho: 56px;
     --pozo-linea: 2px;
     --pozo-marca: 10px;
     --pozo-marca-larga: 20px;
   }
-  .plantilla-gsp .gsp-pozo__tuberia::before {
+  .plantilla-gsp .gsp-regpozo__tuberia::before {
     content: "";
     position: absolute;
     inset-block: 0;
@@ -145,11 +146,11 @@
     background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--g-acero) 55%, transparent) 0 1px, transparent 1px 7px);
     mask-image: linear-gradient(to left, black 55%, transparent);
   }
-  .plantilla-gsp .gsp-pozo__cuerpo { width: 22px; height: 56px; }
-  .plantilla-gsp .gsp-pozo__luz { width: 8px; height: 8px; }
-  .plantilla-gsp .gsp-pozo__luz::before { inset: -18px; }
+  .plantilla-gsp .gsp-regpozo__cuerpo { width: 22px; height: 56px; }
+  .plantilla-gsp .gsp-regpozo__luz { width: 8px; height: 8px; }
+  .plantilla-gsp .gsp-regpozo__luz::before { inset: -18px; }
   /* Siempre visible, en vertical para entrar en el gutter sin tocar el contenido. */
-  .plantilla-gsp .gsp-pozo__etiqueta {
+  .plantilla-gsp .gsp-regpozo__etiqueta {
     opacity: 1;
     writing-mode: vertical-rl;
     transform: translateY(-50%) rotate(180deg);
@@ -157,6 +158,10 @@
   }
 }
 
+@media (forced-colors: active) {
+  .plantilla-gsp .gsp-regpozo { display: none; }
+}
+
 @media print {
-  .plantilla-gsp .gsp-pozo { display: none; }
+  .plantilla-gsp .gsp-regpozo { display: none; }
 }

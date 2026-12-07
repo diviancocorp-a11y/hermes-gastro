@@ -6,7 +6,7 @@
 //   2. Los estratos: una banda por limite entre secciones, en el padding de las secciones.
 //   3. La sonda: fija al 45% del viewport; como la tuberia se mueve y ella no, parece que baja.
 // Todo aria-hidden, sin foco ni clics. Las medidas (top/alto de la tuberia, bandas) salen del DOM real.
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import "./gsp-pozo.css";
 import { prefiereMenosMovimiento } from "../usePausarAnimaciones";
 
@@ -79,31 +79,32 @@ function trazoDeCapa(w, h, base, amp, fase) {
 }
 
 const CAPAS = [
-  { clase: "gsp-pozo__capa gsp-pozo__capa--borde", base: 0.2, amp: 0.07 },
-  { clase: "gsp-pozo__capa gsp-pozo__capa--acero", base: 0.4, amp: 0.08 },
-  { clase: "gsp-pozo__capa gsp-pozo__capa--claro", base: 0.6, amp: 0.07, rayada: true },
+  { clase: "gsp-regpozo__capa gsp-regpozo__capa--borde", base: 0.2, amp: 0.07 },
+  { clase: "gsp-regpozo__capa gsp-regpozo__capa--acero", base: 0.4, amp: 0.08 },
+  { clase: "gsp-regpozo__capa gsp-regpozo__capa--claro", base: 0.6, amp: 0.07, rayada: true },
 ];
 
 function Banda({ banda, indice, ancho, idPatron }) {
   const { top, h, arriba, abajo } = banda;
-  const fase = indice * 2.3 + 0.7;
+  // Las curvas dependen solo de (ancho, alto de banda, indice): mientras el contacto anima su alto
+  // la banda cambia de `top` y se mueve por transform, sin recalcular los trazos.
+  const trazos = useMemo(() => {
+    const fase = indice * 2.3 + 0.7;
+    return {
+      capas: CAPAS.map((c, i) => trazoDeCapa(ancho, h, h * c.base, h * c.amp, fase + i * 1.9)),
+      final: trazoDeCapa(ancho, h, h * 0.8, h * 0.07, fase + 5.7),
+    };
+  }, [ancho, h, indice]);
   return (
     <g transform={`translate(0 ${top})`}>
-      <rect width={ancho} height={h} fill={arriba ?? undefined} className={arriba ? undefined : "gsp-pozo__fondo-arriba"} />
-      {CAPAS.map((c, i) => {
-        const d = trazoDeCapa(ancho, h, h * c.base, h * c.amp, fase + i * 1.9);
-        return (
-          <g key={c.clase}>
-            <path d={d} className={c.clase} />
-            {c.rayada && <path d={d} fill={`url(#${idPatron})`} />}
-          </g>
-        );
-      })}
-      <path
-        d={trazoDeCapa(ancho, h, h * 0.8, h * 0.07, fase + 5.7)}
-        fill={abajo ?? undefined}
-        className={abajo ? undefined : "gsp-pozo__fondo-abajo"}
-      />
+      <rect width={ancho} height={h} fill={arriba ?? undefined} className={arriba ? undefined : "gsp-regpozo__fondo-arriba"} />
+      {CAPAS.map((c, i) => (
+        <g key={c.clase}>
+          <path d={trazos.capas[i]} className={c.clase} />
+          {c.rayada && <path d={trazos.capas[i]} fill={`url(#${idPatron})`} />}
+        </g>
+      ))}
+      <path d={trazos.final} fill={abajo ?? undefined} className={abajo ? undefined : "gsp-regpozo__fondo-abajo"} />
     </g>
   );
 }
@@ -112,58 +113,72 @@ function Pozo({ quieto }) {
   const envoltura = useRef(null);
   const tuberia = useRef(null);
   const ultimaMedida = useRef("");
-  const idPatron = `gsp-pozo-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const idPatron = `gsp-regpozo-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const [estado, setEstado] = useState({ id: null, ultimo: 0 });
   const [reducido, setReducido] = useState(prefiereMenosMovimiento);
   const [medida, setMedida] = useState({ ancho: 0, alto: 0, bandas: [] });
 
-  // Tuberia y bandas: se miden del DOM real y se recalculan si la raiz cambia de tamano
-  // (las fotos que cargan cambian alturas). Solo top/alto en px; nada anima el layout.
+  // Tuberia y bandas: se miden del DOM real y se recalculan si la raiz cambia de tamano (las fotos que
+  // cargan y la apertura del contacto cambian alturas). Un solo medir por cuadro. Todas las lecturas
+  // van antes de las escrituras para no forzar layout sincrono. Nada anima el layout.
   useLayoutEffect(() => {
     const el = envoltura.current;
     const raiz = el?.closest(".plantilla-gsp");
     if (!el || !raiz) return undefined;
 
     const medir = () => {
+      const tubo = tuberia.current;
+      if (!tubo) return;
+      // Lecturas.
       const r0 = raiz.getBoundingClientRect();
       const y = (nodo) => nodo.getBoundingClientRect().top - r0.top;
       const secciones = ESTACIONES.map(({ id }) => raiz.querySelector(`#${id}`));
       const pie = raiz.querySelector(".gsp-footer");
-      const tubo = tuberia.current;
-      if (!tubo) return;
-      if (secciones.some((s) => !s) || !pie) {
-        tubo.style.setProperty("--gsp-pozo-alto", "0px");
-        return;
+      let tramo = null;
+      let bandas = [];
+      if (!secciones.some((s) => !s) && pie) {
+        const arriba = y(secciones[0]);
+        tramo = { top: arriba, alto: Math.max(0, y(pie) - arriba) };
+        // 1024 y no 1440: es el punto donde el padding de las secciones da para la banda de 72 px;
+        // el 1440 del CSS es solo el ancho del gutter de la tuberia.
+        const objetivo = window.innerWidth >= 1024 ? ALTO_BANDA.ancha : ALTO_BANDA.angosta;
+        const limites = [...secciones.slice(1), pie];
+        bandas = limites.map((abajo, i) => {
+          const sup = bordeDeSeccion(secciones[i], "abajo");
+          const inf = bordeDeSeccion(abajo, "arriba");
+          const h = Math.floor(Math.min(objetivo, 2 * Math.min(sup.libre, inf.libre)));
+          if (h < ALTO_MINIMO_BANDA) return null;
+          return { top: Math.round(y(abajo) - h / 2), h, arriba: sup.color, abajo: inf.color };
+        });
       }
-      const arriba = y(secciones[0]);
-      tubo.style.setProperty("--gsp-pozo-top", `${arriba.toFixed(1)}px`);
-      tubo.style.setProperty("--gsp-pozo-alto", `${Math.max(0, y(pie) - arriba).toFixed(1)}px`);
-
-      const objetivo = window.innerWidth >= 1024 ? ALTO_BANDA.ancha : ALTO_BANDA.angosta;
-      const limites = [...secciones.slice(1), pie];
-      const bandas = limites.map((abajo, i) => {
-        const sobre = secciones[i];
-        const sup = bordeDeSeccion(sobre, "abajo");
-        const inf = bordeDeSeccion(abajo, "arriba");
-        const h = Math.floor(Math.min(objetivo, 2 * Math.min(sup.libre, inf.libre)));
-        if (h < ALTO_MINIMO_BANDA) return null;
-        return { top: Math.round(y(abajo) - h / 2), h, arriba: sup.color, abajo: inf.color };
-      });
-      const nueva = { ancho: Math.round(r0.width), alto: Math.round(r0.height), bandas };
+      const nueva = { ancho: Math.round(r0.width), alto: Math.round(r0.height), bandas, tubo: tramo };
       const firma = JSON.stringify(nueva);
       if (firma === ultimaMedida.current) return;
       ultimaMedida.current = firma;
-      setMedida(nueva);
+      // Escrituras.
+      tubo.style.setProperty("--gsp-regpozo-top", `${(tramo?.top ?? 0).toFixed(1)}px`);
+      tubo.style.setProperty("--gsp-regpozo-alto", `${(tramo?.alto ?? 0).toFixed(1)}px`);
+      setMedida({ ancho: nueva.ancho, alto: nueva.alto, bandas });
     };
 
+    let cuadro = 0;
+    const programar = () => {
+      if (cuadro) return;
+      cuadro = window.requestAnimationFrame(() => { cuadro = 0; medir(); });
+    };
     medir();
+    let ro = null;
     if (typeof ResizeObserver === "function") {
-      const ro = new ResizeObserver(medir);
+      ro = new ResizeObserver(programar);
       ro.observe(raiz);
-      return () => ro.disconnect();
+    } else {
+      window.addEventListener("resize", programar);
     }
-    window.addEventListener("resize", medir);
-    return () => window.removeEventListener("resize", medir);
+    return () => {
+      window.cancelAnimationFrame(cuadro);
+      if (ro) ro.disconnect();
+      else window.removeEventListener("resize", programar);
+    };
   }, []);
 
   // Estacion actual: la seccion que cruza la linea del 45% del viewport.
@@ -193,9 +208,9 @@ function Pozo({ quieto }) {
     if (!el) return undefined;
     let temporizador = 0;
     const alScroll = () => {
-      el.classList.add("gsp-pozo--moviendo");
+      el.classList.add("gsp-regpozo--moviendo");
       window.clearTimeout(temporizador);
-      temporizador = window.setTimeout(() => el.classList.remove("gsp-pozo--moviendo"), DESVANECER_MS);
+      temporizador = window.setTimeout(() => el.classList.remove("gsp-regpozo--moviendo"), DESVANECER_MS);
     };
     window.addEventListener("scroll", alScroll, { passive: true });
     return () => {
@@ -224,24 +239,24 @@ function Pozo({ quieto }) {
   const numero = indice + 1;
 
   return (
-    <div ref={envoltura} className="gsp-pozo" aria-hidden="true" data-quieto={sinMovimiento ? "true" : "false"}>
+    <div ref={envoltura} className="gsp-regpozo" aria-hidden="true" data-quieto={sinMovimiento ? "true" : "false"}>
       <svg
-        className="gsp-pozo__bandas" width={medida.ancho} height={medida.alto}
+        className="gsp-regpozo__bandas" width={medida.ancho} height={medida.alto}
         viewBox={`0 0 ${medida.ancho} ${medida.alto}`} preserveAspectRatio="none" focusable="false"
       >
         <defs>
           <pattern id={idPatron} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="1" height="6" className="gsp-pozo__rayado" />
+            <rect width="1" height="6" className="gsp-regpozo__rayado" />
           </pattern>
         </defs>
         {medida.bandas.map((b, i) => b && <Banda key={i} banda={b} indice={i} ancho={medida.ancho} idPatron={idPatron} />)}
       </svg>
-      <div ref={tuberia} className="gsp-pozo__tuberia">
-        <span className="gsp-pozo__eje" />
+      <div ref={tuberia} className="gsp-regpozo__tuberia">
+        <span className="gsp-regpozo__eje" />
       </div>
-      <div className="gsp-pozo__sonda" data-visible={estado.id ? "true" : "false"}>
-        <span className="gsp-pozo__cuerpo"><span className="gsp-pozo__luz" /></span>
-        <span className="gsp-pozo__etiqueta">{`${pad(numero)} · ${estacion.nombre}`}</span>
+      <div className="gsp-regpozo__sonda" data-visible={estado.id ? "true" : "false"}>
+        <span className="gsp-regpozo__cuerpo"><span className="gsp-regpozo__luz" /></span>
+        <span className="gsp-regpozo__etiqueta">{`${pad(numero)} · ${estacion.nombre}`}</span>
       </div>
     </div>
   );

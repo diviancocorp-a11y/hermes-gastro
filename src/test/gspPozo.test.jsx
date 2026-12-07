@@ -89,13 +89,13 @@ describe('gsp pozo', () => {
   it('con enIntro no renderiza nada', () => {
     const { container } = pintarEnRaiz(<_GspPozo enIntro />);
     expect(container.innerHTML).toBe('');
-    expect(document.querySelector('.gsp-pozo')).toBeNull();
+    expect(document.querySelector('.gsp-regpozo')).toBeNull();
     expect(observadores).toHaveLength(0);
   });
 
   it('es decorativo: aria-hidden y nada enfocable', () => {
     pintarEnRaiz(<_GspPozo />);
-    const pozo = document.querySelector('.gsp-pozo');
+    const pozo = document.querySelector('.gsp-regpozo');
     expect(pozo.getAttribute('aria-hidden')).toBe('true');
     expect(pozo.querySelectorAll('a, button, input, select, textarea, summary, [tabindex], [contenteditable]')).toHaveLength(0);
   });
@@ -105,8 +105,8 @@ describe('gsp pozo', () => {
     const [io] = observadores;
     expect(io.opciones.rootMargin).toBe('-45% 0px -55% 0px');
     expect(io.vistos.map((el) => el.id)).toEqual(['equipo', 'servicios', 'fausto', 'contacto']);
-    const sonda = document.querySelector('.gsp-pozo__sonda');
-    const etiqueta = document.querySelector('.gsp-pozo__etiqueta');
+    const sonda = document.querySelector('.gsp-regpozo__sonda');
+    const etiqueta = document.querySelector('.gsp-regpozo__etiqueta');
     expect(sonda.getAttribute('data-visible')).toBe('false');
 
     cruzar(io, 'servicios', true);
@@ -123,13 +123,13 @@ describe('gsp pozo', () => {
 
   it('con quieto apaga el pulso y el fade', () => {
     pintarEnRaiz(<_GspPozo quieto />);
-    expect(document.querySelector('.gsp-pozo').getAttribute('data-quieto')).toBe('true');
+    expect(document.querySelector('.gsp-regpozo').getAttribute('data-quieto')).toBe('true');
   });
 
   it('con prefers-reduced-motion lo apaga, y sigue el cambio en caliente', () => {
     const movimiento = simularMovimiento(true);
     pintarEnRaiz(<_GspPozo />);
-    const pozo = document.querySelector('.gsp-pozo');
+    const pozo = document.querySelector('.gsp-regpozo');
     expect(pozo.getAttribute('data-quieto')).toBe('true');
     movimiento.cambiar(false);
     expect(pozo.getAttribute('data-quieto')).toBe('false');
@@ -157,18 +157,18 @@ describe('plantilla gsp: el pozo solo va en la portada', () => {
   beforeEach(() => { simularMovimiento(false); }); // GspFausto pide matchMedia al montar
   it('aparece en el inicio', () => {
     render(<_PlantillaGsp settings={{ whatsapp: '+58 412 555 01 02' }} />);
-    expect(document.querySelector('.plantilla-gsp .gsp-pozo')).not.toBeNull();
+    expect(document.querySelector('.plantilla-gsp .gsp-regpozo')).not.toBeNull();
   });
 
   it('con ?servicio= no se renderiza', () => {
     window.history.replaceState({}, '', `/?servicio=${SERVICIOS[0].slug}`);
     render(<_PlantillaGsp settings={{ whatsapp: '+58 412 555 01 02' }} />);
-    expect(document.querySelector('.gsp-pozo')).toBeNull();
+    expect(document.querySelector('.gsp-regpozo')).toBeNull();
   });
 
   it('con la ficha de Fausto tampoco', () => {
     window.history.replaceState({}, '', '/?servicio=ficha-fausto');
     render(<_PlantillaGsp settings={{ whatsapp: '+58 412 555 01 02' }} />);
-    expect(document.querySelector('.gsp-pozo')).toBeNull();
+    expect(document.querySelector('.gsp-regpozo')).toBeNull();
   });
 });
