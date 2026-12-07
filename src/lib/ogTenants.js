@@ -4,8 +4,9 @@
 // usa api/og.js, y un test comprueba que cada archivo exista y mida 1200x630.
 //
 // `version` va en la URL (?v=): WhatsApp y Facebook cachean la imagen por URL,
-// asi que al regenerar una tarjeta hay que subirla. Sin tarjeta en este mapa,
-// api/og.js cae a cover_url / logo_url del tenant (nunca un SVG).
+// asi que al regenerar una tarjeta hay que subirla.
+// Orden en api/og.js (nunca un SVG): og_image_url que el dueno eligio en
+// Personalizacion, esta tarjeta, cover_url y logo_url del tenant.
 
 export const OG_ANCHO = 1200;
 export const OG_ALTO = 630;
