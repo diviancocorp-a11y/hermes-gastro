@@ -850,7 +850,7 @@ body:has(.ag-agd-velo) .ag-sidebar {
 }
 
 /* ─── Imagen al compartir (BrandModal, identidad) ─── */
-.ag-og-campo { margin-top: 16px; }
+.ag-og-campo { margin-top: 18px; }
 .ag-og-ayuda {
   margin: 0 0 10px;
   font-size: 11px;
@@ -874,4 +874,4 @@ body:has(.ag-agd-velo) .ag-sidebar {
 .ag-og-acciones { flex: 1; min-width: 160px; display: flex; gap: 8px; flex-wrap: wrap; }
 .ag-og-boton { flex: 1; min-height: 44px; min-width: 0; position: relative; }
 .ag-og-boton:focus-visible,
-.ag-og-boton:focus-within { outline: 2px solid var(--ag-ink); outline-offset: 2px; }
+.ag-og-boton:has(:focus-visible) { outline: 2px solid var(--ag-ink); outline-offset: 2px; }

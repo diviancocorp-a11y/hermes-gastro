@@ -71,6 +71,17 @@ describe('BrandModal · imagen al compartir', () => {
     expect(showToast.mock.calls.at(-1)[0]).toMatch(/WhatsApp puede no mostrarla/);
   });
 
+  it('mientras sube, el status anuncia "Subiendo imagen…"', async () => {
+    let terminar;
+    const subir = vi.fn(() => new Promise((res) => { terminar = res; }));
+    montar({ subir });
+    expect(screen.getByRole('status').textContent).toBe('');
+    fireEvent.change(screen.getByLabelText(/imagen al compartir/i), { target: { files: [archivo('a.png', 'image/png')] } });
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Subiendo imagen…'));
+    terminar(URL_OG);
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe(''));
+  });
+
   it('Quitar deja og_image_url en null', async () => {
     const { onSave } = montar({ settings: { og_image_url: URL_OG } });
     fireEvent.click(screen.getByRole('button', { name: /quitar la imagen al compartir/i }));

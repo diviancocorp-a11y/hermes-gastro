@@ -31,6 +31,9 @@ const COLORS = [
   { h: "#2D1B0E", l: "Negro" },
 ];
 
+// El uploader no comprime: WhatsApp descarta imagenes pesadas.
+const OG_PESO_AVISO = 1024 * 1024;
+
 function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, onSubirImagen, onSubirAudio, asPage = false }) {
   const [s, setS] = useState({ ...settings });
   const confirmSlide = useConfirm();
@@ -116,10 +119,10 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
   // OG image y favicon: mismo uploader, distinto prefijo para reconocerlos en Storage.
   const [uploadingOg, setUploadingOg] = useState(false);
   const [uploadingFavicon, setUploadingFavicon] = useState(false);
-  const OG_PESO_AVISO = 1024 * 1024; // el uploader no comprime: WhatsApp descarta imagenes pesadas
   const handleOgFile = async (e) => {
     const file = e.target.files?.[0]; if (!file) return;
     e.target.value = "";
+    if (uploadingOg) return;
     setUploadingOg(true);
     const result = await onSubirImagen(file, "og");
     setUploadingOg(false);
@@ -128,7 +131,7 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
       set("og_image_url", result);
       const pesada = file.size > OG_PESO_AVISO;
       showToast(pesada
-        ? `Imagen para compartir cargada ✓ Pesa ${(file.size / 1024 / 1024).toFixed(1)} MB: WhatsApp puede no mostrarla. Probá con una de menos de 1 MB.`
+        ? `Imagen cargada ✓ Pesa ${(file.size / 1024 / 1024).toFixed(1)} MB: WhatsApp puede no mostrarla, mejor menos de 1 MB.`
         : "Imagen para compartir cargada ✓");
     } else { showToast("Error al subir"); }
   };
@@ -284,16 +287,17 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
 
               {/* ── Imagen al compartir (settings.og_image_url; la lee api/og) ── */}
               <div className="ag-og-campo">
+                <span role="status" className="ag-sr-only">{uploadingOg ? "Subiendo imagen…" : ""}</span>
                 <label className="ag-field-lbl" htmlFor="ag-og-input">Imagen al compartir</label>
                 <p className="ag-og-ayuda" id="ag-og-ayuda">
                   Es la que aparece cuando compartís el link de tu tienda por WhatsApp o redes.
-                  Medida ideal: 1200 × 630 px, en JPG, PNG o WebP.
+                  Mejor horizontal, de 1200 × 630 px y de menos de 1 MB, en JPG, PNG o WebP.
                   Si no cargás una, se usa la portada o el logo.
                 </p>
                 <div className="ag-og-fila">
                   <div className="ag-og-vista">
                     {s.og_image_url
-                      ? <img src={s.og_image_url} alt="Vista previa de la imagen que se ve al compartir el link de tu tienda" loading="lazy" onError={e => { e.target.style.display = 'none' }} />
+                      ? <img key={s.og_image_url} src={s.og_image_url} alt="Vista previa de la imagen que se ve al compartir el link de tu tienda" loading="lazy" onError={e => { e.target.style.display = 'none' }} />
                       : <span>Sin imagen</span>}
                   </div>
                   <div className="ag-og-acciones">
@@ -305,7 +309,7 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
                         type="file"
                         accept="image/png,image/jpeg,image/webp"
                         onChange={handleOgFile}
-                        disabled={uploadingOg}
+                        aria-disabled={uploadingOg}
                         aria-describedby="ag-og-ayuda"
                       />
                     </label>
