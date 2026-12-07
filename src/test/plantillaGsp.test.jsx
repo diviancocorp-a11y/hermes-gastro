@@ -741,3 +741,52 @@ describe('plantilla gsp: hero con intro automatica', () => {
     expect(hero().contains(franja)).toBe(false);
   });
 });
+
+describe('plantilla gsp: head de la pestania', () => {
+  const meta = (nombre) => document.head.querySelector(`meta[name="${nombre}"]`)?.getAttribute('content');
+  const link = (rel) => document.head.querySelector(`link[rel="${rel}"]`)?.getAttribute('href');
+  const base = 'GSP Tecnole — Más de 20 años en levantamiento artificial y producción de pozos';
+
+  beforeEach(() => {
+    document.head.innerHTML = '<meta name="description" content="Pedidos online y gestion para tu negocio."><link rel="icon" href="/previo.svg">';
+    document.title = base;
+  });
+
+  it('pone la descripcion y el icono de GSP al montar, y los devuelve al desmontar', () => {
+    const { unmount } = pintar();
+    expect(meta('description')).toBe(EMPRESA.bajada);
+    expect(link('icon')).toBe('/brand/gsp/icono.svg');
+    expect(link('apple-touch-icon')).toBe('/brand/gsp/icono-512.png');
+    expect(link('manifest')).toBe('/api/manifest?slug=gsptecnole');
+    unmount();
+    expect(meta('description')).toBe('Pedidos online y gestion para tu negocio.');
+    expect(link('icon')).toBe('/previo.svg');
+    expect(document.head.querySelector('link[rel="apple-touch-icon"]')).toBeNull();
+  });
+
+  it('no cambia el titulo, tampoco al entrar al detalle y volver', () => {
+    pintar({ biz_name: 'GSP Tecnole', slogan: 'Otro lema que no debe pisar el titulo' });
+    expect(document.title).toBe(base);
+    fireEvent.click(elegirServicio(SERVICIOS[1]));
+    expect(document.title).toBe(`${SERVICIOS[1].titulo} — GSP Tecnole`);
+    fireEvent.click(screen.getByRole('link', { name: 'Volver a todos los servicios' }));
+    expect(document.title).toBe(base);
+  });
+
+  it('entrando por ?servicio= el titulo del detalle se mantiene y al desmontar vuelve el base', () => {
+    window.history.replaceState({}, '', `/?servicio=${SERVICIOS[0].slug}`);
+    const { unmount } = pintar();
+    expect(document.title).toBe(`${SERVICIOS[0].titulo} — GSP Tecnole`);
+    unmount();
+    expect(document.title).toBe(base);
+  });
+
+  it('no cambia el tema del catalogo que ya tenia el body', () => {
+    document.body.setAttribute('data-cp-theme', 'carbon');
+    const { unmount } = pintar();
+    expect(document.body.getAttribute('data-cp-theme')).toBe('carbon');
+    unmount();
+    expect(document.body.getAttribute('data-cp-theme')).toBe('carbon');
+    document.body.removeAttribute('data-cp-theme');
+  });
+});
