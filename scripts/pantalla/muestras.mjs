@@ -259,6 +259,16 @@ const NUEVO_PEDIDO = {
 };
 
 export const MUESTRAS = {
+  personalizacion: {
+    modulo: 'src/components/admin/shared/BrandModal.jsx',
+    titulo: 'Personalización · identidad',
+    props: {
+      open: true, asPage: true,
+      settings: { biz_name: 'Crazy Miga', logo_letter: 'C', logo_color: '#C45D3E', slogan: 'Miga con carácter' },
+      onSubirImagen: async () => null,
+    },
+    anchos: [390, 1280],
+  },
   'nuevo-pedido-productos': {
     modulo: 'src/components/admin/platform/NuevoPedido.jsx',
     titulo: 'Nuevo pedido · productos (Bandejas, 2 líneas)',
