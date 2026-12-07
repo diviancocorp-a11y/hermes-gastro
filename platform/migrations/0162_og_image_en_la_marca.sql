@@ -1,4 +1,5 @@
--- PENDIENTE de aplicar (la aplica el director via MCP con ok de Ricky).
+-- Aplicada via MCP el 07/dic/2026 (ok de Ricky: "aplica la mejora"). Verificado:
+-- una sola firma, anon ejecuta, md5 de prosrc igual al cuerpo de este archivo.
 --
 -- get_tenant_brand devuelve tambien cover_url y og_image_url.
 --
