@@ -17,8 +17,20 @@ import GspContacto from "./GspContacto";
 import GspFooter from "./GspFooter";
 import GspPreferencias from "./GspPreferencias";
 import { numeroWhatsapp, OPCION_FAUSTO } from "./gspContactoUtil";
+import { applyTenantHead } from "../../../lib/tenantHead";
 
 const FICHA_FAUSTO = "ficha-fausto";
+
+// Icono de la pestania (emblema del logo) y del "Agregar a inicio": los genera scripts/generar-og-tenants.mjs.
+const ICONO_SVG = "/brand/gsp/icono.svg";
+const ICONO_512 = "/brand/gsp/icono-512.png";
+const HEAD_SELECTORS = ['meta[name="description"]', 'meta[name="theme-color"]', 'link[rel="icon"]', 'link[rel="apple-touch-icon"]', 'link[rel="manifest"]'];
+
+// "rgb(20, 26, 23)" -> "#141a17" para theme-color. Sin CSS cargado (tests) devuelve undefined.
+function colorAHex(css) {
+  const m = /^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(css || "");
+  return m ? `#${[m[1], m[2], m[3]].map((n) => Number(n).toString(16).padStart(2, "0")).join("")}` : undefined;
+}
 
 const NAV = [
   { id: "equipo", texto: "Quiénes somos" },
@@ -78,6 +90,7 @@ export default function PlantillaGsp({ settings = {} }) {
   const headerRef = useRef(null);
   const menuBtnRef = useRef(null);
   const tituloBase = useRef(typeof document !== "undefined" ? document.title : "");
+  const headRef = useRef(null);
 
   // Atras / adelante del navegador.
   useEffect(() => {
@@ -97,6 +110,46 @@ export default function PlantillaGsp({ settings = {} }) {
       if (enIntro) window.removeEventListener("hashchange", alVolver);
     };
   }, [enIntro, finalizarIntro]);
+
+  // Head de la pestania: descripcion, icono y color de GSP en vez de los de Dico (como CDM).
+  // Va ANTES del efecto del titulo: el titulo no se toca aca (lo maneja el efecto de abajo con
+  // tituloBase), y asi en el desmontaje este restaura primero y el del titulo deja el base.
+  useEffect(() => {
+    const titulo = document.title;
+    const guardados = HEAD_SELECTORS.map((selector) => ({ selector, nodos: [...document.head.querySelectorAll(selector)].map((n) => n.cloneNode(true)) }));
+    const tema = document.body.getAttribute("data-cp-theme");
+    const listo = document.body.getAttribute("data-cp-theme-listo");
+    let temaCache;
+    try { temaCache = localStorage.getItem("cp_theme"); } catch { /* Sin almacenamiento local. */ }
+    applyTenantHead({
+      biz_name: settings?.biz_name || EMPRESA.nombre,
+      slogan: settings?.slogan,
+      description: EMPRESA.bajada,
+      logo_color: colorAHex(headRef.current && getComputedStyle(headRef.current).backgroundColor),
+      logo_url: ICONO_512,
+      favicon_url: ICONO_SVG,
+      // El tema que ya tiene el body: applyTenantHead siempre aplica uno y sin esto forzaria "ambar".
+      catalog_theme: tema,
+      __slug: "gsptecnole",
+    });
+    document.title = titulo;
+    return () => {
+      guardados.forEach(({ selector, nodos }) => {
+        document.head.querySelectorAll(selector).forEach((n) => n.remove());
+        nodos.forEach((n) => document.head.appendChild(n));
+      });
+      for (const [atributo, valor] of [["data-cp-theme", tema], ["data-cp-theme-listo", listo]]) {
+        if (valor === null) document.body.removeAttribute(atributo);
+        else document.body.setAttribute(atributo, valor);
+      }
+      try {
+        if (temaCache == null) localStorage.removeItem("cp_theme");
+        else localStorage.setItem("cp_theme", temaCache);
+      } catch { /* Sin almacenamiento local. */ }
+    };
+    // Una sola vez: el head es de la marca, no cambia con la ruta.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Titulo del documento: el del detalle, y el de antes al volver.
   useEffect(() => {
@@ -181,7 +234,7 @@ export default function PlantillaGsp({ settings = {} }) {
   const ficha = { href: urlCon(FICHA_FAUSTO), onClick: alClicServicio(FICHA_FAUSTO) };
 
   return (
-    <div className={quieto ? "cp-root plantilla-gsp gsp-quieto" : "cp-root plantilla-gsp"}>
+    <div ref={headRef} className={quieto ? "cp-root plantilla-gsp gsp-quieto" : "cp-root plantilla-gsp"}>
       <a className="gsp-salto" href="#gsp-principal" hidden={enIntro}>Saltar al contenido</a>
       <header className={enIntro ? "gsp-header gsp-header--intro" : "gsp-header"} inert={enIntro}>
         <div className="gsp-wrap gsp-header__fila" ref={headerRef}>
