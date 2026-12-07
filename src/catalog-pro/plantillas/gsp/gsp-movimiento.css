@@ -1,0 +1,124 @@
+/* src/catalog-pro/plantillas/gsp/gsp-movimiento.css
+   Entradas coreografiadas. Las activa useMovimientoGsp con data-movimiento="on" en la raiz y
+   data-entrada="pendiente" | "visto" en cada objetivo.
+   Reglas del archivo:
+   - el estado oculto SOLO existe bajo [data-movimiento="on"] [data-entrada="pendiente"];
+   - nunca display:none ni visibility:hidden: el contenido sigue en el arbol de accesibilidad;
+   - solo transform, opacity, clip-path y stroke-dashoffset;
+   - las animaciones terminan en el estado natural (fill-mode backwards), asi quitar el atributo no salta. */
+
+.plantilla-gsp {
+  --gm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* El trazo del grafico es informacion (la tendencia): visible siempre, con o sin movimiento. */
+.plantilla-gsp .gsp-grafico__trazo {
+  fill: none;
+  stroke: var(--g-verde);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* ---- Titulos: suben desde una ranura ---- */
+.plantilla-gsp[data-movimiento="on"] [data-entrada-tipo="titulo"][data-entrada="pendiente"] {
+  clip-path: inset(100% 0 0 0);
+  transform: translateY(0.4em);
+}
+.plantilla-gsp[data-movimiento="on"] [data-entrada-tipo="titulo"][data-entrada="visto"] {
+  animation: gsp-ranura 700ms var(--gm-ease) backwards;
+}
+@keyframes gsp-ranura {
+  from { clip-path: inset(100% 0 0 0); transform: translateY(0.4em); }
+  to { clip-path: inset(0 0 0 0); transform: translateY(0); }
+}
+
+/* ---- Fotos: persiana de taller ---- */
+.plantilla-gsp[data-movimiento="on"] [data-entrada-tipo="persiana"][data-entrada="pendiente"] {
+  clip-path: inset(100% 0 0 0);
+}
+.plantilla-gsp[data-movimiento="on"] [data-entrada-tipo="persiana"][data-entrada="visto"] {
+  animation: gsp-persiana 900ms var(--gm-ease) backwards;
+}
+@keyframes gsp-persiana {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+/* En el carrusel la persiana va en el contenedor y la imagen interna se asienta (no se pisan). */
+.plantilla-gsp[data-movimiento="on"] .gsp-catalogo__imagen[data-entrada="pendiente"] img {
+  transform: scale(1.06);
+}
+.plantilla-gsp[data-movimiento="on"] .gsp-catalogo__imagen[data-entrada="visto"] img {
+  animation: gsp-persiana-asienta 900ms var(--gm-ease) backwards;
+}
+@keyframes gsp-persiana-asienta {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+
+/* ---- Graficos de Fausto: la produccion se construye mes a mes ---- */
+.plantilla-gsp[data-movimiento="on"] [data-entrada-tipo="grafico"] .gsp-barra {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.plantilla-gsp[data-movimiento="on"] [data-entrada-tipo="grafico"][data-entrada="pendiente"] .gsp-barra {
+  transform: scaleY(0);
+}
+.plantilla-gsp[data-movimiento="on"] [data-entrada-tipo="grafico"][data-entrada="pendiente"] .gsp-grafico__valor {
+  opacity: 0;
+}
+.plantilla-gsp[data-movimiento="on"] [data-entrada-tipo="grafico"][data-entrada="pendiente"] .gsp-grafico__trazo {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.plantilla-gsp[data-movimiento="on"] [data-entrada-tipo="grafico"][data-entrada="visto"] .gsp-barra {
+  animation: gsp-barra-sube 450ms var(--gm-ease) calc(var(--i, 0) * 70ms) backwards;
+}
+.plantilla-gsp[data-movimiento="on"] [data-entrada-tipo="grafico"][data-entrada="visto"] .gsp-grafico__valor {
+  animation: gsp-valor-aparece 240ms ease-out calc(var(--i, 0) * 70ms + 450ms) backwards;
+}
+/* Arranca cuando ya subio la tercera barra: 2 * 70 + 450 ms. */
+.plantilla-gsp[data-movimiento="on"] [data-entrada-tipo="grafico"][data-entrada="visto"] .gsp-grafico__trazo {
+  stroke-dasharray: 1;
+  animation: gsp-trazo-dibuja 1200ms var(--gm-ease) 590ms backwards;
+}
+@keyframes gsp-barra-sube {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes gsp-valor-aparece {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes gsp-trazo-dibuja {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Indice de cada mes (hasta 12): cada barra y su valor comparten el <g> */
+.plantilla-gsp .gsp-grafico__svg > g:nth-of-type(1) { --i: 0; }
+.plantilla-gsp .gsp-grafico__svg > g:nth-of-type(2) { --i: 1; }
+.plantilla-gsp .gsp-grafico__svg > g:nth-of-type(3) { --i: 2; }
+.plantilla-gsp .gsp-grafico__svg > g:nth-of-type(4) { --i: 3; }
+.plantilla-gsp .gsp-grafico__svg > g:nth-of-type(5) { --i: 4; }
+.plantilla-gsp .gsp-grafico__svg > g:nth-of-type(6) { --i: 5; }
+.plantilla-gsp .gsp-grafico__svg > g:nth-of-type(7) { --i: 6; }
+.plantilla-gsp .gsp-grafico__svg > g:nth-of-type(8) { --i: 7; }
+.plantilla-gsp .gsp-grafico__svg > g:nth-of-type(9) { --i: 8; }
+.plantilla-gsp .gsp-grafico__svg > g:nth-of-type(10) { --i: 9; }
+.plantilla-gsp .gsp-grafico__svg > g:nth-of-type(11) { --i: 10; }
+.plantilla-gsp .gsp-grafico__svg > g:nth-of-type(12) { --i: 11; }
+
+/* Impresion, movimiento reducido y pausa: todo visible al instante */
+@media print, (prefers-reduced-motion: reduce) {
+  .plantilla-gsp [data-entrada],
+  .plantilla-gsp [data-entrada] * {
+    clip-path: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+}

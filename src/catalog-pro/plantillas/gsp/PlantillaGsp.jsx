@@ -6,6 +6,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import "./gsp.css";
 import "./gsp-landing-aprobada.css";
 import "./gsp-ficha-servicio.css";
+import "./gsp-movimiento.css";
+import useMovimientoGsp from "./useMovimientoGsp";
 import GspServicios from "./GspServicios";
 import usePausarAnimaciones, { prefiereMenosMovimiento } from "../usePausarAnimaciones";
 import { CONTACTO, EMPRESA, EQUIPO, SERVICIOS } from "./contenido";
@@ -91,6 +93,7 @@ export default function PlantillaGsp({ settings = {} }) {
   const menuBtnRef = useRef(null);
   const tituloBase = useRef(typeof document !== "undefined" ? document.title : "");
   const headRef = useRef(null);
+  useMovimientoGsp(headRef, { quieto, enIntro, clave: slug ?? null });
 
   // Atras / adelante del navegador.
   useEffect(() => {
