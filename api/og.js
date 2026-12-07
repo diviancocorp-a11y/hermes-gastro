@@ -15,6 +15,7 @@
 // previa de mas vale mas que un 500.
 
 import { SEO_PLATAFORMA } from '../src/lib/seoPlataforma.js';
+import { OG_TENANTS, OG_ANCHO, OG_ALTO } from '../src/lib/ogTenants.js';
 
 const PLATFORM_ROOTS = ['divianco.app'];
 // Version de public/brand/og/dico.png (la genera scripts/generar-og-landing.mjs).
@@ -30,6 +31,12 @@ function slugFromHost(host) {
     }
   }
   return null;
+}
+
+// Los crawlers de vista previa (WhatsApp, Facebook) no muestran SVG.
+function esSvg(url) {
+  const u = String(url || '').trim().toLowerCase();
+  return u.startsWith('data:image/svg') || /\.svg$/.test(u.split(/[?#]/)[0]);
 }
 
 function esc(s) {
@@ -54,9 +61,8 @@ export default async function handler(req, res) {
   // bot recibiria 401, y WhatsApp cachea por URL (subir la version al
   // regenerarla).
   let image = slug ? null : `https://divianco.app/brand/og/dico.png?v=${OG_VERSION}`;
-  const imageMeta = slug ? '' : '<meta property="og:image:width" content="1200">\n'
-    + '<meta property="og:image:height" content="630">\n'
-    + '<meta property="og:image:alt" content="Dico: tu tiempo vuelve a ser tuyo">';
+  let imageAlt = slug ? '' : 'Dico: tu tiempo vuelve a ser tuyo';
+  let imageSize = !slug;
   let color = '#0f0e0d';
 
   if (slug) {
@@ -78,7 +84,17 @@ export default async function handler(req, res) {
         if (s.biz_name) {
           title = s.biz_name;
           description = s.slogan || `Mirá el catálogo de ${s.biz_name} y hacé tu pedido online.`;
-          image = s.cover_url || s.logo_url || null;
+          // Tarjeta propia del tenant (public/brand/og/, ver ogTenants.js); si no
+          // tiene, su portada o su logo, pero nunca un SVG. Solo con el tenant
+          // resuelto: la tarjeta de un tenant no se mezcla con el titulo de Dico.
+          const tarjeta = OG_TENANTS[slug];
+          if (tarjeta) {
+            image = `https://${host}/brand/og/${tarjeta.archivo}?v=${tarjeta.version}`;
+            imageAlt = tarjeta.alt;
+            imageSize = true;
+          } else {
+            image = [s.cover_url, s.logo_url].find((u) => u && !esSvg(u)) || null;
+          }
           color = s.logo_color || color;
         }
       }
@@ -101,12 +117,13 @@ export default async function handler(req, res) {
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(url)}">
 ${image ? `<meta property="og:image" content="${esc(image)}">` : ''}
-${imageMeta}
+${image && imageSize ? `<meta property="og:image:width" content="${OG_ANCHO}">\n<meta property="og:image:height" content="${OG_ALTO}">` : ''}
+${image && imageAlt ? `<meta property="og:image:alt" content="${esc(imageAlt)}">` : ''}
 <meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
 ${image ? `<meta name="twitter:image" content="${esc(image)}">` : ''}
-${slug ? '' : '<meta name="twitter:image:alt" content="Dico: tu tiempo vuelve a ser tuyo">'}
+${image && imageAlt ? `<meta name="twitter:image:alt" content="${esc(imageAlt)}">` : ''}
 </head>
 <body>
 <h1>${esc(title)}</h1>
