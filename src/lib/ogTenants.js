@@ -1,0 +1,29 @@
+// src/lib/ogTenants.js
+// Tarjetas de vista previa (og:image) de los sitios con identidad propia.
+// Las genera scripts/generar-og-tenants.mjs en public/brand/og/<archivo>; las
+// usa api/og.js, y un test comprueba que cada archivo exista y mida 1200x630.
+//
+// `version` va en la URL (?v=): WhatsApp y Facebook cachean la imagen por URL,
+// asi que al regenerar una tarjeta hay que subirla. Sin tarjeta en este mapa,
+// api/og.js cae a cover_url / logo_url del tenant (nunca un SVG).
+
+export const OG_ANCHO = 1200;
+export const OG_ALTO = 630;
+
+export const OG_TENANTS = {
+  gsptecnole: {
+    archivo: 'gsptecnole.jpg',
+    version: 1,
+    alt: 'GSP Tecnole: más de 20 años de experiencia en levantamiento artificial y producción de pozos, con una torre de perforación de noche',
+  },
+  cdm: {
+    archivo: 'cdm.png',
+    version: 1,
+    alt: 'CDM TV: la isla tiene tema',
+  },
+  ciudadanosdelmundo: {
+    archivo: 'ciudadanosdelmundo.jpg',
+    version: 1,
+    alt: 'Fundación Ciudadanos del Mundo: un mundo que se encuentra, sobre una vista de Caracas y el Ávila',
+  },
+};
