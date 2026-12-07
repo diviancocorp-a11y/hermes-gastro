@@ -61,7 +61,7 @@ export default function useMovimientoGsp(raizRef, { quieto = false, enIntro = fa
           observer.unobserve(entrada.target);
         });
       },
-      { threshold: 0.05, rootMargin: "0px 0px -8% 0px" },
+      { threshold: 0, rootMargin: "0px 0px -8% 0px" },
     );
 
     const desarmar = () => {
@@ -94,8 +94,16 @@ export default function useMovimientoGsp(raizRef, { quieto = false, enIntro = fa
     };
     if (mql && mql.addEventListener) mql.addEventListener("change", alCambiar);
 
+    // Fail-safe de foco: salto de ancla, skip-link o h2 con tabIndex=-1 no pueden dejar nada oculto.
+    const alEnfocar = (e) => {
+      const el = e.target && e.target.closest ? e.target.closest('[data-entrada="pendiente"]') : null;
+      if (el) el.setAttribute("data-entrada", "visto");
+    };
+    raiz.addEventListener("focusin", alEnfocar);
+
     return () => {
       if (mql && mql.removeEventListener) mql.removeEventListener("change", alCambiar);
+      raiz.removeEventListener("focusin", alEnfocar);
       desarmar();
     };
   }, [raizRef, quieto, enIntro, clave]);

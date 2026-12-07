@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Movimiento de la plantilla gsp: el hook arma solo si puede y desarma sin dejar rastro.
 import { useRef } from "react";
-import { render, cleanup, act } from "@testing-library/react";
+import { render, cleanup, act, fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import useMovimientoGsp from "../catalog-pro/plantillas/gsp/useMovimientoGsp";
 import { GraficoBarras as _GraficoBarras } from "../catalog-pro/plantillas/gsp/GspPartes";
@@ -11,8 +11,9 @@ let reducido;
 let oyentesMql;
 
 class FalsoObserver {
-  constructor(cb) {
+  constructor(cb, opciones) {
     this.cb = cb;
+    this.opciones = opciones;
     this.observados = new Set();
     this.desconectado = false;
     observadores.push(this);
@@ -93,6 +94,28 @@ describe("useMovimientoGsp", () => {
     expect(obs.observados.has(titulo.parentElement)).toBe(false);
   });
 
+  it("el observer usa threshold 0 (un padre muy alto no deja nada oculto)", () => {
+    montar({});
+    expect(observadores[observadores.length - 1].opciones.threshold).toBe(0);
+  });
+
+  it("el foco en un objetivo pendiente (o dentro) lo pasa a visto al instante", () => {
+    const { container, rerender } = montar({ clave: "a" });
+    debajo(container);
+    rerender(<Raiz clave="b" />);
+    const titulo = container.querySelector('[data-testid="titulo"]');
+    const grafico = container.querySelector('[data-testid="grafico"]');
+    expect(titulo.getAttribute("data-entrada")).toBe("pendiente");
+    fireEvent.focusIn(titulo);
+    expect(titulo.getAttribute("data-entrada")).toBe("visto");
+    // foco en un hijo del objetivo
+    const hijo = document.createElement("button");
+    grafico.appendChild(hijo);
+    expect(grafico.getAttribute("data-entrada")).toBe("pendiente");
+    fireEvent.focusIn(hijo);
+    expect(grafico.getAttribute("data-entrada")).toBe("visto");
+  });
+
   it("no marca lo que ya esta arriba del pliegue", () => {
     const { container } = montar({});
     expect(container.querySelector('[data-testid="arriba"]').hasAttribute("data-entrada")).toBe(false);
@@ -147,25 +170,39 @@ describe("useMovimientoGsp", () => {
   });
 });
 
-describe("_GraficoBarras: trazo", () => {
+describe("GraficoBarras: trazo", () => {
   const datos = [0, 0, 40, 80, 120].map((valor, i) => ({ mes: i + 1, valor }));
+  const pintar = (d, apagados) => render(
+    <_GraficoBarras id="g" titulo="Produccion" unidad="BPD" datos={d} apagados={apagados} />,
+  );
 
-  it("dibuja una polyline aria-hidden con un punto por dato", () => {
-    const { container } = render(
-      <_GraficoBarras id="g" titulo="Produccion" unidad="BPD" datos={datos} apagados={2} />,
-    );
+  it("dibuja una polyline aria-hidden desde el primer mes con dato util", () => {
+    const { container } = pintar(datos, 2);
     const linea = container.querySelector("polyline.gsp-grafico__trazo");
     expect(linea).not.toBeNull();
     expect(linea.getAttribute("aria-hidden")).toBe("true");
     expect(linea.getAttribute("pathLength")).toBe("1");
-    expect(linea.getAttribute("points").split(" ")).toHaveLength(datos.length);
+    const puntos = linea.getAttribute("points").split(" ");
+    expect(puntos).toHaveLength(datos.length - 2);
+    // x con el indice real del mes 3: 10 + 2 * 38 + 13
+    expect(puntos[0].startsWith("99,")).toBe(true);
   });
 
-  it("el primer punto de un valor 0 es (23, 135) y el desc sigue nombrando el mes 3", () => {
-    const { container } = render(
-      <_GraficoBarras id="g" titulo="Produccion" unidad="BPD" datos={datos} apagados={2} />,
-    );
+  it("sin apagados, el primer punto de un valor 0 es (23, 135)", () => {
+    const { container } = pintar(datos, 0);
     expect(container.querySelector("polyline").getAttribute("points").split(" ")[0]).toBe("23,135");
+    expect(container.querySelector("polyline").getAttribute("points").split(" ")).toHaveLength(datos.length);
+  });
+
+  it("va antes de las barras y el desc sigue nombrando el mes 3", () => {
+    const { container } = pintar(datos, 2);
+    const svg = container.querySelector("svg");
+    const hijos = [...svg.children];
+    expect(hijos.indexOf(svg.querySelector("polyline"))).toBeLessThan(hijos.indexOf(svg.querySelector("g")));
     expect(container.querySelector("desc").textContent).toContain("mes 3, 40");
+  });
+
+  it("con menos de 2 puntos no renderiza la polyline", () => {
+    expect(pintar(datos.slice(0, 3), 2).container.querySelector("polyline")).toBeNull();
   });
 });

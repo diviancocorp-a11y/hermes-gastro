@@ -15,7 +15,7 @@
 .plantilla-gsp .gsp-grafico__trazo {
   fill: none;
   stroke: var(--g-verde);
-  stroke-width: 2;
+  stroke-width: 2.5;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
@@ -73,15 +73,14 @@
 }
 
 .plantilla-gsp[data-movimiento="on"] [data-entrada-tipo="grafico"][data-entrada="visto"] .gsp-barra {
-  animation: gsp-barra-sube 450ms var(--gm-ease) calc(var(--i, 0) * 70ms) backwards;
+  animation: gsp-barra-sube 500ms var(--gm-ease) calc(var(--i, 0) * 70ms) backwards;
 }
 .plantilla-gsp[data-movimiento="on"] [data-entrada-tipo="grafico"][data-entrada="visto"] .gsp-grafico__valor {
-  animation: gsp-valor-aparece 240ms ease-out calc(var(--i, 0) * 70ms + 450ms) backwards;
+  animation: gsp-valor-aparece 240ms ease-out calc(var(--i, 0) * 70ms + 500ms) backwards;
 }
-/* Arranca cuando ya subio la tercera barra: 2 * 70 + 450 ms. */
+/* Arranca cuando ya subio la tercera barra: 2 * 70 + 500 = 640 ms. Sin dasharray en reposo. */
 .plantilla-gsp[data-movimiento="on"] [data-entrada-tipo="grafico"][data-entrada="visto"] .gsp-grafico__trazo {
-  stroke-dasharray: 1;
-  animation: gsp-trazo-dibuja 1200ms var(--gm-ease) 590ms backwards;
+  animation: gsp-trazo-dibuja 900ms var(--gm-ease) 640ms backwards;
 }
 @keyframes gsp-barra-sube {
   from { transform: scaleY(0); }
@@ -92,8 +91,16 @@
   to { opacity: 1; }
 }
 @keyframes gsp-trazo-dibuja {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+
+/* Halo del valor: el trazo pasa por detras y no cruza la etiqueta */
+.plantilla-gsp .gsp-grafico__valor {
+  paint-order: stroke;
+  stroke: var(--g-tinta);
+  stroke-width: 3;
+  stroke-linejoin: round;
 }
 
 /* Indice de cada mes (hasta 12): cada barra y su valor comparten el <g> */

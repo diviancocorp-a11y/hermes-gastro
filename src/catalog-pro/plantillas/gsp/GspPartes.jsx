@@ -30,6 +30,10 @@ const PASO = 38;
 /** Barras simples: un valor por mes. Los meses sin dato util (antes de instalar) van apagados. */
 export function GraficoBarras({ id, titulo, unidad, datos, apagados = 0 }) {
   const max = Math.max(...datos.map((d) => d.valor), 1);
+  // Tendencia desde el primer mes con dato util (los apagados son previos a la instalacion); x con el indice real.
+  const puntos = datos
+    .map((d, i) => (i < apagados ? null : `${10 + i * PASO + 13},${BASE - Math.max(Math.round((d.valor / max) * TOPE), 3)}`))
+    .filter(Boolean);
   const descripcion = `${titulo} en ${unidad}, por mes: ${datos.map((d) => `mes ${d.mes}, ${d.valor}`).join("; ")}.`;
   return (
     <figure className="gsp-grafico">
@@ -44,6 +48,9 @@ export function GraficoBarras({ id, titulo, unidad, datos, apagados = 0 }) {
         className="gsp-grafico__svg"
       >
         <desc id={`${id}-d`}>{descripcion}</desc>
+        {puntos.length >= 2 && (
+          <polyline className="gsp-grafico__trazo" pathLength="1" fill="none" aria-hidden="true" points={puntos.join(" ")} />
+        )}
         {datos.map((d, i) => {
           const h = Math.round((d.valor / max) * TOPE);
           const x = 10 + i * PASO;
@@ -66,13 +73,6 @@ export function GraficoBarras({ id, titulo, unidad, datos, apagados = 0 }) {
             </g>
           );
         })}
-        <polyline
-          className="gsp-grafico__trazo"
-          pathLength="1"
-          fill="none"
-          aria-hidden="true"
-          points={datos.map((d, i) => `${10 + i * PASO + 13},${BASE - Math.max(Math.round((d.valor / max) * TOPE), 3)}`).join(" ")}
-        />
         <text className="gsp-grafico__eje" x={ANCHO / 2} y={ALTO - 4} textAnchor="middle">
           Mes
         </text>
