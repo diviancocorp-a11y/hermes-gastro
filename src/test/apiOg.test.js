@@ -35,7 +35,7 @@ describe('api/og', () => {
   it('gsptecnole sin logo ni portada usa su tarjeta, versionada y con medidas', async () => {
     const html = await pedir('gsptecnole.divianco.app', { biz_name: 'GSP Tecnole', slogan: 'Lema GSP', logo_url: null, cover_url: null });
     expect(og(html, 'og:title')).toEqual(['GSP Tecnole']);
-    expect(og(html, 'og:image')).toEqual(['https://gsptecnole.divianco.app/brand/og/gsptecnole.jpg?v=1']);
+    expect(og(html, 'og:image')).toEqual(['https://gsptecnole.divianco.app/brand/og/gsptecnole.jpg?v=2']);
     expect(og(html, 'og:image:width')).toEqual(['1200']);
     expect(og(html, 'og:image:height')).toEqual(['630']);
     expect(og(html, 'og:image:alt')[0]).toMatch(/GSP Tecnole/);
@@ -45,13 +45,13 @@ describe('api/og', () => {
 
   it('cdm con logo SVG usa su tarjeta y el SVG no aparece en ningun meta', async () => {
     const html = await pedir('cdm.divianco.app', { biz_name: 'CDM', logo_url: 'https://cdm.divianco.app/brand/cdm/logo.svg' });
-    expect(og(html, 'og:image')).toEqual(['https://cdm.divianco.app/brand/og/cdm.png?v=1']);
+    expect(og(html, 'og:image')).toEqual(['https://cdm.divianco.app/brand/og/cdm.png?v=2']);
     expect(html).not.toContain('.svg');
   });
 
   it('ciudadanosdelmundo usa su tarjeta', async () => {
     const html = await pedir('ciudadanosdelmundo.divianco.app', { biz_name: 'Fundación Ciudadanos del Mundo' });
-    expect(og(html, 'og:image')).toEqual(['https://ciudadanosdelmundo.divianco.app/brand/og/ciudadanosdelmundo.jpg?v=1']);
+    expect(og(html, 'og:image')).toEqual(['https://ciudadanosdelmundo.divianco.app/brand/og/ciudadanosdelmundo.jpg?v=2']);
   });
 
   it('un tenant sin tarjeta, con logo SVG y sin portada, no manda imagen', async () => {

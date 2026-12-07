@@ -13,17 +13,17 @@ export const OG_ALTO = 630;
 export const OG_TENANTS = {
   gsptecnole: {
     archivo: 'gsptecnole.jpg',
-    version: 1,
+    version: 2,
     alt: 'GSP Tecnole: más de 20 años de experiencia en levantamiento artificial y producción de pozos, con una torre de perforación de noche',
   },
   cdm: {
     archivo: 'cdm.png',
-    version: 1,
+    version: 2,
     alt: 'CDM TV: la isla tiene tema',
   },
   ciudadanosdelmundo: {
     archivo: 'ciudadanosdelmundo.jpg',
-    version: 1,
+    version: 2,
     alt: 'Fundación Ciudadanos del Mundo: un mundo que se encuentra, sobre una vista de Caracas y el Ávila',
   },
 };

@@ -31,6 +31,9 @@ const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ORIGEN = 'https://og.dico.local'
 const ANCHO = 1200
 const ALTO = 630
+// Algunas apps (miniaturas de chat, Telegram, listas) recortan al cuadrado del centro.
+const CUADRADO_X0 = (ANCHO - ALTO) / 2
+const CUADRADO_X1 = CUADRADO_X0 + ALTO
 const CALIDAD_JPG = 85
 const TOPE_KB = 300
 
@@ -64,16 +67,20 @@ const GSP = {
     { familia: 'IBM Plex Sans', peso: '400 700', muestra: '400 28px "IBM Plex Sans"' },
   ],
   logos: ['.og-logo'],
+  cuadrado: ['.og-logo', '.og-texto h1', '.og-texto p'],
   formato: 'jpg',
+  // La columna de texto vive en x 300-900: entra en el cuadrado central de 630px
+  // (x 285-915) que algunas apps recortan. La foto se corre a la derecha y se
+  // funde por la izquierda para que la torre quede fuera de la columna.
   css: `
-    .og.plantilla-gsp { display: flex; flex-direction: column; justify-content: space-between; padding: 60px; background: var(--g-tinta); }
-    .og-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
-    .og-velo { position: absolute; inset: 0; background: linear-gradient(90deg, var(--g-tinta) 0%, color-mix(in srgb, var(--g-tinta) 88%, transparent) 38%, transparent 66%); }
+    .og.plantilla-gsp { display: flex; flex-direction: column; justify-content: space-between; padding: 60px 300px 60px 300px; background: var(--g-tinta); }
+    .og-foto { position: absolute; top: 0; left: 120px; width: 1200px; height: 100%; object-fit: cover; object-position: right center; -webkit-mask-image: linear-gradient(90deg, transparent 0, black 240px); mask-image: linear-gradient(90deg, transparent 0, black 240px); }
+    .og-velo { position: absolute; inset: 0; background: linear-gradient(90deg, var(--g-tinta) 0%, color-mix(in srgb, var(--g-tinta) 80%, transparent) 55%, transparent 78%); }
     .og-logo, .og-texto { position: relative; }
     .og-logo { display: block; height: 58px; width: auto; align-self: flex-start; }
     .og-regla { width: 72px; height: 6px; margin-bottom: 28px; background: var(--g-verde); }
-    .og-texto h1 { max-width: 640px; font-size: 80px; line-height: 0.98; }
-    .og-texto p { margin-top: 24px; max-width: 520px; font-size: 30px; line-height: 1.35; color: var(--g-claro); }
+    .og-texto h1 { max-width: 600px; font-size: 72px; line-height: 0.98; }
+    .og-texto p { margin-top: 24px; max-width: 540px; font-size: 28px; line-height: 1.35; color: var(--g-claro); }
   `,
   html: `
     <div class="og plantilla-gsp cp-root">
@@ -96,11 +103,13 @@ const CDM = {
   hojas: ['/styles/dico-tokens.css', '/styles/dico-fonts.css', '/plantillas/cdm/cdm-streaming.css'],
   caras: [{ familia: 'Overused Grotesk', peso: '300 900', muestra: '800 64px "Overused Grotesk"' }],
   logos: ['.og-logo'],
+  cuadrado: ['.og-logo', '.og-lema'],
   formato: 'png',
+  // Todo centrado: wordmark y badge TV enteros dentro del cuadrado central (x 285-915).
   css: `
-    .og.cdm-streaming { display: flex; flex-direction: column; justify-content: center; padding: 60px 72px; background: var(--cdm-streaming-violet); }
-    .og-logo { display: block; width: 700px; height: auto; }
-    .og.cdm-streaming .og-lema { margin-top: 56px; font-size: 88px; font-weight: 800; letter-spacing: -.045em; line-height: 1; color: var(--cdm-streaming-white); }
+    .og.cdm-streaming { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 60px; background: var(--cdm-streaming-violet); }
+    .og.cdm-streaming .og-logo { display: block; width: 560px; height: auto; }
+    .og.cdm-streaming .og-lema { margin-top: 52px; text-align: center; font-size: 68px; font-weight: 800; letter-spacing: -.045em; line-height: 1; color: var(--cdm-streaming-white); }
     .og.cdm-streaming .og-lema span { color: var(--cdm-streaming-lime); }
   `,
   html: `
@@ -123,30 +132,31 @@ const CIUDADANOS = {
     { familia: 'CDM Lora', peso: '400', muestra: 'italic 400 60px "CDM Lora"' },
   ],
   logos: ['.og-logo', '.og-foto'],
+  cuadrado: ['.og-panel', '.og-logo', '.og-lema'],
   formato: 'jpg',
+  // Panel central de 630px (x 285-915, el cuadrado que algunas apps recortan) con
+  // logo y lema; la foto queda a los costados, con el credito en la franja derecha.
   css: `
-    .og.plantilla-ciudadanos { display: grid; grid-template-columns: 503px 1fr; background: var(--cdm-white); }
-    .og-panel { background: var(--cdm-white); }
-    /* El PNG del logo trae su propio fondo casi blanco: llena el panel entero (503px = 630px de alto a la proporcion del PNG) para que no se vea el borde. */
-    .og-logo { display: block; width: 100%; height: 100%; object-fit: contain; }
-    .og-escena { position: relative; overflow: hidden; }
-    .og-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 18% center; }
-    .og-velo { position: absolute; inset: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--cdm-navy) 94%, transparent) 0%, color-mix(in srgb, var(--cdm-navy) 80%, transparent) 34%, transparent 70%); }
-    .og-lema { position: absolute; left: 56px; right: 60px; bottom: 76px; color: var(--cdm-white); font-size: 66px; line-height: 1.04; }
-    .og-lema em { display: block; }
-    .og-credito { position: absolute; left: 56px; right: 60px; bottom: 24px; font-size: 14px; line-height: 1.3; color: var(--cdm-white); }
+    .og.plantilla-ciudadanos { display: flex; justify-content: center; background: var(--cdm-navy); }
+    .og-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% center; }
+    .og-velo { position: absolute; inset: 0; background: color-mix(in srgb, var(--cdm-navy) 38%, transparent); }
+    /* El fondo del panel se toma del PNG del logo (ver data-fondo-logo): trae un casi blanco propio y con blanco puro se veria el borde. */
+    .og-panel { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 630px; height: 630px; padding: 28px 40px; background: var(--cdm-white); }
+    .og-logo { display: block; height: 484px; width: auto; }
+    .og.plantilla-ciudadanos .og-lema { color: var(--cdm-navy); font-size: 40px; line-height: 1.1; white-space: nowrap; }
+    .og-lema em { font-weight: 400; }
+    .og-credito { position: absolute; left: 927px; right: 40px; bottom: 28px; font-size: 16px; line-height: 1.35; color: var(--cdm-white); }
+    .og-credito::before { content: ''; position: absolute; inset: -14px -16px -12px -12px; z-index: -1; background: color-mix(in srgb, var(--cdm-navy) 80%, transparent); }
   `,
   html: `
     <div class="og plantilla-ciudadanos cp-root">
-      <div class="og-panel">
+      <img class="og-foto" src="/plantillas/ciudadanos/assets/caracas-avila.jpg" alt="" />
+      <div class="og-velo"></div>
+      <div class="og-panel" data-fondo-logo>
         <img class="og-logo" src="/plantillas/ciudadanos/assets/logo-encuentro.png" alt="Fundación Ciudadanos del Mundo" width="1120" height="1404" />
-      </div>
-      <div class="og-escena">
-        <img class="og-foto" src="/plantillas/ciudadanos/assets/caracas-avila.jpg" alt="" />
-        <div class="og-velo"></div>
         <h1 class="og-lema">Un mundo que <em>se encuentra</em></h1>
-        <p class="og-credito">Foto: Flauta, CC BY-SA 3.0, Wikimedia Commons</p>
       </div>
+      <p class="og-credito">Foto: Flauta, CC BY-SA 3.0, Wikimedia Commons</p>
     </div>`,
 }
 
@@ -212,11 +222,36 @@ async function tarjeta(navegador, slug) {
 
     // Carga cada cara con su texto y despues mira el estado de cada FontFace:
     // document.fonts.check() da true aunque ninguna cara coincida.
-    const estado = await pagina.evaluate(async ({ caras, logos }) => {
+    const estado = await pagina.evaluate(async ({ caras, logos, cuadrado = [] }) => {
       const d = globalThis.document
       const texto = 'Más de 20 años de experiencia La isla tiene tema Un mundo que se encuentra'
       for (const c of caras) await d.fonts.load(c.muestra, texto)
       await d.fonts.ready
+      // Panel con el fondo exacto del PNG del logo (pixel de la esquina), para que no se vea el borde.
+      const panel = d.querySelector('[data-fondo-logo]')
+      if (panel) {
+        const im = panel.querySelector('img')
+        const lienzo = d.createElement('canvas')
+        lienzo.width = im.naturalWidth
+        lienzo.height = im.naturalHeight
+        const ctx = lienzo.getContext('2d')
+        ctx.drawImage(im, 0, 0)
+        const [r, g, b] = ctx.getImageData(3, 3, 1, 1).data
+        panel.style.background = `rgb(${r} ${g} ${b})`
+      }
+      // Cajas de lo esencial (texto: el rango de su contenido, no el bloque): tienen que
+      // caber en el cuadrado central de 630px que algunas apps recortan.
+      const cajas = cuadrado.map((sel) => {
+        const el = d.querySelector(sel)
+        let r
+        if (el.tagName === 'IMG' || el.classList.contains('og-panel')) r = el.getBoundingClientRect()
+        else {
+          const rango = d.createRange()
+          rango.selectNodeContents(el)
+          r = rango.getBoundingClientRect()
+        }
+        return { sel, izq: Math.round(r.left), der: Math.round(r.right) }
+      })
       const imagenes = logos.map((sel) => {
         const img = d.querySelector(sel)
         return { sel, ok: Boolean(img && img.complete && img.naturalWidth > 0), w: img?.naturalWidth, h: img?.naturalHeight }
@@ -225,6 +260,7 @@ async function tarjeta(navegador, slug) {
       return {
         todas: [...d.fonts].map((f) => ({ familia: f.family.replace(/["']/g, ''), peso: f.weight, estado: f.status })),
         imagenes,
+        cajas,
         foto: foto ? { natural: [foto.naturalWidth, foto.naturalHeight], mostrada: [foto.getBoundingClientRect().width, foto.getBoundingClientRect().height] } : null,
         desborde: d.documentElement.scrollWidth > globalThis.innerWidth || d.documentElement.scrollHeight > globalThis.innerHeight,
       }
@@ -235,6 +271,8 @@ async function tarjeta(navegador, slug) {
     if (faltan.length) throw new Error(`${slug}: fuente sin cargar: ${faltan.map((c) => `${c.familia} ${c.peso}`).join(', ')}\n${JSON.stringify(estado.todas, null, 2)}`)
     if (estado.imagenes.some((i) => !i.ok)) throw new Error(`${slug}: una imagen no cargo: ${JSON.stringify(estado.imagenes)}`)
     if (estado.desborde) throw new Error(`${slug}: el contenido se sale de ${ANCHO}x${ALTO}.`)
+    const fuera = estado.cajas.filter((c) => c.izq < CUADRADO_X0 || c.der > CUADRADO_X1)
+    if (fuera.length) throw new Error(`${slug}: sale del cuadrado central (x ${CUADRADO_X0}-${CUADRADO_X1}): ${JSON.stringify(fuera)}`)
 
     const opciones = { clip: { x: 0, y: 0, width: ANCHO, height: ALTO } }
     const img = await pagina.screenshot(t.formato === 'jpg' ? { ...opciones, type: 'jpeg', quality: CALIDAD_JPG } : { ...opciones, type: 'png' })

@@ -31,4 +31,4 @@ Ver Lora-OFL.txt y SourceSans3-OFL.txt en esta carpeta.
 
 archivo-encuentro-rumania.png: recorte de prensa del archivo de Milagro Camacho, facilitado por Ricky. El pie identifica a Milagro junto al embajador de Rumania; fecha, medio y nombre del diplomático no confirmados en el recorte.
 
-public/brand/og/ciudadanosdelmundo.jpg: tarjeta de vista previa (scripts/generar-og-tenants.mjs). Usa caracas-avila.jpg, asi que es una adaptacion bajo CC BY-SA 3.0 y lleva el credito de Flauta dentro de la imagen.
+public/brand/og/ciudadanosdelmundo.jpg: tarjeta de vista previa (scripts/generar-og-tenants.mjs). Usa caracas-avila.jpg, asi que es una adaptacion y la tarjeta queda bajo la licencia CC BY-SA 3.0 (compartir igual: quien la reutilice debe mantener esa misma licencia y el credito). Lleva el credito de Flauta (autor) dentro de la imagen; no se debe quitar.
