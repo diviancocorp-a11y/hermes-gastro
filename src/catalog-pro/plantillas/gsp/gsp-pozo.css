@@ -1,0 +1,162 @@
+/* "El pozo": tuberia, estratos y sonda de GspPozo.jsx. Decorativo: sin clics, sin foco, fuera del
+   arbol de accesibilidad. Solo se animan opacity del halo y de la etiqueta; el resto se mueve con el
+   scroll del usuario. Tokens de gsp.css, sin colores nuevos. */
+
+/* La columna absoluta de la tuberia se ubica contra la raiz. */
+.plantilla-gsp { position: relative; }
+
+.plantilla-gsp .gsp-pozo {
+  --pozo-ancho: 14px;     /* tuberia en pantallas angostas: entra en el gutter de 16 px */
+  --pozo-linea: 1px;
+  --pozo-marca: 4px;      /* marcas cortas de la regla de profundidad */
+  --pozo-marca-larga: 8px;
+  position: absolute;
+  inset: 0;
+  z-index: 5;             /* sobre las secciones, bajo el header (20) */
+  pointer-events: none;
+}
+
+/* Estratos: un SVG de la medida de la raiz (1 unidad = 1 px) con una banda por limite. */
+.plantilla-gsp .gsp-pozo__bandas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; }
+.plantilla-gsp .gsp-pozo__fondo-arriba { fill: var(--g-tinta); }
+.plantilla-gsp .gsp-pozo__fondo-abajo { fill: var(--g-tinta); }
+.plantilla-gsp .gsp-pozo__capa--borde { fill: var(--g-borde); }
+.plantilla-gsp .gsp-pozo__capa--acero { fill: var(--g-acero); }
+.plantilla-gsp .gsp-pozo__capa--claro { fill: var(--g-claro); }
+.plantilla-gsp .gsp-pozo__rayado { fill: var(--g-acero); }
+
+/* La tuberia: de #equipo al footer. top y alto los fija GspPozo.jsx midiendo el DOM. */
+.plantilla-gsp .gsp-pozo__tuberia {
+  position: absolute;
+  right: 0;
+  top: var(--gsp-pozo-top, 0px);
+  height: var(--gsp-pozo-alto, 0px);
+  width: var(--pozo-ancho);
+}
+
+/* Revestimiento (dos lineas paralelas) con el pozo entre ellas y la regla de profundidad adentro:
+   marca corta cada 24 px y una larga cada 5. */
+.plantilla-gsp .gsp-pozo__eje {
+  position: absolute;
+  inset: 0;
+  border-inline: var(--pozo-linea) solid var(--g-acero);
+  background-color: color-mix(in srgb, var(--g-tinta) 72%, transparent);
+  background-repeat: no-repeat;
+  background-size: var(--pozo-marca) 100%, var(--pozo-marca) 100%, var(--pozo-marca-larga) 100%, var(--pozo-marca-larga) 100%;
+  background-position: left top, right top, left top, right top;
+  background-image:
+    repeating-linear-gradient(to bottom, var(--g-claro) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(to bottom, var(--g-claro) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(to bottom, var(--g-claro) 0 2px, transparent 2px 120px),
+    repeating-linear-gradient(to bottom, var(--g-claro) 0 2px, transparent 2px 120px);
+}
+
+/* La sonda: fija al 45% del viewport, alineada sobre la tuberia. */
+.plantilla-gsp .gsp-pozo__sonda {
+  position: fixed;
+  top: 45%;
+  right: 0;
+  width: var(--pozo-ancho);
+  height: 0;
+  opacity: 0;
+  transition: opacity 240ms var(--ds-motion-ease-standard, ease);
+}
+.plantilla-gsp .gsp-pozo__sonda[data-visible="true"] { opacity: 1; }
+
+.plantilla-gsp .gsp-pozo__cuerpo {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 10px;
+  height: 28px;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--g-claro);
+  border-radius: 999px;
+  background: var(--g-tinta);
+}
+
+/* Luz verde con halo; el halo es lo unico que pulsa solo (2,4 s). */
+.plantilla-gsp .gsp-pozo__luz {
+  position: relative;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--g-verde) 55%, var(--g-papel));
+}
+.plantilla-gsp .gsp-pozo__luz::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--g-verde) 70%, transparent) 0, transparent 70%);
+  animation: gsp-pozo-pulso 2.4s ease-in-out infinite;
+}
+@keyframes gsp-pozo-pulso {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+/* Etiqueta de estacion: "02 · SERVICIOS". En angosto aparece mientras se scrollea. */
+.plantilla-gsp .gsp-pozo__etiqueta {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 0;
+  transform: translateY(-50%);
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--g-acero) 70%, transparent);
+  border-radius: var(--ds-radius-1);
+  background: color-mix(in srgb, var(--g-tinta) 88%, transparent);
+  color: var(--g-papel);
+  font: 400 0.75rem / 1 var(--g-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 300ms var(--ds-motion-ease-standard, ease);
+}
+.plantilla-gsp .gsp-pozo--moviendo .gsp-pozo__etiqueta { opacity: 1; }
+
+/* Pausa o movimiento reducido: sin pulso y sin fade; la etiqueta queda fija mientras la sonda se ve. */
+.plantilla-gsp .gsp-pozo[data-quieto="true"] .gsp-pozo__luz::before { animation: none; opacity: 0.8; }
+.plantilla-gsp .gsp-pozo[data-quieto="true"] .gsp-pozo__etiqueta { opacity: 1; transition: none; }
+.plantilla-gsp .gsp-pozo[data-quieto="true"] .gsp-pozo__sonda { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .plantilla-gsp .gsp-pozo__luz::before { animation: none; opacity: 0.8; }
+  .plantilla-gsp .gsp-pozo__etiqueta, .plantilla-gsp .gsp-pozo__sonda { transition: none; }
+}
+
+/* Version ancha: el gutter derecho sobra (el contenido llega a 1280). Detras de la tuberia, un rayado
+   fino a 45 grados (el estrato) que se desvanece hacia el contenido. */
+@media (min-width: 1440px) {
+  .plantilla-gsp .gsp-pozo {
+    --pozo-ancho: 56px;
+    --pozo-linea: 2px;
+    --pozo-marca: 10px;
+    --pozo-marca-larga: 20px;
+  }
+  .plantilla-gsp .gsp-pozo__tuberia::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    width: 100px;
+    background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--g-acero) 55%, transparent) 0 1px, transparent 1px 7px);
+    mask-image: linear-gradient(to left, black 55%, transparent);
+  }
+  .plantilla-gsp .gsp-pozo__cuerpo { width: 22px; height: 56px; }
+  .plantilla-gsp .gsp-pozo__luz { width: 8px; height: 8px; }
+  .plantilla-gsp .gsp-pozo__luz::before { inset: -18px; }
+  /* Siempre visible, en vertical para entrar en el gutter sin tocar el contenido. */
+  .plantilla-gsp .gsp-pozo__etiqueta {
+    opacity: 1;
+    writing-mode: vertical-rl;
+    transform: translateY(-50%) rotate(180deg);
+    padding: 8px 6px;
+  }
+}
+
+@media print {
+  .plantilla-gsp .gsp-pozo { display: none; }
+}

@@ -14,6 +14,7 @@ import GspFausto from "./GspFausto";
 import GspFichaFausto from "./GspFichaFausto";
 import GspHeroPozo, { CLAVE_INTRO_VISTA, VIDEO_HERO } from "./GspHeroPozo";
 import GspContacto from "./GspContacto";
+import GspPozo from "./GspPozo";
 import GspFooter from "./GspFooter";
 import GspPreferencias from "./GspPreferencias";
 import { numeroWhatsapp, OPCION_FAUSTO } from "./gspContactoUtil";
@@ -308,6 +309,7 @@ export default function PlantillaGsp({ settings = {} }) {
 
               <GspContacto numero={numero} servicioInicial={solicitudContacto.servicio} solicitud={solicitudContacto} revelar quieto={quieto} />
             </div>
+            <GspPozo enIntro={enIntro} quieto={quieto} />
           </>
         )}
       </div>
