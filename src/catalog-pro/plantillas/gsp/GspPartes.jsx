@@ -66,6 +66,13 @@ export function GraficoBarras({ id, titulo, unidad, datos, apagados = 0 }) {
             </g>
           );
         })}
+        <polyline
+          className="gsp-grafico__trazo"
+          pathLength="1"
+          fill="none"
+          aria-hidden="true"
+          points={datos.map((d, i) => `${10 + i * PASO + 13},${BASE - Math.max(Math.round((d.valor / max) * TOPE), 3)}`).join(" ")}
+        />
         <text className="gsp-grafico__eje" x={ANCHO / 2} y={ALTO - 4} textAnchor="middle">
           Mes
         </text>
