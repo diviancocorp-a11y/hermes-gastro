@@ -116,13 +116,21 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
   // OG image y favicon: mismo uploader, distinto prefijo para reconocerlos en Storage.
   const [uploadingOg, setUploadingOg] = useState(false);
   const [uploadingFavicon, setUploadingFavicon] = useState(false);
+  const OG_PESO_AVISO = 1024 * 1024; // el uploader no comprime: WhatsApp descarta imagenes pesadas
   const handleOgFile = async (e) => {
     const file = e.target.files?.[0]; if (!file) return;
+    e.target.value = "";
     setUploadingOg(true);
     const result = await onSubirImagen(file, "og");
     setUploadingOg(false);
     if (result?.__error) { showToast(result.__error); return; }
-    if (result) { set("og_image_url", result); showToast("Imagen OG cargada ✓"); } else { showToast("Error al subir"); }
+    if (result) {
+      set("og_image_url", result);
+      const pesada = file.size > OG_PESO_AVISO;
+      showToast(pesada
+        ? `Imagen para compartir cargada ✓ Pesa ${(file.size / 1024 / 1024).toFixed(1)} MB: WhatsApp puede no mostrarla. Probá con una de menos de 1 MB.`
+        : "Imagen para compartir cargada ✓");
+    } else { showToast("Error al subir"); }
   };
   const handleFaviconFile = async (e) => {
     const file = e.target.files?.[0]; if (!file) return;
@@ -273,6 +281,45 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
                   </div>
                 </>
               )}
+
+              {/* ── Imagen al compartir (settings.og_image_url; la lee api/og) ── */}
+              <div className="ag-og-campo">
+                <label className="ag-field-lbl" htmlFor="ag-og-input">Imagen al compartir</label>
+                <p className="ag-og-ayuda" id="ag-og-ayuda">
+                  Es la que aparece cuando compartís el link de tu tienda por WhatsApp o redes.
+                  Medida ideal: 1200 × 630 px, en JPG, PNG o WebP.
+                  Si no cargás una, se usa la portada o el logo.
+                </p>
+                <div className="ag-og-fila">
+                  <div className="ag-og-vista">
+                    {s.og_image_url
+                      ? <img src={s.og_image_url} alt="Vista previa de la imagen que se ve al compartir el link de tu tienda" loading="lazy" onError={e => { e.target.style.display = 'none' }} />
+                      : <span>Sin imagen</span>}
+                  </div>
+                  <div className="ag-og-acciones">
+                    <label className="ag-btn-primary ag-og-boton">
+                      {uploadingOg ? "Subiendo…" : (s.og_image_url ? "Cambiar imagen" : "Subir imagen")}
+                      <input
+                        id="ag-og-input"
+                        className="ag-sr-only"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={handleOgFile}
+                        disabled={uploadingOg}
+                        aria-describedby="ag-og-ayuda"
+                      />
+                    </label>
+                    {s.og_image_url && (
+                      <button
+                        type="button"
+                        className="ag-btn-ghost ag-og-boton"
+                        onClick={() => set("og_image_url", null)}
+                        aria-label="Quitar la imagen al compartir"
+                      >Quitar</button>
+                    )}
+                  </div>
+                </div>
+              </div>
 
               {/* ── Slogan / Descripción ── */}
               <label className="ag-field-lbl" style={{ marginTop: 18 }}>Slogan</label>
