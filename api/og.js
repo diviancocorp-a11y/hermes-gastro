@@ -10,8 +10,8 @@
 // Googlebot NO esta en la lista a proposito: ejecuta JS y servirle una
 // pagina distinta que a los humanos es cloaking.
 //
-// Mismo patron que api/manifest.js: slug por Host, get_catalog con la anon
-// key, y ante cualquier falla una respuesta generica de Dico — una vista
+// Mismo patron que api/manifest.js: slug por Host, get_tenant_brand con la
+// anon key (solo la marca, no el catalogo entero), y ante cualquier falla una respuesta generica de Dico — una vista
 // previa de mas vale mas que un 500.
 
 import { SEO_PLATAFORMA } from '../src/lib/seoPlataforma.js';
@@ -69,33 +69,37 @@ export default async function handler(req, res) {
     try {
       const base = process.env.VITE_SUPABASE_URL;
       const key = process.env.VITE_SUPABASE_ANON_KEY;
-      const r = await fetch(`${base}/rest/v1/rpc/get_catalog`, {
+      const r = await fetch(`${base}/rest/v1/rpc/get_tenant_brand`, {
         method: 'POST',
         headers: {
           apikey: key,
           Authorization: `Bearer ${key}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ p_tenant_slug: slug }),
+        body: JSON.stringify({ p_slug: slug }),
       });
       if (r.ok) {
-        const data = await r.json();
-        const s = data?.settings || {};
-        if (s.biz_name) {
-          title = s.biz_name;
-          description = s.slogan || `Mirá el catálogo de ${s.biz_name} y hacé tu pedido online.`;
-          // Tarjeta propia del tenant (public/brand/og/, ver ogTenants.js); si no
-          // tiene, su portada o su logo, pero nunca un SVG. Solo con el tenant
-          // resuelto: la tarjeta de un tenant no se mezcla con el titulo de Dico.
+        const brand = await r.json();
+        if (brand?.name) {
+          title = brand.name;
+          description = brand.slogan || `Mirá el catálogo de ${brand.name} y hacé tu pedido online.`;
+          // Orden de la imagen, nunca un SVG (esSvg salta a la siguiente):
+          // 1) la que el dueno eligio en Personalizacion (og_image_url),
+          // 2) la tarjeta propia del tenant (public/brand/og/, ver ogTenants.js),
+          // 3) su portada, 4) su logo. Solo con el tenant resuelto: la tarjeta
+          // de un tenant no se mezcla con el titulo de Dico. Medidas y alt solo
+          // para la tarjeta: de las URLs del dueno no sabemos el tamano.
           const tarjeta = OG_TENANTS[slug];
-          if (tarjeta) {
+          if (brand.og_image_url && !esSvg(brand.og_image_url)) {
+            image = brand.og_image_url;
+          } else if (tarjeta) {
             image = `https://${host}/brand/og/${tarjeta.archivo}?v=${tarjeta.version}`;
             imageAlt = tarjeta.alt;
             imageSize = true;
           } else {
-            image = [s.cover_url, s.logo_url].find((u) => u && !esSvg(u)) || null;
+            image = [brand.cover_url, brand.logo_url].find((u) => u && !esSvg(u)) || null;
           }
-          color = s.logo_color || color;
+          color = brand.logo_color || color;
         }
       }
     } catch {
