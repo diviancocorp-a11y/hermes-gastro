@@ -54,6 +54,31 @@ describe('cartas de trayectoria de Ciudadanos del Mundo', () => {
     expect(carta.getByRole('link', { name: 'Consultar la fuente en Facebook' })).toHaveAttribute('href', expect.stringContaining('facebook.com/media/set/'));
   });
 
+  it.each([
+    ['Singapur', 'Septiembre de 2009', '17 de junio de 2011', '112617685495686', 'Descripción editorial del archivo fotográfico'],
+    ['Indonesia', 'Septiembre de 2009', '17 de junio de 2011', '112539318836856', 'Adaptación editorial de la leyenda del archivo'],
+    ['Malasia', 'Septiembre de 2009', '17 de junio de 2011', '112525858838202', 'Descripción editorial del archivo fotográfico'],
+    ['París', 'Primavera de 2010', '29 de mayo de 2011', '107002126057242', 'Descripción editorial del archivo fotográfico'],
+    ['Israel · Tierra Santa', 'Septiembre de 2010', '30 de junio de 2011', '116258138464974', 'Adaptación editorial de la leyenda del archivo'],
+  ])('abre el archivo de %s con fechas y procedencia independientes', (lugar, viaje, publicacion, album, nota) => {
+    const { abrir, historia } = abrirHistoria(lugar);
+    expect(historia).toHaveTextContent(`Fecha del viaje: ${viaje} · Fotografía publicada el ${publicacion}`);
+    expect(within(historia).getByText(nota)).toBeVisible();
+    expect(historia.querySelectorAll('.cdm-trayectoria__texto-carta > p')).toHaveLength(2);
+    expect(within(historia).getByRole('link', { name: 'Consultar la fuente en Facebook' })).toHaveAttribute('href', `https://www.facebook.com/media/set/?set=a.${album}&type=3`);
+    fireEvent(historia, new Event('cancel', { cancelable: true }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(abrir).toHaveFocus();
+  });
+
+  it('agrupa nueve viajes sin inventar el orden entre viajes del mismo mes', () => {
+    const { container } = render(<_TrayectoriaCiudadanos />);
+    expect([...container.querySelectorAll('ol [data-cdm-evento]')].map((evento) => evento.dataset.cdmEvento)).toEqual(['china', 'tailandia', 'singapur', 'indonesia', 'malasia', 'paris', 'estambul', 'egipto', 'israel']);
+    expect(screen.getByText(/Los viajes que comparten mes se agrupan sin afirmar cuál ocurrió primero/)).toBeInTheDocument();
+    expect(container.querySelector('[data-cdm-evento="paris"] time')).toHaveAttribute('datetime', '2010');
+    expect(container.querySelector('[data-cdm-evento="israel"] img')).toHaveAttribute('alt', 'Una viajera en una parada del itinerario del álbum de Tierra Santa.');
+  });
+
   it('ofrece el recorte completo de Rumania en una carta de archivo sin fecha confirmada', () => {
     const { historia } = abrirHistoria('Un encuentro con Rumania');
     const carta = within(historia);
@@ -78,9 +103,9 @@ describe('recorrido progresivo de la cronología', () => {
     vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() { desconectar(); } });
     const layout = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function () {
       let top = 0; let height = 0;
-      if (this.classList.contains('cdm-trayectoria__recorrido')) { top = 1000; height = 2800; }
+      if (this.classList.contains('cdm-trayectoria__recorrido')) { top = 1000; height = 5300; }
       if (this.classList.contains('cdm-trayectoria__marca')) {
-        const ids = ['china', 'tailandia', 'estambul', 'egipto', 'rumania'];
+        const ids = ['china', 'tailandia', 'singapur', 'indonesia', 'malasia', 'paris', 'estambul', 'egipto', 'israel', 'rumania'];
         top = 1196 + ids.indexOf(this.closest('[data-cdm-evento]').dataset.cdmEvento) * 500; height = 8;
       }
       return { top: top - window.scrollY, height, left: 0, right: 0, bottom: top - window.scrollY + height, width: 0 };
@@ -98,9 +123,9 @@ describe('recorrido progresivo de la cronología', () => {
     expect(linea).toHaveAttribute('data-tone', 'blue');
     expect(burbuja.style.transform).toContain('1400.00px');
     expect(layout.mock.calls).toHaveLength(medidasIniciales);
-    vi.stubGlobal('scrollY', 4000); fireEvent.scroll(window); ejecutar();
-    expect(linea.querySelectorAll('[data-recorrido="true"]')).toHaveLength(5);
-    expect(burbuja.style.transform).toContain('2800.00px');
+    vi.stubGlobal('scrollY', 7000); fireEvent.scroll(window); ejecutar();
+    expect(linea.querySelectorAll('[data-recorrido="true"]')).toHaveLength(10);
+    expect(burbuja.style.transform).toContain('5300.00px');
     vi.stubGlobal('scrollY', 0); fireEvent.scroll(window); ejecutar();
     expect(linea.querySelectorAll('[data-recorrido="true"]')).toHaveLength(0);
     expect(burbuja.style.transform).toContain('0.00px');
@@ -117,7 +142,7 @@ describe('recorrido progresivo de la cronología', () => {
     const linea = container.querySelector('.cdm-trayectoria__recorrido');
     expect(linea).not.toHaveAttribute('data-scroll-ready');
     expect(linea.querySelectorAll('[data-recorrido="false"]')).toHaveLength(0);
-    expect(linea.querySelectorAll('[data-cdm-evento]')).toHaveLength(5);
+    expect(linea.querySelectorAll('[data-cdm-evento]')).toHaveLength(10);
     media.matches = false; act(() => { cambiar(); frames.at(-1)(0); });
     expect(linea).toHaveAttribute('data-scroll-ready');
     media.matches = true; act(() => { cambiar(); frames.at(-1)(0); });
