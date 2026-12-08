@@ -30,35 +30,77 @@ const RUMANIA = { id: 'rumania', lugar: 'Un encuentro con Rumania', tipo: 'Archi
 ] };
 
 export default function TrayectoriaCiudadanos() {
-  const [activo, setActivo] = useState('china');
   const [relato, setRelato] = useState(null);
   const recorrido = useRef(null);
+  const burbuja = useRef(null);
   const modal = useRef(null);
   const origen = useRef(null);
   useEffect(() => {
-    const nodos = [...recorrido.current.querySelectorAll('[data-cdm-evento]')];
+    const linea = recorrido.current;
+    const cursor = burbuja.current;
+    const nodos = [...linea.querySelectorAll('[data-cdm-evento]')];
+    const movimiento = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     let frame = 0;
-    let visible = true;
-    let actual = 'china';
+    let recalcular = true;
+    let puntos = [];
+    let inicio = 0;
+    let altoVentana = 0;
+    let altoRecorrido = 0;
+    let ultimo = -2;
+    const sinMovimiento = () => {
+      linea.removeAttribute('data-scroll-ready');
+      linea.removeAttribute('data-tone');
+      nodos.forEach((nodo) => nodo.removeAttribute('data-recorrido'));
+      ultimo = -2;
+    };
     const medir = () => {
       frame = 0;
-      if (!visible) return;
-      let elegido = null;
-      let distancia = Infinity;
-      for (const nodo of nodos) {
-        const rect = nodo.getBoundingClientRect();
-        const delta = Math.abs(rect.top + rect.height / 2 - window.innerHeight / 2);
-        if (delta < distancia) { distancia = delta; elegido = nodo.dataset.cdmEvento; }
+      if (movimiento?.matches) { sinMovimiento(); return; }
+      if (recalcular) {
+        const scroll = window.scrollY;
+        const caja = linea.getBoundingClientRect();
+        inicio = caja.top + scroll;
+        altoRecorrido = caja.height;
+        altoVentana = window.innerHeight;
+        puntos = nodos.map((nodo) => {
+          const marca = nodo.querySelector('.cdm-trayectoria__marca').getBoundingClientRect();
+          return marca.top + marca.height / 2 + scroll;
+        });
+        recalcular = false;
       }
-      if (elegido && elegido !== actual) { actual = elegido; setActivo(elegido); }
+      if (!puntos.length) return;
+      const posicion = Math.min(altoRecorrido, Math.max(0, window.scrollY + altoVentana / 2 - inicio));
+      cursor.style.transform = `translate3d(-50%, ${posicion.toFixed(2)}px, 0)`;
+      let paso = -1;
+      while (paso + 1 < puntos.length && puntos[paso + 1] <= inicio + posicion + .5) paso += 1;
+      if (paso !== ultimo) {
+        nodos.forEach((nodo, indice) => { nodo.dataset.recorrido = String(indice <= paso); });
+        linea.dataset.tone = paso >= 0 ? nodos[paso].dataset.tone : 'teal';
+        ultimo = paso;
+      }
+      linea.dataset.scrollReady = 'true';
     };
     const programar = () => { if (!frame) frame = window.requestAnimationFrame(medir); };
-    const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) programar(); }, { rootMargin: '120px 0px' });
-    observer?.observe(recorrido.current);
+    const actualizarGeometria = () => { recalcular = true; programar(); };
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(actualizarGeometria);
+    observer?.observe(linea);
+    observer?.observe(document.documentElement);
+    nodos.forEach((nodo) => observer?.observe(nodo));
     window.addEventListener('scroll', programar, { passive: true });
-    window.addEventListener('resize', programar);
+    window.addEventListener('resize', actualizarGeometria);
+    linea.addEventListener('load', actualizarGeometria, true);
+    movimiento?.addEventListener?.('change', actualizarGeometria);
     programar();
-    return () => { if (frame) window.cancelAnimationFrame(frame); observer?.disconnect(); window.removeEventListener('scroll', programar); window.removeEventListener('resize', programar); };
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener('scroll', programar);
+      window.removeEventListener('resize', actualizarGeometria);
+      linea.removeEventListener('load', actualizarGeometria, true);
+      movimiento?.removeEventListener?.('change', actualizarGeometria);
+      sinMovimiento();
+      cursor.style.removeProperty('transform');
+    };
   }, []);
   useEffect(() => {
     if (!relato) return;
@@ -67,15 +109,15 @@ export default function TrayectoriaCiudadanos() {
   }, [relato]);
   const abrir = (encuentro, event) => { origen.current = event.currentTarget; setRelato(encuentro); };
   const cerrar = () => modal.current.close();
-  const evento = (encuentro, indice) => <article data-cdm-evento={encuentro.id} data-tone={encuentro.tono} className={`cdm-trayectoria__evento${activo === encuentro.id ? ' cdm-trayectoria__evento--activo' : ''}${indice % 2 ? ' cdm-trayectoria__evento--inverso' : ''}`}>
-    <span className="cdm-trayectoria__pulso" aria-hidden="true" />
+  const evento = (encuentro, indice) => <article data-cdm-evento={encuentro.id} data-tone={encuentro.tono} className={`cdm-trayectoria__evento${indice % 2 ? ' cdm-trayectoria__evento--inverso' : ''}`}>
+    <span className="cdm-trayectoria__marca" aria-hidden="true" />
     <figure><button className="cdm-trayectoria__imagen" type="button" aria-label={`Abrir la historia de ${encuentro.lugar} desde la imagen`} onClick={(event) => abrir(encuentro, event)}><img src={encuentro.imagen} width={encuentro.id === 'rumania' ? 720 : 1920} height={encuentro.id === 'rumania' ? 1280 : 1440} loading="lazy" alt={encuentro.id === 'rumania' ? 'Recorte del archivo: traje típico rumano y encuentro cultural.' : `Imagen provisional: ${encuentro.contexto}`} /></button><figcaption>{encuentro.id === 'rumania' ? 'Archivo proporcionado por la fundación.' : <>Imagen de ejemplo · pendiente del archivo de la fundación<span>{encuentro.contexto}</span></>}</figcaption></figure>
     <div className="cdm-trayectoria__informacion"><div className="cdm-trayectoria__fecha"><span>{encuentro.tipo}</span>{encuentro.datetime ? <time dateTime={encuentro.datetime}>{encuentro.fecha}</time> : <p>{encuentro.fecha}</p>}{encuentro.publicacion && <small>{encuentro.publicacion}</small>}</div><h3>{encuentro.lugar}</h3><p>{encuentro.texto}</p><button className="cdm-carta-link cdm-trayectoria__abrir" type="button" aria-label={`Leer la historia de ${encuentro.lugar}`} onClick={(event) => abrir(encuentro, event)}>Leer esta historia <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M5 19 19 5M5 5h14v14" /></svg></button></div>
   </article>;
   return <section className="cdm-trayectoria cdm-section" aria-labelledby="cdm-trayectoria-titulo">
     <div className="cdm-wrap">
       <div className="cdm-editorial"><h2 id="cdm-trayectoria-titulo">Una historia de <em>encuentros</em></h2><p>Viajes, relatos y archivos de una comunidad que se encuentra. Cada hito distingue su fecha de viaje, la fecha del relato o la de publicación. Una publicación no confirma por sí sola cuándo ocurrió un viaje.</p></div>
-      <div className="cdm-trayectoria__recorrido" ref={recorrido}><ol className="cdm-trayectoria__lista">{ENCUENTROS.map((encuentro, indice) => <li key={encuentro.id}>{evento(encuentro, indice)}</li>)}</ol><div className="cdm-trayectoria__sin-fecha">{evento(RUMANIA, ENCUENTROS.length)}</div></div>
+      <div className="cdm-trayectoria__recorrido" ref={recorrido}><span className="cdm-trayectoria__burbuja" data-cdm-burbuja aria-hidden="true" ref={burbuja} /><ol className="cdm-trayectoria__lista">{ENCUENTROS.map((encuentro, indice) => <li key={encuentro.id}>{evento(encuentro, indice)}</li>)}</ol><div className="cdm-trayectoria__sin-fecha">{evento(RUMANIA, ENCUENTROS.length)}</div></div>
       <p className="cdm-trayectoria__memoria">Una <a href={FACEBOOK} target="_blank" rel="noopener noreferrer">publicación del 26 de agosto de 2020</a> describía una comunidad viajera unida por la gastronomía y la convivencia, y mencionaba más de 400 miembros en aquel momento. Es un dato histórico, no una cifra actual de la fundación.</p>
     </div>
     <dialog className="cdm-carta cdm-trayectoria__carta" ref={modal} aria-labelledby="cdm-relato-titulo" onCancel={(event) => { event.preventDefault(); cerrar(); }} onClose={() => { setRelato(null); origen.current?.focus({ preventScroll: true }); }}>

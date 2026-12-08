@@ -288,15 +288,10 @@
 .plantilla-ciudadanos .cdm-trayectoria__recorrido { position: relative; margin-top: 56px; }
 .plantilla-ciudadanos .cdm-trayectoria__recorrido::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; transform: translateX(-50%); background: var(--cdm-teal); }
 .plantilla-ciudadanos .cdm-trayectoria__lista { list-style: none; margin: 0; padding: 0; }
-.plantilla-ciudadanos .cdm-trayectoria__evento { --cdm-event-accent: var(--cdm-teal); position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(72px, 9vw, 144px); align-items: center; padding-block: 36px; }
-.plantilla-ciudadanos .cdm-trayectoria__evento[data-tone='coral'] { --cdm-event-accent: var(--cdm-coral); }
-.plantilla-ciudadanos .cdm-trayectoria__evento[data-tone='blue'] { --cdm-event-accent: var(--cdm-blue); }
-.plantilla-ciudadanos .cdm-trayectoria__evento[data-tone='ochre'] { --cdm-event-accent: var(--cdm-ochre); }
+.plantilla-ciudadanos .cdm-trayectoria__evento { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(72px, 9vw, 144px); align-items: center; padding-block: 36px; }
 .plantilla-ciudadanos .cdm-trayectoria__evento--inverso > figure { grid-column: 2; grid-row: 1; }
 .plantilla-ciudadanos .cdm-trayectoria__evento--inverso > .cdm-trayectoria__informacion { grid-column: 1; grid-row: 1; }
-.plantilla-ciudadanos .cdm-trayectoria__pulso { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; border: 3px solid var(--cdm-paper); border-radius: 50%; background: var(--cdm-teal); transform: translate(-50%, -50%); }
-.plantilla-ciudadanos .cdm-trayectoria__evento--activo .cdm-trayectoria__pulso { width: 22px; height: 22px; background: var(--cdm-event-accent); }
-.plantilla-ciudadanos .cdm-trayectoria__evento--activo .cdm-trayectoria__pulso::after { content: ''; position: absolute; inset: -7px; border: 1px solid var(--cdm-event-accent); border-radius: 50%; animation: cdm-event-pulse 1600ms ease-out 2; }
+.plantilla-ciudadanos .cdm-trayectoria__marca { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; border: 2px solid var(--cdm-teal); border-radius: 50%; background: var(--cdm-paper); transform: translate(-50%, -50%); }
 .plantilla-ciudadanos .cdm-trayectoria__evento figure img { width: 100%; height: 270px; object-fit: cover; }
 .plantilla-ciudadanos .cdm-trayectoria__evento[data-cdm-evento='rumania'] figure img { object-fit: contain; object-position: center; }
 .plantilla-ciudadanos .cdm-trayectoria__evento figcaption { margin-top: 12px; font-size: var(--cdm-small); }
@@ -310,15 +305,29 @@
 .plantilla-ciudadanos .cdm-trayectoria__nota-carta { font-weight: 600; }
 .plantilla-ciudadanos .cdm-trayectoria__texto-carta { margin-top: 28px; }
 .plantilla-ciudadanos .cdm-trayectoria__recorte { width: 100%; height: auto; margin-top: 28px; }
-@keyframes cdm-event-pulse { from { opacity: 1; transform: scale(.7); } to { opacity: 0; transform: scale(1.6); } }
 @media (max-width: 800px) {
   .plantilla-ciudadanos .cdm-miembros__perfiles { grid-template-columns: 1fr; }
   .plantilla-ciudadanos .cdm-trayectoria__recorrido::before { left: 8px; }
   .plantilla-ciudadanos .cdm-trayectoria__evento { grid-template-columns: 1fr; gap: 24px; padding: 28px 0 28px 36px; }
   .plantilla-ciudadanos .cdm-trayectoria__evento--inverso > figure, .plantilla-ciudadanos .cdm-trayectoria__evento--inverso > .cdm-trayectoria__informacion { grid-column: auto; grid-row: auto; }
-  .plantilla-ciudadanos .cdm-trayectoria__pulso { left: 8px; top: 44px; }
+  .plantilla-ciudadanos .cdm-trayectoria__marca { left: 8px; top: 44px; }
   .plantilla-ciudadanos .cdm-trayectoria__evento figure img { height: 210px; }
 }
-@media (prefers-reduced-motion: reduce) { .plantilla-ciudadanos .cdm-trayectoria__pulso::after { animation: none; } }
 
 .plantilla-ciudadanos .cdm-trayectoria__imagen { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: var(--cdm-navy); cursor: pointer; }
+
+.plantilla-ciudadanos .cdm-trayectoria__burbuja { display: none; position: absolute; z-index: 1; left: 50%; top: 0; width: 20px; height: 20px; margin-top: -10px; border: 3px solid var(--cdm-paper); border-radius: 50%; background: var(--cdm-teal); pointer-events: none; }
+.plantilla-ciudadanos .cdm-trayectoria__recorrido[data-scroll-ready] .cdm-trayectoria__burbuja { display: block; }
+.plantilla-ciudadanos .cdm-trayectoria__recorrido[data-tone='coral'] .cdm-trayectoria__burbuja { background: var(--cdm-coral); }
+.plantilla-ciudadanos .cdm-trayectoria__recorrido[data-tone='blue'] .cdm-trayectoria__burbuja { background: var(--cdm-blue); }
+.plantilla-ciudadanos .cdm-trayectoria__recorrido[data-tone='ochre'] .cdm-trayectoria__burbuja { background: var(--cdm-ochre); }
+.plantilla-ciudadanos .cdm-trayectoria__recorrido[data-scroll-ready] .cdm-trayectoria__evento[data-recorrido='false']:not(:focus-within) { color: color-mix(in srgb, var(--cdm-navy) 72%, var(--cdm-white)); }
+.plantilla-ciudadanos .cdm-trayectoria__recorrido[data-scroll-ready] .cdm-trayectoria__evento[data-recorrido='false']:not(:focus-within) .cdm-trayectoria__informacion { filter: grayscale(1); }
+.plantilla-ciudadanos .cdm-trayectoria__recorrido[data-scroll-ready] .cdm-trayectoria__evento[data-recorrido='false']:not(:focus-within) .cdm-carta-link { color: inherit; }
+.plantilla-ciudadanos .cdm-trayectoria__recorrido[data-scroll-ready] .cdm-trayectoria__evento[data-recorrido='false']:not(:focus-within) figure img { filter: grayscale(1); }
+@media (max-width: 800px) { .plantilla-ciudadanos .cdm-trayectoria__burbuja { left: 8px; } }
+@media (prefers-reduced-motion: reduce) {
+  .plantilla-ciudadanos .cdm-trayectoria__recorrido[data-scroll-ready] .cdm-trayectoria__burbuja { display: none; }
+  .plantilla-ciudadanos .cdm-trayectoria__recorrido[data-scroll-ready] .cdm-trayectoria__evento[data-recorrido='false'] { color: var(--cdm-navy); }
+  .plantilla-ciudadanos .cdm-trayectoria__recorrido[data-scroll-ready] .cdm-trayectoria__evento[data-recorrido='false'] .cdm-trayectoria__informacion, .plantilla-ciudadanos .cdm-trayectoria__recorrido[data-scroll-ready] .cdm-trayectoria__evento[data-recorrido='false'] figure img { filter: none; }
+}

@@ -1,11 +1,11 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import _TrayectoriaCiudadanos from '../catalog-pro/plantillas/ciudadanos/TrayectoriaCiudadanos';
 
 const ARCHIVO_FACEBOOK = 'https://www.facebook.com/profile.php?id=100063579787226';
 const FUENTE_CHINA = 'https://www.facebook.com/permalink.php?story_fbid=pfbid0YagW8sizseAAmw1Gq9L5LedxxtjNUy917HnHGQ5KtetTpcrJqyrYSwPjZYdpvyQAl&id=100063579787226';
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 function abrirHistoria(lugar) {
   const { container } = render(<_TrayectoriaCiudadanos />);
@@ -61,5 +61,66 @@ describe('cartas de trayectoria de Ciudadanos del Mundo', () => {
     expect(enlace).toHaveAttribute('href', recorte.getAttribute('src'));
     expect(enlace).toHaveAttribute('target', '_blank');
     expect(enlace).toHaveAttribute('rel', expect.stringMatching(/\bnoopener\b/));
+  });
+});
+
+
+describe('recorrido progresivo de la cronología', () => {
+  it('mueve una sola burbuja y revela/revierte eventos sin medir layout en cada scroll', () => {
+    const frames = [];
+    const cancelar = vi.spyOn(window, 'cancelAnimationFrame');
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => { frames.push(callback); return frames.length; });
+    vi.stubGlobal('innerHeight', 800); vi.stubGlobal('scrollY', 0);
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    const desconectar = vi.fn();
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() { desconectar(); } });
+    const layout = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function () {
+      let top = 0; let height = 0;
+      if (this.classList.contains('cdm-trayectoria__recorrido')) { top = 1000; height = 2800; }
+      if (this.classList.contains('cdm-trayectoria__marca')) {
+        const ids = ['china', 'tailandia', 'estambul', 'egipto', 'rumania'];
+        top = 1196 + ids.indexOf(this.closest('[data-cdm-evento]').dataset.cdmEvento) * 500; height = 8;
+      }
+      return { top: top - window.scrollY, height, left: 0, right: 0, bottom: top - window.scrollY + height, width: 0 };
+    });
+    const { container, unmount } = render(<_TrayectoriaCiudadanos />);
+    const linea = container.querySelector('.cdm-trayectoria__recorrido');
+    const burbuja = container.querySelector('[data-cdm-burbuja]');
+    const ejecutar = () => act(() => frames.at(-1)(0));
+    ejecutar();
+    expect(container.querySelectorAll('[data-cdm-burbuja]')).toHaveLength(1);
+    expect(linea.querySelectorAll('[data-recorrido="true"]')).toHaveLength(0);
+    const medidasIniciales = layout.mock.calls.length;
+    vi.stubGlobal('scrollY', 2000); fireEvent.scroll(window); ejecutar();
+    expect(linea.querySelectorAll('[data-recorrido="true"]')).toHaveLength(3);
+    expect(linea).toHaveAttribute('data-tone', 'blue');
+    expect(burbuja.style.transform).toContain('1400.00px');
+    expect(layout.mock.calls).toHaveLength(medidasIniciales);
+    vi.stubGlobal('scrollY', 4000); fireEvent.scroll(window); ejecutar();
+    expect(linea.querySelectorAll('[data-recorrido="true"]')).toHaveLength(5);
+    expect(burbuja.style.transform).toContain('2800.00px');
+    vi.stubGlobal('scrollY', 0); fireEvent.scroll(window); ejecutar();
+    expect(linea.querySelectorAll('[data-recorrido="true"]')).toHaveLength(0);
+    expect(burbuja.style.transform).toContain('0.00px');
+    fireEvent.scroll(window); const ultimoFrame = frames.length; unmount();
+    expect(cancelar).toHaveBeenCalledWith(ultimoFrame); expect(desconectar).toHaveBeenCalledOnce();
+  });
+  it('mantiene todos los eventos sin estados apagados al preferir movimiento reducido', () => {
+    const frames = []; let cambiar;
+    const media = { matches: true, addEventListener: vi.fn((_tipo, callback) => { cambiar = callback; }), removeEventListener: vi.fn() };
+    vi.stubGlobal('matchMedia', () => media);
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => { frames.push(callback); return frames.length; });
+    const { container, unmount } = render(<_TrayectoriaCiudadanos />);
+    act(() => frames.at(-1)(0));
+    const linea = container.querySelector('.cdm-trayectoria__recorrido');
+    expect(linea).not.toHaveAttribute('data-scroll-ready');
+    expect(linea.querySelectorAll('[data-recorrido="false"]')).toHaveLength(0);
+    expect(linea.querySelectorAll('[data-cdm-evento]')).toHaveLength(5);
+    media.matches = false; act(() => { cambiar(); frames.at(-1)(0); });
+    expect(linea).toHaveAttribute('data-scroll-ready');
+    media.matches = true; act(() => { cambiar(); frames.at(-1)(0); });
+    expect(linea).not.toHaveAttribute('data-scroll-ready');
+    expect(linea.querySelectorAll('[data-recorrido]')).toHaveLength(0);
+    unmount(); expect(media.removeEventListener).toHaveBeenCalledWith('change', expect.any(Function));
   });
 });
