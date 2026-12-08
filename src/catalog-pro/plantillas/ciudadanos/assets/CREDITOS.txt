@@ -38,3 +38,5 @@ Logos oficiales suministrados por Ricky en el archivo de identidad de la fundaci
 - logo-encuentro-oficial-vertical.svg: Mesa de trabajo 1 copia 23.svg, viewBox 104 40 794 921.
 - logo-encuentro-oficial-isotipo.svg: Mesa de trabajo 1 copia 2.svg, viewBox 130 130 741 742.
 Se recorta únicamente el viewBox con margen conservador según los límites alfa del PNG 1x oficial. Se preservan íntegros los trazados, colores, letras delineadas y las imágenes PNG incrustadas visibles del original. Estos SVG de color son híbridos; no se presentan como vectores puros. No contienen recursos remotos ni se redibuja la identidad.
+
+Corrección puntual del aro del globo (8/dic/2026), solicitada por Ricky: se sustituyen únicamente los cuatro tramos navy de circunferencia por curvas Bézier suaves basadas en los segmentos visibles del logo aprobado anterior. Se conservan las separaciones blancas, los personajes, la cartografía, las letras delineadas, colores y elementos híbridos oficiales. No se completa un círculo sobre las figuras. Los SVG web son derivados corregidos de las mesas oficiales 2, 16 y 23.
