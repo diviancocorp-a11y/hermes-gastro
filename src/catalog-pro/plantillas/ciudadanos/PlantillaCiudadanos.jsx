@@ -14,6 +14,9 @@ import ContactoCiudadanos from './ContactoCiudadanos';
 import FooterCiudadanos from './FooterCiudadanos';
 import TrayectoriaCiudadanos from './TrayectoriaCiudadanos';
 import MiembrosCiudadanos from './MiembrosCiudadanos';
+import NarracionCiudadanos from './NarracionCiudadanos';
+import { NARRACIONES } from './narracionesCiudadanos';
+import radio from './assets/archivo-radio.jpg';
 
 const Escultura3D = lazyReload(() => import('./escultura3d/Escultura3D'));
 
@@ -145,16 +148,15 @@ export default function PlantillaCiudadanos() {
           </div>
         </section>
 
-        <section className="cdm-nosotros cdm-section" id="nosotros" aria-labelledby="cdm-nosotros-titulo">
+        <section className="cdm-nosotros cdm-origen cdm-section" id="nosotros" aria-labelledby="cdm-nosotros-titulo">
           <div className="cdm-wrap cdm-editorial">
-            <div className="cdm-desde cdm-reveal"><p>2003</p><span>El año en que comenzó nuestra historia en Venezuela.</span></div>
+            <figure className="cdm-origen__foto"><img src={radio} width="810" height="1080" alt="Fotografías del archivo del programa de radio Ciudadanos del Mundo, en un estudio con micrófonos." loading="lazy" /><figcaption>Archivo del programa de radio. Fecha de las fotografías no confirmada.</figcaption></figure>
             <div>
-              <h2 id="cdm-nosotros-titulo" className="cdm-reveal">Un mismo <em>latido</em></h2>
-              <p className="cdm-lead cdm-reveal">El arte tiende puentes donde antes había distancias.</p>
-              <p className="cdm-reveal">Desde 2003, somos una fundación sin fines de lucro establecida en Venezuela. Nos mueve el encuentro entre personas de distintos orígenes y la posibilidad de construir, desde nuestras diferencias, un espacio común.</p>
+              <h2 id="cdm-nosotros-titulo">Todo empezó con una <em>voz</em></h2>
+              <p>Antes de ser una fundación, Ciudadanos del Mundo fue una conversación frente al micrófono. El programa acercaba a sus oyentes a otros países a través de la historia, la música y las personas. De esa comunidad nació una invitación: viajar juntos. En <strong>2003</strong> se creó la Fundación Ciudadanos del Mundo para organizar viajes y eventos culturales. Desde Venezuela, aquel vínculo entre la radio y sus oyentes se convirtió en un espacio de encuentro, convivencia y curiosidad por otras culturas.</p>
+              <div className="cdm-origen__narraciones"><NarracionCiudadanos narracion={NARRACIONES.origen} /><NarracionCiudadanos narracion={NARRACIONES.nombre} /></div>
             </div>
           </div>
-
         </section>
 
         <MiembrosCiudadanos />
@@ -232,7 +234,7 @@ export default function PlantillaCiudadanos() {
             <div className="cdm-vision__cuerpo">
               <figure className="cdm-vision__paisaje cdm-reveal"><img src={margarita} alt="Playa El Agua, en la isla de Margarita: paisaje de contexto de las propuestas futuras." width="1200" height="900" loading="lazy" /><figcaption>Playa El Agua, isla de Margarita. Paisaje de contexto.</figcaption></figure>
               <div className="cdm-vision__ideas">
-                {VISION.map((item) => <article key={item.nombre} className="cdm-reveal"><h3>{item.href ? <a className="cdm-carta-link" href={item.href} target="_blank" rel="noopener noreferrer" aria-label="Visitar CDM, canal de streaming (abre en otra pestaña)">{item.nombre}<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M5 19 19 5M5 5h14v14" /></svg></a> : item.nombre}</h3><p className="cdm-vision__propuesta">{item.propuesta}</p><p>{item.texto}</p></article>)}
+                {VISION.map((item) => <article key={item.nombre} className="cdm-reveal"><h3>{item.href ? <a className="cdm-carta-link" href={item.href} target="_blank" rel="noopener noreferrer" aria-label="Visitar CDM, canal de streaming (abre en otra pestaña)">{item.nombre}<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M5 19 19 5M5 5h14v14" /></svg></a> : item.nombre}</h3><p className="cdm-vision__propuesta">{item.propuesta}</p><p>{item.texto}</p>{item.nombre === 'CDM' && <NarracionCiudadanos narracion={NARRACIONES.cdm} />}</article>)}
               </div>
             </div>
           </div>

@@ -1,11 +1,10 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import _TrayectoriaCiudadanos from '../catalog-pro/plantillas/ciudadanos/TrayectoriaCiudadanos';
 
-const ARCHIVO_FACEBOOK = 'https://www.facebook.com/profile.php?id=100063579787226';
 const FUENTE_CHINA = 'https://www.facebook.com/permalink.php?story_fbid=pfbid0YagW8sizseAAmw1Gq9L5LedxxtjNUy917HnHGQ5KtetTpcrJqyrYSwPjZYdpvyQAl&id=100063579787226';
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 function abrirHistoria(lugar) {
   const { container } = render(<_TrayectoriaCiudadanos />);
@@ -24,13 +23,16 @@ function abrirHistoria(lugar) {
 
 describe('cartas de trayectoria de Ciudadanos del Mundo', () => {
   it('identifica la adaptación del relato de Rosa, enlaza el original y devuelve el foco al cerrar', () => {
-    const lugar = 'China, cinco ciudades compartidas';
+    const lugar = 'China, un viaje compartido';
     const { abrir, historia } = abrirHistoria(lugar);
     const carta = within(historia);
     expect(carta.getByRole('heading', { name: lugar })).toBeVisible();
     expect(carta.getByText('Adaptación editorial del relato de Rosa')).toBeVisible();
+    expect(historia).toHaveTextContent('Fecha del viaje: 2007 · Fotografía publicada el 28 de mayo de 2011');
     expect(historia).toHaveTextContent('Fecha del relato: 17 de mayo de 2008 · Publicado el 21 de octubre de 2019');
-    expect(carta.getByRole('link', { name: 'Consultar la fuente en Facebook' })).toHaveAttribute('href', FUENTE_CHINA);
+    expect(carta.getByRole('heading', { name: 'Otro relato de China: Rosa, 2008' })).toBeVisible();
+    expect(historia).toHaveTextContent('El álbum de 2007 y el relato de Rosa fechado en 2008 son registros distintos.');
+    expect(carta.getByRole('link', { name: 'Consultar el relato de Rosa en Facebook' })).toHaveAttribute('href', FUENTE_CHINA);
 
     const cerrar = carta.getByRole('button', { name: 'Cerrar historia' });
     cerrar.focus();
@@ -40,16 +42,16 @@ describe('cartas de trayectoria de Ciudadanos del Mundo', () => {
   });
 
   it.each([
-    ['Tailandia', 'Fecha del viaje: Agosto de 2009 · Álbum publicado el 16 de junio de 2011'],
-    ['Estambul', 'Fecha del viaje: Septiembre de 2010 · Álbum publicado el 30 de mayo de 2011'],
-    ['Egipto', 'Fecha de publicación: 17 de octubre de 2019'],
+    ['Tailandia', 'Fecha del viaje: Agosto de 2009 · Fotografía publicada el 16 de junio de 2011'],
+    ['Estambul', 'Fecha del viaje: Septiembre de 2010 · Fotografía publicada el 29 de mayo de 2011'],
+    ['Egipto', 'Fecha del viaje: Septiembre de 2010 · Fotografía publicada el 29 de mayo de 2011'],
   ])('identifica la carta de %s como borrador editorial y distingue la fecha disponible', (lugar, fecha) => {
     const { historia } = abrirHistoria(lugar);
     const carta = within(historia);
     expect(carta.getByText('Borrador editorial · pendiente de revisión')).toBeVisible();
     expect(carta.queryByText(/Rosa|testimonio firmado/i)).not.toBeInTheDocument();
     expect(historia).toHaveTextContent(fecha);
-    expect(carta.getByRole('link', { name: 'Consultar la fuente en Facebook' })).toHaveAttribute('href', ARCHIVO_FACEBOOK);
+    expect(carta.getByRole('link', { name: 'Consultar la fuente en Facebook' })).toHaveAttribute('href', expect.stringContaining('facebook.com/media/set/'));
   });
 
   it('ofrece el recorte completo de Rumania en una carta de archivo sin fecha confirmada', () => {
@@ -61,5 +63,66 @@ describe('cartas de trayectoria de Ciudadanos del Mundo', () => {
     expect(enlace).toHaveAttribute('href', recorte.getAttribute('src'));
     expect(enlace).toHaveAttribute('target', '_blank');
     expect(enlace).toHaveAttribute('rel', expect.stringMatching(/\bnoopener\b/));
+  });
+});
+
+
+describe('recorrido progresivo de la cronología', () => {
+  it('mueve una sola burbuja y revela/revierte eventos sin medir layout en cada scroll', () => {
+    const frames = [];
+    const cancelar = vi.spyOn(window, 'cancelAnimationFrame');
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => { frames.push(callback); return frames.length; });
+    vi.stubGlobal('innerHeight', 800); vi.stubGlobal('scrollY', 0);
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    const desconectar = vi.fn();
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() { desconectar(); } });
+    const layout = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function () {
+      let top = 0; let height = 0;
+      if (this.classList.contains('cdm-trayectoria__recorrido')) { top = 1000; height = 2800; }
+      if (this.classList.contains('cdm-trayectoria__marca')) {
+        const ids = ['china', 'tailandia', 'estambul', 'egipto', 'rumania'];
+        top = 1196 + ids.indexOf(this.closest('[data-cdm-evento]').dataset.cdmEvento) * 500; height = 8;
+      }
+      return { top: top - window.scrollY, height, left: 0, right: 0, bottom: top - window.scrollY + height, width: 0 };
+    });
+    const { container, unmount } = render(<_TrayectoriaCiudadanos />);
+    const linea = container.querySelector('.cdm-trayectoria__recorrido');
+    const burbuja = container.querySelector('[data-cdm-burbuja]');
+    const ejecutar = () => act(() => frames.at(-1)(0));
+    ejecutar();
+    expect(container.querySelectorAll('[data-cdm-burbuja]')).toHaveLength(1);
+    expect(linea.querySelectorAll('[data-recorrido="true"]')).toHaveLength(0);
+    const medidasIniciales = layout.mock.calls.length;
+    vi.stubGlobal('scrollY', 2000); fireEvent.scroll(window); ejecutar();
+    expect(linea.querySelectorAll('[data-recorrido="true"]')).toHaveLength(3);
+    expect(linea).toHaveAttribute('data-tone', 'blue');
+    expect(burbuja.style.transform).toContain('1400.00px');
+    expect(layout.mock.calls).toHaveLength(medidasIniciales);
+    vi.stubGlobal('scrollY', 4000); fireEvent.scroll(window); ejecutar();
+    expect(linea.querySelectorAll('[data-recorrido="true"]')).toHaveLength(5);
+    expect(burbuja.style.transform).toContain('2800.00px');
+    vi.stubGlobal('scrollY', 0); fireEvent.scroll(window); ejecutar();
+    expect(linea.querySelectorAll('[data-recorrido="true"]')).toHaveLength(0);
+    expect(burbuja.style.transform).toContain('0.00px');
+    fireEvent.scroll(window); const ultimoFrame = frames.length; unmount();
+    expect(cancelar).toHaveBeenCalledWith(ultimoFrame); expect(desconectar).toHaveBeenCalledOnce();
+  });
+  it('mantiene todos los eventos sin estados apagados al preferir movimiento reducido', () => {
+    const frames = []; let cambiar;
+    const media = { matches: true, addEventListener: vi.fn((_tipo, callback) => { cambiar = callback; }), removeEventListener: vi.fn() };
+    vi.stubGlobal('matchMedia', () => media);
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => { frames.push(callback); return frames.length; });
+    const { container, unmount } = render(<_TrayectoriaCiudadanos />);
+    act(() => frames.at(-1)(0));
+    const linea = container.querySelector('.cdm-trayectoria__recorrido');
+    expect(linea).not.toHaveAttribute('data-scroll-ready');
+    expect(linea.querySelectorAll('[data-recorrido="false"]')).toHaveLength(0);
+    expect(linea.querySelectorAll('[data-cdm-evento]')).toHaveLength(5);
+    media.matches = false; act(() => { cambiar(); frames.at(-1)(0); });
+    expect(linea).toHaveAttribute('data-scroll-ready');
+    media.matches = true; act(() => { cambiar(); frames.at(-1)(0); });
+    expect(linea).not.toHaveAttribute('data-scroll-ready');
+    expect(linea.querySelectorAll('[data-recorrido]')).toHaveLength(0);
+    unmount(); expect(media.removeEventListener).toHaveBeenCalledWith('change', expect.any(Function));
   });
 });

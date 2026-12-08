@@ -46,3 +46,25 @@ Ajuste circular posterior solicitado por Ricky (8/dic/2026): los cuatro tramos s
 Refinamiento de encuadre aprobado por Ricky (8/dic/2026): círculo y mapa bajan 8 unidades en la mesa vertical; la cartografía conserva su geometría y se amplía uniformemente 1.10. El mapa usa la misma máscara de separación de las figuras y un recorte circular hasta el centro del trazo navy, evitando costuras de antialias. No se alteran personajes, letras, colores ni viewBoxes. Parámetros equivalentes aplicados a las mesas 2, 16 y 23.
 
 Continuidad continental previa al recorte (8/dic/2026), aprobada por Ricky: el mapa oficial incluía huecos ya recortados bajo las cintas. Se añaden únicamente tres puentes vectoriales de continuidad dentro de esas franjas, antes de aplicar la máscara uniforme de separación blanca. Se suavizan las juntas con la tinta original, sin redibujar el mapa visible fuera de las franjas ni cambiar escala, posición, círculo, personajes o tipografía. Los 13 subtrazados originales de la cartografía permanecen intactos.
+
+Fotografías del archivo de viajes de Ciudadanos del Mundo. Las fechas del viaje y la publicación de la fotografía se consignan por separado.
+
+viaje-china-2007.jpg. Viaje de 2007. Fotografía publicada el 28 de mayo de 2011. El relato de Rosa fechado en 2008 se cita por separado.
+Foto https://www.facebook.com/photo/?fbid=106472856110169&set=a.106471659443622
+Álbum https://www.facebook.com/media/set/?set=a.106471659443622&type=3
+
+viaje-tailandia-2009.jpg. Viaje de agosto de 2009. Fotografía publicada el 16 de junio de 2011.
+Foto https://www.facebook.com/photo/?fbid=112329152191206&set=a.112328438857944
+Álbum https://www.facebook.com/media/set/?set=a.112328438857944&type=3
+
+viaje-estambul-2010.jpg. Viaje de septiembre de 2010. Fotografía publicada el 29 de mayo de 2011.
+Foto https://www.facebook.com/photo/?fbid=107023779388410&set=a.107023026055152
+Álbum https://www.facebook.com/media/set/?set=a.107023026055152&type=3
+
+viaje-egipto-2010.jpg. Viaje de septiembre de 2010. Fotografía publicada el 29 de mayo de 2011.
+Foto https://www.facebook.com/photo/?fbid=107005862723535&set=a.107005606056894
+Álbum https://www.facebook.com/media/set/?set=a.107005606056894&type=3
+
+narracion-origen.mp3, narracion-nombre.mp3, narracion-amistad.mp3 y narracion-cdm.mp3. Narraciones editoriales recreadas con voz autorizada y generadas con ElevenLabs. Los relatos de origen, nombre y amistad se basan en los testimonios facilitados por la Fundación. La narración sobre CDM presenta la propuesta de una nueva etapa de streaming. Las cuatro pistas corresponden a recreaciones contemporáneas.
+
+archivo-radio.jpg. Fotografía de archivo del programa de radio. Archivo 08.jpg del ZIP de fotografías facilitado por Ricky para la landing. La fecha de la fotografía no está confirmada.
