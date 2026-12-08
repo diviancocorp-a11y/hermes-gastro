@@ -53,7 +53,7 @@ describe('api/og', () => {
 
   it('ciudadanosdelmundo usa su tarjeta', async () => {
     const html = await pedir('ciudadanosdelmundo.divianco.app', { name: 'Fundación Ciudadanos del Mundo' });
-    expect(og(html, 'og:image')).toEqual(['https://ciudadanosdelmundo.divianco.app/brand/og/ciudadanosdelmundo.jpg?v=2']);
+    expect(og(html, 'og:image')).toEqual(['https://ciudadanosdelmundo.divianco.app/brand/og/ciudadanosdelmundo.jpg?v=7']);
   });
 
   it('un tenant sin tarjeta, con logo SVG y sin portada, no manda imagen', async () => {

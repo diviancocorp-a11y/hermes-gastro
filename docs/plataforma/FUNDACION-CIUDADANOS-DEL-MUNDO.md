@@ -8,7 +8,7 @@ La migración de alta sigue el precedente de GSP. El valor técnico `retail` sat
 
 El sitio presenta el proyecto de escultura «Libertad y Paz». Sus imágenes están identificadas como propuesta y vista de estudio. Los proyectos de Margarita se presentan como iniciativas en etapa de idea. Para colaborar se ofrecen vías de contacto. DICO todavía no tiene un módulo de donaciones para este tenant.
 
-La autoridad visual es el [manual de marca](https://drive.google.com/file/d/1fWJKe_zOs7BJI-t_Fnyhu7twdIsHFSOq/view).
+La autoridad visual es el [manual de marca v2.0](https://drive.google.com/file/d/1fWJKe_zOs7BJI-t_Fnyhu7twdIsHFSOq/view), actualizado el 8 de diciembre de 2026 con el paquete oficial suministrado por Ricky. Las muestras del manual incrustan los PDF maestros con sus trazados; la revisión 2.0 conserva el encuadre circular y completa la continuidad de los continentes bajo las cintas antes de aplicar una única máscara vectorial con separación uniforme a ambos lados, incluida la figura amarilla, a petición de Ricky. La landing utiliza los SVG oficiales de las mesas 16 (firma lateral), 23 (vertical) y 2 (isotipo), con el lienzo vacío recortado mediante `viewBox` y la misma circunferencia y encuadre del mapa. Los trazados de los continentes, los personajes, colores y letras se conservan; los originales del paquete permanecen archivados sin modificar. Los SVG a color incluyen imágenes incrustadas del original; se conserva esa composición. El icono de pestaña utiliza el isotipo y la tarjeta para compartir lleva el nuevo logo y versión de caché 7. La paleta de aplicación y las tipografías aprobadas se mantienen.
 
 ## Conversaciones y aportes
 
@@ -18,7 +18,7 @@ El formulario divide la conversación en tres etapas: propuesta, datos de contac
 
 Las solicitudes se persisten con acceso restringido en Dico. Este alcance todavía no incluye una bandeja administrativa ni notificaciones por correo; el mensaje de éxito informa que el equipo podrá contactar a la persona, sin prometer respuesta automática. El pie conserva los contactos institucionales y los créditos, e incorpora preguntas frecuentes, información de privacidad, uso del sitio y almacenamiento de la bienvenida. El enlace de privacidad abre y enfoca su documento sin borrar los datos del formulario.
 
-La firma tipográfica sigue el manual v1.5: Source Sans 3 predomina en títulos, subtítulos, textos y controles. Lora cursiva se reserva para el cierre breve de los títulos principales y la palabra «del» en el nombre del pie. El logo aprobado conserva su dibujo original.
+La firma tipográfica sigue el manual v1.6: Source Sans 3 predomina en títulos, subtítulos, textos y controles. Lora cursiva se reserva para el cierre breve de los títulos principales y la palabra «del» en el nombre del pie. El logo aprobado conserva su dibujo original.
 
 La sección Libertad y Paz atribuye la obra a Milagro Camacho C., escultora y presidenta, y reúne su intención artística, la fotografía del proceso de la maqueta y su vista posterior. El estudio 3D es una reconstrucción interpretativa a partir de estas referencias, con geometría procedural; no es un escaneo ni un levantamiento de precisión. El motor Three y el GLB se cargan automáticamente al entrar en pantalla, sin tomar el foco, y se liberan al salir de la página. Las fotografías siguen disponibles si WebGL falla.
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FUNDACION } from './contenido';
-import firmaLateral from './assets/logo-encuentro-lateral.png';
+import firmaLateral from './assets/logo-encuentro-oficial-lateral.svg';
 import DicoTenantBanner from '../../../components/dico/DicoTenantBanner';
 
 function IconoContacto({ tipo }) {
@@ -56,7 +56,7 @@ export default function FooterCiudadanos() {
       ].map(([pregunta, respuesta]) => <details key={pregunta}><summary><span>{pregunta}</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M5 12h14" /><path className="cdm-footer__mas" d="M12 5v14" /></svg></summary><p>{respuesta}</p></details>)}</div>
     </div></section>
     <div className="cdm-footer__apertura"><div className="cdm-wrap cdm-footer__cabecera">
-      <div className="cdm-footer__marca"><a href="#inicio" aria-label="Fundación Ciudadanos del Mundo, volver al inicio"><img src={firmaLateral} width="780" height="305" alt="Fundación Ciudadanos del Mundo" loading="lazy" /></a><p>Venezuela · Desde 2003</p></div>
+      <div className="cdm-footer__marca"><a href="#inicio" aria-label="Fundación Ciudadanos del Mundo, volver al inicio"><img src={firmaLateral} width="768" height="285" alt="Fundación Ciudadanos del Mundo" loading="lazy" /></a><p>Venezuela · Desde 2003</p></div>
       <div className="cdm-footer__acciones"><div className="cdm-footer__canales"><div className="cdm-footer__burbujas">
         <a href="https://wa.me/584143001727" target="_blank" rel="noopener noreferrer" aria-label="Conversar por WhatsApp"><IconoContacto tipo="whatsapp" /></a>
         {instagram ? <a href={instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram de la fundación"><IconoContacto tipo="instagram" /></a> : <button type="button" disabled aria-label="Instagram, perfil por confirmar"><IconoContacto tipo="instagram" /></button>}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import logo from './assets/logo-encuentro.png';
+import logo from './assets/logo-encuentro-oficial-vertical.svg';
 import './bienvenida.css';
 
 const CLAVE = 'cdm-bienvenida-v2';
@@ -54,7 +54,7 @@ export default function BienvenidaCiudadanos({ children }) {
         </div>)}
       </div>
       <div className="cdm-bienvenida__centro" aria-hidden="true">
-        <img src={logo} alt="" width="1120" height="1404" fetchPriority="high" />
+        <img src={logo} alt="" width="794" height="921" fetchPriority="high" />
         <span className="cdm-bienvenida__aro" />
       </div>
       <p className="cdm-bienvenida__estado" role="status" lang="es">Bienvenidos, ciudadanos del mundo</p>
