@@ -292,7 +292,7 @@
 .plantilla-ciudadanos .cdm-trayectoria__evento--inverso > figure { grid-column: 2; grid-row: 1; }
 .plantilla-ciudadanos .cdm-trayectoria__evento--inverso > .cdm-trayectoria__informacion { grid-column: 1; grid-row: 1; }
 .plantilla-ciudadanos .cdm-trayectoria__marca { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; border: 2px solid var(--cdm-teal); border-radius: 50%; background: var(--cdm-paper); transform: translate(-50%, -50%); }
-.plantilla-ciudadanos .cdm-trayectoria__evento figure img { width: 100%; height: 270px; object-fit: cover; }
+.plantilla-ciudadanos .cdm-trayectoria__evento figure img { width: 100%; height: 270px; object-fit: contain; }
 .plantilla-ciudadanos .cdm-trayectoria__evento[data-cdm-evento='rumania'] figure img { object-fit: contain; object-position: center; }
 .plantilla-ciudadanos .cdm-trayectoria__evento figcaption { margin-top: 12px; font-size: var(--cdm-small); }
 .plantilla-ciudadanos .cdm-trayectoria__evento figcaption span { display: block; margin-top: 5px; }
@@ -330,4 +330,32 @@
   .plantilla-ciudadanos .cdm-trayectoria__recorrido[data-scroll-ready] .cdm-trayectoria__burbuja { display: none; }
   .plantilla-ciudadanos .cdm-trayectoria__recorrido[data-scroll-ready] .cdm-trayectoria__evento[data-recorrido='false'] { color: var(--cdm-navy); }
   .plantilla-ciudadanos .cdm-trayectoria__recorrido[data-scroll-ready] .cdm-trayectoria__evento[data-recorrido='false'] .cdm-trayectoria__informacion, .plantilla-ciudadanos .cdm-trayectoria__recorrido[data-scroll-ready] .cdm-trayectoria__evento[data-recorrido='false'] figure img { filter: none; }
+}
+
+.plantilla-ciudadanos .cdm-origen { padding-block: clamp(64px, 7vw, 112px); }
+.plantilla-ciudadanos .cdm-origen__foto { max-width: 420px; }
+.plantilla-ciudadanos .cdm-origen__foto img { width: 100%; height: auto; }
+.plantilla-ciudadanos .cdm-origen__foto figcaption { margin-top: 12px; font-size: var(--cdm-small); }
+.plantilla-ciudadanos .cdm-origen__narraciones { display: grid; gap: 12px; margin-top: 28px; }
+.plantilla-ciudadanos .cdm-narracion { min-width: 0; margin-top: 24px; padding-block: 14px; border-top: 1px solid var(--cdm-navy); color: var(--cdm-navy); }
+.plantilla-ciudadanos .cdm-origen__narraciones .cdm-narracion { margin-top: 0; }
+.plantilla-ciudadanos .cdm-narracion__controles { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; align-items: center; }
+.plantilla-ciudadanos .cdm-narracion__play { display: grid; place-items: center; width: 48px; height: 48px; padding: 12px; border: 0; border-radius: 50%; background: var(--cdm-navy); color: var(--cdm-white); cursor: pointer; }
+.plantilla-ciudadanos .cdm-narracion__pista { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; }
+.plantilla-ciudadanos .cdm-narracion__titulo { grid-column: 1 / -1; margin: 0; font-size: 18px; font-weight: 600; }
+.plantilla-ciudadanos .cdm-narracion__pista input { width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: var(--cdm-navy); cursor: pointer; }
+.plantilla-ciudadanos .cdm-narracion__pista input:focus-visible { outline: 3px solid var(--cdm-navy); outline-offset: 3px; }
+.plantilla-ciudadanos .cdm-narracion__tiempo { font-size: var(--cdm-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plantilla-ciudadanos .cdm-narracion__aviso, .plantilla-ciudadanos .cdm-narracion__error { margin: 8px 0 0; font-size: var(--cdm-small); }
+.plantilla-ciudadanos .cdm-narracion__error { font-weight: 600; }
+.plantilla-ciudadanos .cdm-narracion__transcripcion { font-size: var(--cdm-small); }
+.plantilla-ciudadanos .cdm-narracion__transcripcion summary { width: fit-content; min-height: 44px; padding-block: 10px; cursor: pointer; }
+.plantilla-ciudadanos .cdm-narracion__transcripcion p { max-width: 70ch; margin-block: 8px 0; }
+.plantilla-ciudadanos .cdm-narracion__etiqueta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.plantilla-ciudadanos .cdm-trayectoria__evento figcaption a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; }
+.plantilla-ciudadanos .cdm-trayectoria__otro-relato { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--cdm-navy); }
+@media (max-width: 800px) {
+  .plantilla-ciudadanos .cdm-origen .cdm-editorial { gap: 32px; }
+  .plantilla-ciudadanos .cdm-origen__foto { max-width: 350px; }
+  .plantilla-ciudadanos .cdm-narracion__controles { gap: 12px; }
 }
