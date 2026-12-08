@@ -24,7 +24,7 @@ export const OG_TENANTS = {
   },
   ciudadanosdelmundo: {
     archivo: 'ciudadanosdelmundo.jpg',
-    version: 4,
+    version: 5,
     alt: 'Fundación Ciudadanos del Mundo: un mundo que se encuentra, sobre una vista de Caracas y el Ávila',
   },
 };
