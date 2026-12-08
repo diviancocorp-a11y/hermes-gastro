@@ -9,6 +9,7 @@
 //
 // Uso:
 //   NODE_ENV= node scripts/generar-og-tenants.mjs
+//   NODE_ENV= node scripts/generar-og-tenants.mjs --tenant=ciudadanosdelmundo
 //   (si falta el navegador: NODE_ENV= npx playwright install chromium)
 //
 // Mismo patron que generar-og-landing.mjs: HTML en memoria, origen falso con
@@ -140,7 +141,6 @@ const CIUDADANOS = {
     .og.plantilla-ciudadanos { display: flex; justify-content: center; background: var(--cdm-navy); }
     .og-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% center; }
     .og-velo { position: absolute; inset: 0; background: color-mix(in srgb, var(--cdm-navy) 38%, transparent); }
-    /* El fondo del panel se toma del PNG del logo (ver data-fondo-logo): trae un casi blanco propio y con blanco puro se veria el borde. */
     .og-panel { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 630px; height: 630px; padding: 28px 40px; background: var(--cdm-white); }
     .og-logo { display: block; height: 484px; width: auto; }
     .og.plantilla-ciudadanos .og-lema { color: var(--cdm-navy); font-size: 40px; line-height: 1.1; white-space: nowrap; }
@@ -152,8 +152,8 @@ const CIUDADANOS = {
     <div class="og plantilla-ciudadanos cp-root">
       <img class="og-foto" src="/plantillas/ciudadanos/assets/caracas-avila.jpg" alt="" />
       <div class="og-velo"></div>
-      <div class="og-panel" data-fondo-logo>
-        <img class="og-logo" src="/plantillas/ciudadanos/assets/logo-encuentro.png" alt="Fundación Ciudadanos del Mundo" width="1120" height="1404" />
+      <div class="og-panel">
+        <img class="og-logo" src="/plantillas/ciudadanos/assets/logo-encuentro-oficial-vertical.svg" alt="Fundación Ciudadanos del Mundo" width="794" height="921" />
         <h1 class="og-lema">Un mundo que <em>se encuentra</em></h1>
       </div>
       <p class="og-credito">Foto: Flauta, CC BY-SA 3.0, Wikimedia Commons</p>
@@ -333,10 +333,15 @@ async function iconoGsp(navegador) {
 async function main() {
   const faltantes = Object.keys(OG_TENANTS).filter((s) => !TARJETAS[s])
   if (faltantes.length) throw new Error(`Sin diseno en el script para: ${faltantes.join(', ')}`)
+  const argumentos = process.argv.slice(2)
+  if (argumentos.length > 1 || (argumentos.length && !/^--tenant=[a-z0-9-]+$/.test(argumentos[0]))) throw new Error('Uso: generar-og-tenants.mjs [--tenant=slug]')
+  const filtro = argumentos[0]?.slice('--tenant='.length)
+  if (filtro && !Object.hasOwn(TARJETAS, filtro)) throw new Error(`Tenant desconocido: ${filtro}`)
+  const slugs = filtro ? [filtro] : Object.keys(TARJETAS)
   const navegador = await chromium.launch(process.env.OG_BROWSER_CHANNEL ? { channel: process.env.OG_BROWSER_CHANNEL } : {})
   try {
-    for (const slug of Object.keys(TARJETAS)) await tarjeta(navegador, slug)
-    await iconoGsp(navegador)
+    for (const slug of slugs) await tarjeta(navegador, slug)
+    if (slugs.includes('gsptecnole')) await iconoGsp(navegador)
   } finally {
     await navegador.close()
   }

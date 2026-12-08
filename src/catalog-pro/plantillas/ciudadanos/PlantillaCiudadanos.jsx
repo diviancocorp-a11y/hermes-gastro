@@ -2,8 +2,9 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { applyTenantHead } from '../../../lib/tenantHead';
 import { lazyReload } from '../../../lib/lazyReload';
 import { FUNDACION, INTENCION, VISION } from './contenido';
-import logo from './assets/logo-encuentro.png';
-import firmaLateral from './assets/logo-encuentro-lateral.png';
+import logo from './assets/logo-encuentro-oficial-vertical.svg';
+import isotipo from './assets/logo-encuentro-oficial-isotipo.svg';
+import firmaLateral from './assets/logo-encuentro-oficial-lateral.svg';
 import proceso from './assets/milagro-camacho-maqueta.png';
 import caracas from './assets/caracas-avila.jpg';
 import margarita from './assets/margarita-playa.jpg';
@@ -72,6 +73,7 @@ export default function PlantillaCiudadanos() {
       description: 'Fundación sin fines de lucro en Venezuela desde 2003. Turismo, intercambio cultural y arte para el encuentro, la libertad y la paz.',
       logo_color: getComputedStyle(root.current).getPropertyValue('--cdm-navy').trim(),
       logo_url: logo,
+      favicon_url: isotipo,
       __slug: 'ciudadanosdelmundo',
     });
     return () => { document.title = tituloAnterior; };
@@ -116,7 +118,7 @@ export default function PlantillaCiudadanos() {
       <a className="cdm-skip" href="#cdm-contenido">Saltar al contenido</a>
       <header className="cdm-header" ref={header}>
         <a className="cdm-logo" href="#inicio" aria-label={`${FUNDACION.nombre}, inicio`} onClick={() => setMenu(false)}>
-          <img src={firmaLateral} alt="Fundación Ciudadanos del Mundo" width="780" height="305" />
+          <img src={firmaLateral} alt="Fundación Ciudadanos del Mundo" width="768" height="285" />
         </a>
         <button type="button" className="cdm-menu" aria-expanded={menu} aria-controls="cdm-nav" ref={menuBtn} onClick={() => setMenu((anterior) => !anterior)}>
           {menu ? 'Cerrar' : 'Menú'}

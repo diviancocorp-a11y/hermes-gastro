@@ -32,3 +32,9 @@ Ver Lora-OFL.txt y SourceSans3-OFL.txt en esta carpeta.
 archivo-encuentro-rumania.png: recorte de prensa del archivo de Milagro Camacho, facilitado por Ricky. El pie identifica a Milagro junto al embajador de Rumania; fecha, medio y nombre del diplomático no confirmados en el recorte.
 
 public/brand/og/ciudadanosdelmundo.jpg: tarjeta de vista previa (scripts/generar-og-tenants.mjs). Usa caracas-avila.jpg, asi que es una adaptacion y la tarjeta queda bajo la licencia CC BY-SA 3.0 (compartir igual: quien la reutilice debe mantener esa misma licencia y el credito). Lleva el credito de Flauta (autor) dentro de la imagen; no se debe quitar.
+
+Logos oficiales suministrados por Ricky en el archivo de identidad de la fundación (8/dic/2026):
+- logo-encuentro-oficial-lateral.svg: Mesa de trabajo 1 copia 16.svg, viewBox 117 358 768 285.
+- logo-encuentro-oficial-vertical.svg: Mesa de trabajo 1 copia 23.svg, viewBox 104 40 794 921.
+- logo-encuentro-oficial-isotipo.svg: Mesa de trabajo 1 copia 2.svg, viewBox 130 130 741 742.
+Se recorta únicamente el viewBox con margen conservador según los límites alfa del PNG 1x oficial. Se preservan íntegros los trazados, colores, letras delineadas y las imágenes PNG incrustadas visibles del original. Estos SVG de color son híbridos; no se presentan como vectores puros. No contienen recursos remotos ni se redibuja la identidad.
