@@ -1,6 +1,20 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import _TrayectoriaCiudadanos from '../catalog-pro/plantillas/ciudadanos/TrayectoriaCiudadanos';
+
+vi.mock('../catalog-pro/plantillas/ciudadanos/narracionesViajesCiudadanos', () => ({
+  NARRACIONES_VIAJES: Object.fromEntries(['china', 'tailandia', 'singapur', 'indonesia', 'malasia', 'paris', 'estambul', 'egipto', 'israel'].map((id) => [id, { id: `viaje-${id}`, titulo: 'Escuchar este viaje', src: `/viaje-${id}.mp3`, transcripcion: `Relato autorizado de ${id}`, duracion: 35 }])),
+}));
+
+beforeEach(() => {
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(function () {
+    Object.defineProperty(this, 'paused', { configurable: true, value: false });
+    fireEvent.play(this); return Promise.resolve();
+  });
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(function () {
+    Object.defineProperty(this, 'paused', { configurable: true, value: true }); fireEvent.pause(this);
+  });
+});
 
 const FUENTE_CHINA = 'https://www.facebook.com/permalink.php?story_fbid=pfbid0YagW8sizseAAmw1Gq9L5LedxxtjNUy917HnHGQ5KtetTpcrJqyrYSwPjZYdpvyQAl&id=100063579787226';
 
@@ -77,6 +91,38 @@ describe('cartas de trayectoria de Ciudadanos del Mundo', () => {
     expect(screen.getByText(/Los viajes que comparten mes se agrupan sin afirmar cuál ocurrió primero/)).toBeInTheDocument();
     expect(container.querySelector('[data-cdm-evento="paris"] time')).toHaveAttribute('datetime', '2010');
     expect(container.querySelector('[data-cdm-evento="israel"] img')).toHaveAttribute('alt', 'Una viajera en una parada del itinerario del álbum de Tierra Santa.');
+  });
+
+  it.each(['Cerrar historia', 'Escape'])('detiene la narración al cerrar con %s y la reinicia al volver', async (modo) => {
+    const { abrir, historia } = abrirHistoria('China, un viaje compartido');
+    const audio = historia.querySelector('audio');
+    expect(audio).toHaveAttribute('preload', 'none');
+    expect(audio).not.toHaveAttribute('autoplay');
+    expect(audio.play).not.toHaveBeenCalled();
+    fireEvent.click(within(historia).getByRole('button', { name: 'Reproducir Escuchar este viaje' }));
+    await within(historia).findByRole('button', { name: 'Pausar Escuchar este viaje' });
+    fireEvent.change(within(historia).getByRole('slider'), { target: { value: '12' } });
+    expect(audio.currentTime).toBe(12);
+    if (modo === 'Escape') fireEvent(historia, new Event('cancel', { cancelable: true }));
+    else fireEvent.click(within(historia).getByRole('button', { name: modo }));
+    expect(audio.paused).toBe(true); expect(audio).not.toBeInTheDocument(); expect(abrir).toHaveFocus();
+    fireEvent.click(abrir);
+    const nuevo = screen.getByRole('dialog').querySelector('audio');
+    expect(nuevo).not.toBe(audio); expect(nuevo.currentTime).toBe(0); expect(nuevo.paused).toBe(true);
+  });
+
+  it('comparte exclusividad con la narración de la página y no añade audio a Rumania', async () => {
+    const { historia } = abrirHistoria('Indonesia');
+    const exterior = document.querySelector('.cdm-editorial audio');
+    fireEvent.play(exterior);
+    fireEvent.click(within(historia).getByRole('button', { name: 'Reproducir Escuchar este viaje' }));
+    await within(historia).findByRole('button', { name: 'Pausar Escuchar este viaje' });
+    expect(exterior.paused).toBe(true);
+    const viaje = historia.querySelector('audio');
+    fireEvent.play(exterior); expect(viaje.paused).toBe(true);
+    fireEvent.click(within(historia).getByRole('button', { name: 'Cerrar historia' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Leer la historia de Un encuentro con Rumania' }));
+    expect(screen.getByRole('dialog').querySelector('audio')).toBeNull();
   });
 
   it('ofrece el recorte completo de Rumania en una carta de archivo sin fecha confirmada', () => {
