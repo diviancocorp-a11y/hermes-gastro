@@ -90,3 +90,5 @@ Foto https://www.facebook.com/photo/?fbid=107002316057223&set=a.107002126057242
 Álbum https://www.facebook.com/media/set/?set=a.107002126057242&type=3
 
 Las cartas de Indonesia y Tierra Santa adaptan las leyendas originales de las fotografías. Singapur, Malasia y París usan descripciones editoriales del archivo sin atribuirles testimonios personales. La parada del Sinaí corresponde al itinerario del álbum de Tierra Santa; no se sitúa geográficamente dentro de Israel. Las fechas compartidas de mes no documentan el orden de las etapas.
+
+Narraciones de viajes (9 pistas): narracion-viaje-{china,tailandia,singapur,indonesia,malasia,paris,estambul,egipto,israel}.mp3. Generadas con ElevenLabs y la voz autorizada de Milagro Camacho. Recreaciones editoriales contemporáneas basadas en las fotografías y leyendas citadas para cada viaje, no grabaciones históricas ni testimonios nuevos. Los guiones y las duraciones están en narracionesViajesCiudadanos.js. China corresponde al archivo de 2007 y no reproduce el relato independiente de Rosa de 2008. No se ha generado una narración del archivo de Rumania.

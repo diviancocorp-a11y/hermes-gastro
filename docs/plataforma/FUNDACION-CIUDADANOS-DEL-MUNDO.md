@@ -54,3 +54,9 @@ Cuatro narraciones contemporáneas recrean el origen, el nombre, la amistad entr
 La cronología incorpora Singapur, Indonesia y Malasia (septiembre de 2009), París (primavera de 2010) e Israel / Tierra Santa (septiembre de 2010), con cinco fotografías originales recuperadas de los álbumes públicos de Facebook. Las fechas de publicación de las imágenes se distinguen de las fechas del viaje. Los viajes que comparten mes no implican una secuencia de etapas confirmada.
 
 Indonesia adapta la leyenda de Milagro sobre su visita con Tulio a Borobudur; Tierra Santa recoge la reflexión sobre diversidad religiosa del texto que acompaña una parada del itinerario en el Sinaí. Las otras tres cartas describen el archivo sin fabricar vivencias ni diálogos. Las fuentes exactas quedan en CREDITOS.txt y en los enlaces de cada hito. Se conserva la misma presentación, la burbuja de scroll y las cartas accesibles.
+
+## Escuchar los viajes
+
+Las nueve cartas de viajes incluyen una narración editorial breve con la voz autorizada de Milagro, de aproximadamente 28 a 30 segundos. Reutilizan NarracionCiudadanos con reproducción voluntaria, transcripción, controles por teclado y exclusividad entre todos los audios de la landing. Se montan al abrir cada carta con preload none, se detienen al cerrar y vuelven al inicio al abrir de nuevo. NARRACIONES_VIAJES contiene archivos estáticos y guiones; no se utilizan credenciales ni enlaces temporales de ElevenLabs en el cliente.
+
+Son adaptaciones narradas del archivo, no lecturas literales de las cartas ni declaraciones históricas nuevas. La de China acompaña el archivo de 2007; el relato de Rosa de 2008 permanece separado. Rumania continúa como recorte sin narración de viaje.
