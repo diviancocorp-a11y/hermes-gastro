@@ -99,6 +99,15 @@ ahi: `CLAUDE.md` (este), `AGENTS.md` (el mismo, para Codex) y `README.md`.
   system entero
 - **Backend:** Supabase `wwwzdgprsooyjgkuyoav` — Postgres + Auth + Edge
   Functions Deno + Storage. Es free tier y **se auto-pausa por inactividad**
+- **Archivos de tenants (desde 24/dic/2026): Cloudflare R2**, bucket
+  `dico-media`, publico en `dico-media.grupodivianco.com`. Se sube SOLO por el
+  worker `dico-upload` (`platform/workers/dico-upload`, en
+  `dico-upload.grupodivianco.com`): valida token y membresia, 1 MB por imagen,
+  5 MB por audio. `src/services/platformStorage.js` comprime las fotos antes
+  (WebP, 1600 px, ~500 KB). Motivo: la salida de datos de imagenes publicas en
+  Supabase free bloqueo el proyecto (9/dic). **No volver a subir imagenes
+  publicas a Supabase Storage**; ahi quedan solo los buckets privados
+  (`staff-legajo`, `cash-evidence`) y el viejo `tenant-images` sin uso
 - **Hosting:** Vercel `hermes-platform` (nombre viejo; renombrarlo rompe
   deploys a cambio de nada y no lo ve ningun cliente). Publica solo en cada
   push a `main`, por integracion de GitHub
