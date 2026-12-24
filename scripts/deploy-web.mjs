@@ -29,11 +29,21 @@ export function vercelCommand() {
   return { command: npx, prefix: ['--yes', `vercel@${VERCEL_CLI_VERSION}`] };
 }
 
+/** Una direccion que no existe responde HTTP 404 con public/404.html, no el shell de la app. */
+export async function comprobar404({ url = 'https://divianco.app/no-existe-123', pedir = fetch } = {}) {
+  const res = await pedir(url);
+  const html = await res.text();
+  if (res.status !== 404 || !html.includes('Parece que te perdiste')) {
+    throw new ReleaseError(`Publicado, pero ${url} responde ${res.status} y no la 404. Revisar rewrites en vercel.json.`);
+  }
+}
+
 export async function deployWeb({
   run = defaultRun,
   cwd = REPO,
   buildOnly = true,
   log = console.log,
+  comprobar = comprobar404,
 } = {}) {
   const pasos = [];
   const { command, prefix } = vercelCommand();
@@ -105,7 +115,8 @@ export async function deployWeb({
   log('→ 10/11 vercel deploy --prebuilt --prod...');
   const dep = vercel(['deploy', '--prebuilt', '--prod', '--yes', `--scope=${VERCEL_SCOPE}`]);
   if (dep.status !== 0) throw new ReleaseError(`vercel deploy fallo (exit ${dep.status}).`);
-  log('→ 11/11 publicado.');
+  log('→ 11/11 publicado; una ruta inventada tiene que dar 404...');
+  await comprobar();
 
   return { deployed: true, sha, buildId: corto, sentryRelease: sentryRelease(corto), outDir, pasos };
 }

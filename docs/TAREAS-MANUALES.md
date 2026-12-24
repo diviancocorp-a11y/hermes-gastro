@@ -104,10 +104,11 @@ Los tres negocios se recrearon en el edificio con los 64 productos del export
 
 - [ ] **Iconos PWA** para la-nona-pato y mala-miga (solo cochi tiene set completo).
   Patron: `public/clients/<slug>/` con icon-192.png, icon-512.png, favicon.
-- [ ] **GIF del 404 (cavernicola)**: es un hotlink a Dribbble (obra de un tercero).
-  Puede caerse y es legalmente gris para un SaaS comercial. Hay fallback automatico
-  a emoji si no carga, pero antes de vender conviene reemplazarlo por un asset
-  propio o con licencia (ej: LottieFiles / IconScout).
+- [ ] **GIF del 404 (cavernicola)**: desde el 24/dic/2026 sale de cdn.21st.dev y no
+  de Dribbble, por decision de Ricky, pero es el mismo archivo (obra de un
+  tercero, sin licencia confirmada). Si no carga, queda solo el texto. Antes de
+  vender conviene reemplazarlo por un asset propio o con licencia, en
+  `public/404.html` y `src/pages/NotFound.jsx`.
 - [x] ~~**Sentry sourcemaps**~~ — HECHO 12/jun (vars en Vercel ×3 con token
   Sensitive, stack traces legibles verificados, MCP conectado, Session Replay
   solo-en-error + tags de contexto activos).

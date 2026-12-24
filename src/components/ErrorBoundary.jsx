@@ -21,8 +21,7 @@ export default class ErrorBoundary extends Component {
 
   render() {
     if (this.state.hasError) {
-      // Mismo lenguaje visual que la 404 (src/pages/NotFound.jsx): titulo
-      // gigante translucido + ilustracion + CTA con tokens del tenant.
+      // Titulo gigante translucido + ilustracion + CTA con tokens del tenant.
       return (
         <div style={{
           display: "flex", flexDirection: "column", alignItems: "center",

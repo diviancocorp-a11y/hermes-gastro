@@ -1,111 +1,48 @@
 // src/pages/NotFound.jsx
-// 404 catch-all con la animacion del cavernicola (patron clasico de Dribbble,
-// shot 2083086) sobre nuestro stack: CSS plano con tokens del tenant.
+// La misma 404 que public/404.html, para las rutas que el router descarta sin
+// recargar o que solo existen en otro host (/terminos en un tenant).
+// Basada en "Page Not Found" de @minhxthanh (21st.dev), licencia MIT.
 //
-// ATENCION: el GIF es un hotlink a Dribbble (obra de tercero). Riesgos:
-// puede caerse y es legalmente gris para un producto comercial. Si no carga,
-// cae automatico al fallback con emoji (onError). Pendiente en
-// docs/TAREAS-MANUALES.md: reemplazar por un asset propio.
+// ATENCION: el GIF no es parte del codigo MIT. Es obra de un tercero (el mismo
+// archivo del shot 2083086 de Dribbble) servida desde cdn.21st.dev; Ricky lo
+// aprobo el 24/dic/2026. Si no carga, la pagina queda solo con texto.
 import { useState } from "react";
-import { Link } from "react-router-dom";
 
-const CAVEMAN_GIF = "https://cdn.dribbble.com/users/285475/screenshots/2083086/dribbble_1.gif";
+const CAVEMAN_GIF = "https://cdn.21st.dev/assets/mirror/35/354f63f88b57aceea4536df0c0cff0c3592aa46fe887ff910751fefc12f3e76c.gif";
+
+const CSS = `
+.nf{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:24px 16px;box-sizing:border-box;text-align:center;background:#fff;color:#000;font-family:Georgia,"Times New Roman",serif}
+.nf-box{position:relative;width:100%;max-width:760px}
+.nf-gif{position:relative;height:250px}
+.nf-gif img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.nf h1{position:relative;margin:0;padding-top:24px;font:400 60px/1 Georgia,"Times New Roman",serif;color:#000}
+.nf-txt{position:relative;margin-top:-50px}
+.nf h2{margin:0 0 16px;font:700 24px/1.2 Georgia,"Times New Roman",serif;color:#000}
+.nf p{margin:0 0 24px;font-size:17px}
+.nf-btn{display:inline-block;margin:20px 0;padding:11px 22px;border-radius:6px;background:#16a34a;color:#fff;text-decoration:none;font:600 15px system-ui,-apple-system,"Segoe UI",sans-serif}
+.nf-btn:hover{background:#15803d}
+.nf-btn:focus-visible{outline:3px solid #000;outline-offset:3px}
+.nf--sin-gif .nf-gif{height:auto}
+.nf--sin-gif .nf-txt{margin-top:20px}
+@media(min-width:640px){.nf-gif{height:350px}.nf h1{font-size:72px;padding-top:32px}.nf h2{font-size:30px}}
+@media(min-width:768px){.nf-gif{height:400px}.nf h1{font-size:96px}}
+`;
 
 export default function NotFound() {
-  const [gifFailed, setGifFailed] = useState(false);
+  const [sinGif, setSinGif] = useState(false);
 
   return (
-    <section className="cp-root" style={{
-      minHeight: "100vh",
-      display: "flex", alignItems: "center", justifyContent: "center",
-      background: "var(--bg, #FFF8F0)", color: "var(--tx, #2D1B0E)",
-      padding: 24, textAlign: "center",
-    }}>
-      <style>{`
-        @keyframes nf-float {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-12px); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .nf-illu { animation: none !important; }
-        }
-      `}</style>
-
-      <div style={{ width: "100%", maxWidth: 560 }}>
-        {!gifFailed ? (
-          <div style={{ position: "relative" }}>
-            {/* Tarjeta blanca: el GIF tiene fondo blanco propio — asi queda
-                intencional tambien en los temas oscuros (noche/carbon) */}
-            <div style={{
-              background: "#fff", borderRadius: 18, overflow: "hidden",
-              boxShadow: "0 6px 24px rgba(0,0,0,0.10)",
-            }}>
-              <h1 style={{
-                fontSize: "clamp(56px, 14vw, 84px)", fontWeight: 800,
-                lineHeight: 1, margin: 0, paddingTop: 18,
-                fontFamily: "var(--font-heading, 'DM Sans', sans-serif)",
-                color: "#2D1B0E", letterSpacing: "-0.03em", userSelect: "none",
-              }}>
-                404
-              </h1>
-              <img
-                src={CAVEMAN_GIF}
-                alt="Cavernícola buscando la página perdida"
-                onError={() => setGifFailed(true)}
-                style={{
-                  display: "block", width: "100%",
-                  height: "clamp(220px, 45vw, 320px)",
-                  objectFit: "contain", marginTop: -10,
-                }}
-              />
-            </div>
-          </div>
-        ) : (
-          /* Fallback si Dribbble no responde: numero gigante + emoji flotante */
-          <div style={{ position: "relative", marginBottom: 8 }}>
-            <h1 aria-hidden="true" style={{
-              fontSize: "clamp(96px, 28vw, 160px)",
-              fontWeight: 800, lineHeight: 1, margin: 0,
-              fontFamily: "var(--font-heading, 'DM Sans', sans-serif)",
-              color: "var(--ac, #C45D3E)", opacity: 0.18,
-              letterSpacing: "-0.04em", userSelect: "none",
-            }}>
-              404
-            </h1>
-            <div className="nf-illu" style={{
-              position: "absolute", inset: 0,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: "clamp(48px, 14vw, 84px)",
-              animation: "nf-float 3.5s ease-in-out infinite",
-            }}>
-              <span role="img" aria-label="Plato vacío con lupa">🍽️🔍</span>
-            </div>
-          </div>
-        )}
-
-        <div style={{ marginTop: gifFailed ? 0 : 22 }}>
-          <h2 style={{
-            fontSize: 24, fontWeight: 800, margin: "0 0 10px",
-            fontFamily: "var(--font-heading, inherit)",
-          }}>
-            Parece que te perdiste
-          </h2>
-          <p style={{
-            fontSize: 14.5, color: "var(--t2, #6b5d4f)",
-            margin: "0 auto 26px", maxWidth: 320, lineHeight: 1.55,
-          }}>
-            La página que buscás no existe o el enlace venció.
-            Pero la comida sigue estando donde siempre.
-          </p>
-          <Link to="/" style={{
-            display: "inline-block",
-            padding: "13px 32px", borderRadius: 999,
-            background: "var(--ac, #C45D3E)", color: "#fff",
-            textDecoration: "none", fontWeight: 700, fontSize: 15,
-            boxShadow: "0 4px 14px rgba(0,0,0,0.18)",
-          }}>
-            Volver al catálogo
-          </Link>
+    <section className={sinGif ? "nf nf--sin-gif" : "nf"}>
+      <style>{CSS}</style>
+      <div className="nf-box">
+        <div className="nf-gif">
+          {!sinGif && <img src={CAVEMAN_GIF} alt="" onError={() => setSinGif(true)} />}
+          <h1>404</h1>
+        </div>
+        <div className="nf-txt">
+          <h2>Parece que te perdiste</h2>
+          <p>La página que buscas no está disponible.</p>
+          <a className="nf-btn" href="/">Volver al inicio</a>
         </div>
       </div>
     </section>
