@@ -81,8 +81,6 @@ export async function verifyReceipt(id) {
   return !error;
 }
 
-export function getReceiptUrl(receiptPath) {
-  if (!receiptPath) return null;
-  const { data } = supabase.storage.from('receipts').getPublicUrl(receiptPath);
-  return data?.publicUrl || null;
-}
+// getReceiptUrl se fue con 0165: el comprobante del cliente vive en R2
+// privado y no tiene URL publica. El panel usa verComprobante
+// (services/comprobantes.js).

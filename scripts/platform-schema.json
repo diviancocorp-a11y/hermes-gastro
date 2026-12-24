@@ -1,7 +1,7 @@
 {
   "_comment": "Snapshot del schema del EDIFICIO; datos obtenidos de schema_snapshot() via MCP. Regenerar con npm run schema:sync.",
   "_refreshed_at": "2026-12-06",
-  "_migrations_through": "0164",
+  "_migrations_through": "0165",
   "tables": {
     "addresses": [
       "id",
@@ -494,7 +494,8 @@
       "cancel_reason",
       "cancelled_by_name",
       "cancelled_by_email",
-      "cancelled_by_role"
+      "cancelled_by_role",
+      "receipt_key"
     ],
     "organizations": [
       "id",

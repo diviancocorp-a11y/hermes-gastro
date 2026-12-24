@@ -254,6 +254,7 @@ export function desenvolver(crudo) {
 export const DEFINER_APROBADAS = {
   // ── validan pertenencia al negocio ──
   bajar_pedido_a_cocina: { tipo: 'se_cuida', porque: 'raise si p_tenant_id no es del usuario' },
+  reservar_comprobante: { tipo: 'se_cuida', porque: 'invitado del checkout: solo pedidos de transferencia/MP de menos de 2 h y sin comprobante; una vez por pedido (0165)' },
   cerrar_ticket_de_cocina: { tipo: 'se_cuida', porque: 'raise si p_tenant_id no es del usuario' },
   marcar_comanda_impresa: { tipo: 'se_cuida', porque: 'raise si p_tenant_id no es del usuario' },
   marcar_plato: { tipo: 'se_cuida', porque: 'raise si p_tenant_id no es del usuario' },

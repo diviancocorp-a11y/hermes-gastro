@@ -68,3 +68,49 @@ describe('dico-upload', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 });
+
+describe('dico-upload /comprobante', () => {
+  const ORDER = '33333333-3333-3333-3333-333333333333';
+  let reserva;
+  beforeEach(() => {
+    reserva = `${TENANT}/${ORDER}-1.jpg`;
+    env.COMPROBANTES = { put: vi.fn(async () => ({})), get: vi.fn(async () => ({ body: 'x', httpMetadata: { contentType: 'image/jpeg' } })) };
+    vi.stubGlobal('fetch', vi.fn(async (url) => {
+      const u = String(url);
+      if (u.includes('/rpc/reservar_comprobante')) return new Response(JSON.stringify(reserva), { status: 200 });
+      if (u.includes('/auth/v1/user')) return new Response(JSON.stringify({ id: USER }), { status: 200 });
+      if (u.includes('/rest/v1/orders')) return new Response(JSON.stringify(miembro ? [{ receipt_key: reserva }] : []), { status: 200 });
+      return new Response('?', { status: 404 });
+    }));
+  });
+  const subir = (body = JPG, tipo = 'image/jpeg') => worker.fetch(new Request(`https://up.test/comprobante?order=${ORDER}`, { method: 'POST', headers: { 'Content-Type': tipo }, body }), env);
+  const ver = (token = 'tok') => worker.fetch(new Request(`https://up.test/comprobante?order=${ORDER}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} }), env);
+
+  it('el invitado sube su comprobante donde dice la base, en el bucket privado', async () => {
+    const r = await subir();
+    expect(r.status).toBe(200);
+    expect(env.COMPROBANTES.put).toHaveBeenCalledWith(reserva, expect.any(Uint8Array), expect.anything());
+    expect(env.MEDIA.put).not.toHaveBeenCalled();
+  });
+
+  it('si la base dice que no corresponde (viejo, efectivo, ya tiene), 409 y no se guarda', async () => {
+    reserva = null;
+    expect((await subir()).status).toBe(409);
+    expect(env.COMPROBANTES.put).not.toHaveBeenCalled();
+  });
+
+  it('acepta PDF de verdad y rechaza lo disfrazado', async () => {
+    expect((await subir(new TextEncoder().encode('%PDF-1.7 x'), 'application/pdf')).status).toBe(200);
+    expect((await subir(new TextEncoder().encode('hola'), 'application/pdf')).status).toBe(415);
+  });
+
+  it('verlo pide sesion y ser del negocio', async () => {
+    expect((await ver(null)).status).toBe(401);
+    miembro = false;
+    expect((await ver()).status).toBe(404);
+    miembro = true;
+    const r = await ver();
+    expect(r.status).toBe(200);
+    expect(r.headers.get('Cache-Control')).toBe('private, no-store');
+  });
+});

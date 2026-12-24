@@ -14,7 +14,7 @@ vi.mock('../lib/supabase', () => ({
 
 import {
   fetchOrders, fetchActiveOrders, fetchOrderHistory,
-  updateOrderStatus, verifyReceipt, getReceiptUrl,
+  updateOrderStatus, verifyReceipt,
 } from '@dico/core/services/orders';
 
 import { chain } from './_chain.js';
@@ -94,20 +94,5 @@ describe('verifyReceipt', () => {
   it('returns true on success', async () => {
     mockFrom.mockReturnValue(chain({ data: null, error: null }));
     expect(await verifyReceipt('o1')).toBe(true);
-  });
-});
-
-describe('getReceiptUrl', () => {
-  it('returns public URL for valid path', () => {
-    mockStorageFrom.mockReturnValue({
-      getPublicUrl: vi.fn(() => ({ data: { publicUrl: 'https://storage.com/receipts/file.jpg' } })),
-    });
-    expect(getReceiptUrl('file.jpg')).toBe('https://storage.com/receipts/file.jpg');
-    expect(mockStorageFrom).toHaveBeenCalledWith('receipts');
-  });
-
-  it('returns null for empty path', () => {
-    expect(getReceiptUrl(null)).toBeNull();
-    expect(getReceiptUrl('')).toBeNull();
   });
 });

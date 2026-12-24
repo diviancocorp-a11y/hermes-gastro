@@ -56,6 +56,7 @@ import useFeature from "../hooks/useFeature";
 import { MonedaCatalogoProvider, useMoneda } from "../catalog-pro/MonedaCatalogo";
 import { redondearMoneda } from "../lib/moneda";
 import { evaluarCupon, mensajeCupon } from "../lib/cupones";
+import { subirComprobantePedido } from "../services/comprobantes";
 
 const PlantillaCiudadanos = lazyReload(() => import("../catalog-pro/plantillas/ciudadanos/PlantillaCiudadanos"));
 const PlantillaCdm = lazyReload(() => import("../catalog-pro/plantillas/cdm/PlantillaCdm"));
@@ -788,10 +789,9 @@ function CatalogContenido({ onSettings }) {
       // Si pagó con transferencia/MP y subió comprobante, subirlo al storage + notificar
       if (receiptFile && result.orderId && isDigital) {
         try {
-          const ext = receiptFile.name.split(".").pop() || "jpg";
-          const path = `receipts/${result.orderId}.${ext}`;
-          await supabase.storage.from("receipts").upload(path, receiptFile, { upsert: true });
-          await supabase.from("orders").update({ receipt_url: path }).eq("id", result.orderId);
+          // R2 privado via worker (0165). Antes iba a un bucket que no existe.
+          const subido = await subirComprobantePedido(result.orderId, receiptFile);
+          if (subido !== true) console.warn("Comprobante no subido:", subido);
           // Notificar al grupo admin via webhook
           try {
             const webhookUrl = import.meta.env.VITE_CUSTOMER_WEBHOOK;
