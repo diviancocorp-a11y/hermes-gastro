@@ -104,6 +104,12 @@ ahi: `CLAUDE.md` (este), `AGENTS.md` (el mismo, para Codex) y `README.md`.
   push a `main`, por integracion de GitHub
 - **Dominio:** `divianco.app` + wildcard `*.divianco.app` en Cloudflare. El
   registro `A *` va en DNS only (nube gris): el plan free no proxea wildcards
+- **Landing (desde 24/dic/2026):** `dico.grupodivianco.com` (zona
+  grupodivianco.com en Cloudflare, mismo proyecto Vercel). Ahi se sirven solo
+  `/` (plataforma.html) y los legales; cualquier otra ruta redirige a
+  `divianco.app`. La raiz de `divianco.app` redirige a la landing con 307
+  (temporal, para poder darle otro uso). App, login, registro, diagnostico y
+  tenants siguen en `divianco.app`. `LANDING_HOSTS` en `src/lib/tenantHost.js`
 - **Correo:** Resend, dominio `send.divianco.app`, SMTP en Supabase Auth
 - **Errores prod:** Sentry. El release se arma en UN solo lugar,
   `src/lib/release.js`, formato `dico@<BUILD_ID>`

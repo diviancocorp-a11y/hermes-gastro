@@ -5,4 +5,4 @@ Disallow: /consola
 Disallow: /bienvenido
 Disallow: /api/
 
-Sitemap: https://divianco.app/sitemap.xml
+Sitemap: https://dico.grupodivianco.com/sitemap.xml

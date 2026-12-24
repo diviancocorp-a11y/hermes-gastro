@@ -4,7 +4,7 @@ import { CONTACTO, EMPRESA } from "./contenido";
 import { Foto } from "./GspPartes";
 import { soloDigitos, urlWhatsapp } from "./gspContactoUtil";
 
-const DICO_URL = "https://divianco.app";
+const DICO_URL = "https://dico.grupodivianco.com";
 const EXTERNO = { target: "_blank", rel: "noopener noreferrer" };
 
 export default function GspFooter({ enIntro, numero, secciones, enlaceNav, ficha }) {

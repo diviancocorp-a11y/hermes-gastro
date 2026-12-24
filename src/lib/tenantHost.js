@@ -8,7 +8,8 @@
 //   1. <slug>.divianco.app  -> subdominio de plataforma. Se parsea aca mismo,
 //      sin round-trip a la DB: pasa en CADA carga y no puede costar latencia
 //      antes del primer paint.
-//   2. divianco.app (o www) -> raiz. No hay tenant: es la landing + signup.
+//   2. divianco.app (o www) -> raiz. No hay tenant: signup, login, consola.
+//      La landing vive en dico.grupodivianco.com (LANDING_HOSTS), tambien raiz.
 //   3. micomercio.com.ar    -> dominio propio del cliente. No se puede deducir
 //      del host, hay que preguntarle a la DB (RPC get_tenant_by_host, 0014).
 //
@@ -19,6 +20,13 @@
 // Dominios raiz de la plataforma. Un host que termina en alguno de estos y
 // tiene UNA etiqueta adelante es un subdominio de tenant.
 export const PLATFORM_ROOTS = ['divianco.app'];
+
+// Donde vive la landing de Dico desde el 24/dic/2026. La app y los tenants
+// siguen en divianco.app; la raiz de divianco.app redirige aca (vercel.json).
+// Clasifica como raiz: en este host solo se sirven la landing ("/") y los
+// textos legales; cualquier otra ruta la redirige Vercel a divianco.app.
+export const LANDING_HOSTS = ['dico.grupodivianco.com'];
+export const LANDING_URL = `https://${LANDING_HOSTS[0]}/`;
 
 // Subdominios que nunca son un tenant aunque matcheen la forma.
 //
@@ -65,6 +73,7 @@ export function normalizeHost(host) {
 export function classifyHost(host) {
   const h = normalizeHost(host);
   if (!h) return { kind: 'unknown', slug: null };
+  if (LANDING_HOSTS.includes(h)) return { kind: 'root', slug: null };
 
   for (const root of PLATFORM_ROOTS) {
     if (h === root) return { kind: 'root', slug: null };

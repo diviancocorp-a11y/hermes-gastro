@@ -9,7 +9,7 @@
       "has": [
         {
           "type": "host",
-          "value": "divianco.app"
+          "value": "dico.grupodivianco.com"
         }
       ],
       "destination": "/plataforma.html"
@@ -107,9 +107,21 @@
   "redirects": [
     {
       "source": "/",
+      "has": [{ "type": "host", "value": "divianco.app" }],
+      "destination": "https://dico.grupodivianco.com/",
+      "permanent": false
+    },
+    {
+      "source": "/",
       "has": [{ "type": "host", "value": "www.divianco.app" }],
-      "destination": "https://divianco.app/",
-      "permanent": true
+      "destination": "https://dico.grupodivianco.com/",
+      "permanent": false
+    },
+    {
+      "source": "/((?!api/|_vercel/|terminos|privacidad)[^.]+)",
+      "has": [{ "type": "host", "value": "dico.grupodivianco.com" }],
+      "destination": "https://divianco.app/$1",
+      "permanent": false
     },
     {
       "source": "/:path*",
@@ -130,7 +142,7 @@
           "value": "divianco.app"
         }
       ],
-      "destination": "/",
+      "destination": "https://dico.grupodivianco.com/",
       "permanent": true
     }
   ]

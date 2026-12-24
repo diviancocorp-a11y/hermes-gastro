@@ -11,7 +11,7 @@
 // reporte que siempre esta en rojo se deja de leer — el opuesto de un health
 // check. Ahora mira lo que esta VIVO:
 //
-//   1. Landing divianco.app
+//   1. Landing dico.grupodivianco.com
 //   2. Por tenant: catalogo por subdominio (HTTP) + RPC get_catalog (valida
 //      DB + RLS + que haya productos). El ping ademas cuenta como actividad:
 //      ayuda a que el free tier no auto-pause el proyecto.
@@ -60,7 +60,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const PLATFORM_URL = 'https://wwwzdgprsooyjgkuyoav.supabase.co';
 const PLATFORM_ANON = 'sb_publishable_8gMlo42jYdK8epcD-Zr9TQ_eKmY2nW-';
 
-const LANDING = 'https://divianco.app';
+const LANDING = 'https://dico.grupodivianco.com';
 
 // Los negocios salen de la base (tenants-vivos.mjs): un cliente nuevo entra
 // solo el dia que se activa. Antes salian de SMOKE_TENANTS, y el 16/oct esa
@@ -94,7 +94,7 @@ async function main() {
 
   /* ── 1. Landing ──────────────────────────────────────── */
   const landing = await httpCheck(LANDING);
-  if (landing !== '✓') problemas.push(`Landing divianco.app: ${landing}`);
+  if (landing !== '✓') problemas.push(`Landing dico.grupodivianco.com: ${landing}`);
 
   /* ── 2. Tenants: subdominio + catalogo por RPC ───────── */
   const lista = await tenantsAMirar();
