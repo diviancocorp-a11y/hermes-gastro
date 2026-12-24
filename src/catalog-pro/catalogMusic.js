@@ -32,7 +32,9 @@ function el() {
   if (!audio) {
     audio = new Audio(src);
     audio.loop = true;
-    audio.preload = "auto";
+    // "none": la cancion (4-5 MB) baja recien cuando play() arranca de verdad.
+    // Con "auto" la bajaba toda cada visita, aunque nadie la escuchara.
+    audio.preload = "none";
     audio.volume = 0;
   }
   return audio;
