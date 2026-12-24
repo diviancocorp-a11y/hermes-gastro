@@ -103,7 +103,7 @@ ahi: `CLAUDE.md` (este), `AGENTS.md` (el mismo, para Codex) y `README.md`.
   `dico-media`, publico en `dico-media.grupodivianco.com`. Se sube SOLO por el
   worker `dico-upload` (`platform/workers/dico-upload`, en
   `dico-upload.grupodivianco.com`): valida token y membresia, 1 MB por imagen,
-  5 MB por audio. `src/services/platformStorage.js` comprime las fotos antes
+  3 MB por audio. `src/services/platformStorage.js` comprime las fotos antes
   (WebP, 1600 px, ~500 KB). Motivo: la salida de datos de imagenes publicas en
   Supabase free bloqueo el proyecto (9/dic). **No volver a subir imagenes
   publicas a Supabase Storage**; ahi quedan solo los buckets privados

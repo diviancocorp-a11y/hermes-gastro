@@ -13,6 +13,7 @@ import {
   uploadTenantImage, uploadTenantAudio, validarImagen, validarAudio,
   TAMANO_MAX_IMAGEN, TAMANO_MAX_AUDIO, TAMANO_MAX_ORIGINAL, URL_SUBIDA,
 } from '../services/platformStorage';
+import { MAX_AUDIO } from '../../platform/workers/dico-upload/worker.js';
 
 const TENANT = '11111111-1111-1111-1111-111111111111';
 const URL_R2 = `https://dico-media.grupodivianco.com/${TENANT}/producto-1-abc.webp`;
@@ -74,7 +75,11 @@ describe('validarAudio', () => {
     expect(validarAudio(archivo({ name: 'truco.mp3', type: 'application/pdf' }))).toBeTruthy();
   });
   it('rechaza lo que pasa el limite, con el peso en el mensaje', () => {
-    expect(validarAudio(archivo({ name: 'largo.mp3', type: 'audio/mpeg', size: TAMANO_MAX_AUDIO + 1 }))).toMatch(/5 MB/);
+    expect(validarAudio(archivo({ name: 'largo.mp3', type: 'audio/mpeg', size: TAMANO_MAX_AUDIO + 1 }))).toMatch(/máximo es 3 MB/);
+  });
+  it('el tope de audio del panel es el mismo que el del worker', () => {
+    expect(TAMANO_MAX_AUDIO).toBe(3 * 1024 * 1024);
+    expect(MAX_AUDIO).toBe(TAMANO_MAX_AUDIO);
   });
 });
 

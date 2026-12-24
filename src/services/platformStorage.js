@@ -14,7 +14,7 @@
 //
 // Las fotos se comprimen en el navegador antes de subir (comprimirImagen):
 // WebP de hasta 1600 px y ~500 KB. El worker rechaza cualquier imagen de mas
-// de 1 MB y audio de mas de 5 MB. La validacion de aca es COMODIDAD (mensaje
+// de 1 MB y audio de mas de 3 MB. La validacion de aca es COMODIDAD (mensaje
 // inmediato); la barrera real es el worker.
 
 import { supabase } from '../lib/supabase';
@@ -32,7 +32,7 @@ export const EXTS_AUDIO = ['mp3', 'm4a', 'aac', 'ogg', 'wav'];
 
 // Lo que acepta el worker despues de comprimir.
 export const TAMANO_MAX_IMAGEN = 1024 * 1024;
-export const TAMANO_MAX_AUDIO = 5 * 1024 * 1024;
+export const TAMANO_MAX_AUDIO = 3 * 1024 * 1024;
 // Lo que se acepta del telefono ANTES de comprimir (una foto de camara).
 export const TAMANO_MAX_ORIGINAL = 25 * 1024 * 1024;
 // Compatibilidad con quien importaba el tope viejo: es el de la musica.
@@ -73,7 +73,7 @@ export function validarAudio(file) {
   if (!EXTS_AUDIO.includes(ext)) return 'Ese tipo de archivo no se puede usar. Subí un MP3, M4A, OGG o WAV.';
   if (file.type && !TIPOS_AUDIO.includes(file.type)) return 'Ese archivo no parece un audio. Probá con un MP3.';
   if (file.size > TAMANO_MAX_AUDIO) {
-    return `La canción pesa ${mb(file.size)} MB y el máximo es 5 MB. Comprimila o recortala.`;
+    return `La canción pesa ${mb(file.size)} MB y el máximo es 3 MB. Comprimila o recortala.`;
   }
   return null;
 }
@@ -89,7 +89,7 @@ const MENSAJES = {
     otro: 'No se pudo subir la foto. Probá de nuevo.',
   },
   audio: {
-    413: 'La canción es muy pesada. El máximo es 5 MB.',
+    413: 'La canción es muy pesada. El máximo es 3 MB.',
     415: 'Ese tipo de archivo no se puede usar. Probá con un MP3.',
     otro: 'No se pudo subir la canción. Probá de nuevo.',
   },

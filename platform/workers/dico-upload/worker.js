@@ -13,7 +13,7 @@
 //   3. tipo, extension, bytes reales del archivo y peso.
 // El path lo arma el worker: nadie elige la carpeta de otro tenant.
 //
-// Topes: imagen 1 MB, audio 5 MB. El panel comprime las fotos antes de subir
+// Topes: imagen 1 MB, audio 3 MB. El panel comprime las fotos antes de subir
 // (src/lib/comprimirImagen.js), asi que en la practica llegan muy por debajo.
 //
 // Deploy: API de Cloudflare (PUT /workers/scripts/dico-upload) con binding R2
@@ -28,7 +28,7 @@ const TIPOS_AUDIO = {
   'audio/aac': ['aac'], 'audio/ogg': ['ogg'], 'audio/wav': ['wav'], 'audio/x-wav': ['wav'],
 };
 export const MAX_IMAGEN = 1024 * 1024;
-export const MAX_AUDIO = 5 * 1024 * 1024;
+export const MAX_AUDIO = 3 * 1024 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const CORS = {

@@ -104,7 +104,7 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
     if (result) { set("logo_url", result); showToast("Logo cargado ✓"); } else { showToast("Error al subir"); }
   };
 
-  // Musica del catalogo: archivo propio del negocio (mp3, hasta 5 MB).
+  // Musica del catalogo: archivo propio del negocio (mp3, hasta 3 MB).
   const [uploadingMusic, setUploadingMusic] = useState(false);
   const handleMusicFile = async (e) => {
     const file = e.target.files?.[0]; if (!file) return;
@@ -730,7 +730,7 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
                         )}
                       </div>
                       <div style={{ fontSize: 10.5, color: 'var(--ag-ink-3)', marginTop: 6 }}>
-                        MP3, M4A, OGG o WAV · hasta 5 MB. Se repite en bucle.
+                        MP3, M4A, OGG o WAV · hasta 3 MB. Se repite en bucle.
                       </div>
                       <div style={{ marginTop: 14 }}>
                         <label className="ag-field-lbl">Volumen en el catálogo · {s.music_volume ?? 50}%</label>
