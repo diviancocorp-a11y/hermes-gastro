@@ -20,7 +20,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 function comprobarBanner(container) {
   const banners = container.querySelectorAll('[data-dico-tenant-banner]');
   expect(banners).toHaveLength(1);
-  expect(banners[0]).toHaveAttribute('href', 'https://divianco.app');
+  expect(banners[0]).toHaveAttribute('href', 'https://dico.grupodivianco.com');
   expect(banners[0]).toHaveAttribute('target', '_blank');
   expect(banners[0]).toHaveAttribute('rel', 'noopener noreferrer');
   expect(banners[0].querySelector('img')).toHaveAttribute('src', '/brand/dico/dico-2d-neutral.png');

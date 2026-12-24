@@ -27,7 +27,7 @@ describe('landing independiente de CDM', () => {
     expect(screen.getByText(/Estamos preparando nuestros canales de contacto/)).toBeInTheDocument();
     expect(container.querySelectorAll('.cdm-streaming__burbuja--pendiente')).toHaveLength(5);
     expect(container.querySelectorAll('.cdm-streaming__burbuja[href]')).toHaveLength(0);
-    expect([...container.querySelectorAll('a')].every((link) => /^(#|\/admin|https:\/\/divianco.app$)/.test(link.getAttribute('href')))).toBe(true);
+    expect([...container.querySelectorAll('a')].every((link) => /^(#|\/admin|https:\/\/dico\.grupodivianco\.com$)/.test(link.getAttribute('href')))).toBe(true);
     expect(screen.queryByText(/WhatsApp|Música|Pausar animaciones/)).not.toBeInTheDocument();
     const estudio = container.querySelector('.cdm-streaming__monitor-pantalla img');
     expect(estudio).toHaveAttribute('width', '1672');

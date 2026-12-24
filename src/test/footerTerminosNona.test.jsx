@@ -35,11 +35,11 @@ describe('CatalogFooter: terminos por tenant', () => {
     expect(cook.textContent).not.toMatch(/La Nona Pato/);
   });
 
-  it('la banda "Dico para tu negocio" lleva a divianco.app', () => {
+  it('la banda "Dico para tu negocio" lleva a la landing (dico.grupodivianco.com)', () => {
     getTenantSlugSync.mockReturnValue('la-nona-pato');
     render(<CatalogFooter settings={settings} />);
     const link = screen.getByText(/¿Tenés un negocio\? Dico para tu local/).closest('a');
-    expect(link.getAttribute('href')).toBe('https://divianco.app');
+    expect(link.getAttribute('href')).toBe('https://dico.grupodivianco.com');
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toContain('noopener');
   });
