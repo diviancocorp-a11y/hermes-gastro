@@ -10,7 +10,7 @@
 // al lado, porque el HTML y el RPC siguen respondiendo 200.
 //
 // ── QUE MIRA ──
-//   - la landing de divianco.app renderiza
+//   - la landing (dico.grupodivianco.com) renderiza
 //   - el catalogo de cada negocio real: su get_catalog (el que pide la pagina)
 //     responde con productos, el titulo es el biz_name de ESE negocio, el tema
 //     salio de los settings reales y hay al menos un producto a la vista
@@ -38,6 +38,8 @@
 import { test, expect, devices, type Page } from '@playwright/test'
 
 const RAIZ = process.env.SMOKE_RAIZ || 'divianco.app'
+// La landing vive aparte desde el 24/dic/2026; la raiz de divianco.app redirige.
+const LANDING = process.env.SMOKE_LANDING || 'dico.grupodivianco.com'
 
 // Negocios reales andando: un demo que se cae no le importa a ningun cliente.
 // Sin default a proposito: el 27/sep se vaciaron los tenants para rehacer la
@@ -69,9 +71,9 @@ function juntarErrores(page: Page) {
   return errores
 }
 
-test('landing: divianco.app renderiza', async ({ page }) => {
+test('landing: dico.grupodivianco.com renderiza', async ({ page }) => {
   const errores = juntarErrores(page)
-  const res = await page.goto(`https://${RAIZ}/`)
+  const res = await page.goto(`https://${LANDING}/`)
   expect(res?.status(), 'la landing no respondio 200').toBe(200)
   await expect(page.getByRole('heading', { level: 1, name: 'Tu tiempo vuelve a ser tuyo.' })).toBeVisible()
   await expect(page.locator('a[href="/registro"]').first()).toBeVisible()
@@ -121,7 +123,7 @@ test.describe('catalogo', () => {
         const banner = page.locator('[data-dico-tenant-banner]')
         await expect(banner).toHaveCount(1)
         await expect(banner).toBeVisible()
-        await expect(banner).toHaveAttribute('href', 'https://divianco.app')
+        await expect(banner).toHaveAttribute('href', 'https://dico.grupodivianco.com')
         await expect(banner.getByRole('img', { name: 'Dico' })).toHaveAttribute('src', '/brand/dico/dico-2d-neutral.png')
         expect(errores, 'errores JS sin atrapar en la portada del tenant').toEqual([])
       })

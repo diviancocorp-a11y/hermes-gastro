@@ -31,7 +31,7 @@ import { nombreDelPlan } from '../../../lib/planesPlataforma';
 import { registrarEvento } from '../../../services/eventosApp';
 import '../../../styles/admin-plan.css';
 
-const URL_PLANES = 'https://divianco.app/#comparar-planes';
+const URL_PLANES = 'https://dico.grupodivianco.com/#comparar-planes';
 
 // Las funciones cuyo bloqueo ya se registro como visto en esta sesion. A nivel
 // modulo y no en el componente: navegar los dias de Hoy, o ir y volver de una

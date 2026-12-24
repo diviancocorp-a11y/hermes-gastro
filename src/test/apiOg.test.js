@@ -24,9 +24,10 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); });
 
 describe('api/og', () => {
-  it('la raiz sigue con la tarjeta de Dico, sus medidas y su alt', async () => {
-    const html = await pedir('divianco.app', null);
-    expect(og(html, 'og:image')).toEqual(['https://divianco.app/brand/og/dico.png?v=2']);
+  it('la landing sigue con la tarjeta de Dico, sus medidas y su alt', async () => {
+    const html = await pedir('dico.grupodivianco.com', null);
+    expect(og(html, 'og:image')).toEqual(['https://dico.grupodivianco.com/brand/og/dico.png?v=2']);
+    expect(og(html, 'og:url')).toEqual(['https://dico.grupodivianco.com/']);
     expect(og(html, 'og:image:width')).toEqual(['1200']);
     expect(og(html, 'og:image:height')).toEqual(['630']);
     expect(og(html, 'og:image:alt')).toEqual(['Dico: tu tiempo vuelve a ser tuyo']);

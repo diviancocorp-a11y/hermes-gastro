@@ -60,7 +60,7 @@ export default async function handler(req, res) {
   // URL fija y versionada: los previews *.vercel.app tienen proteccion y el
   // bot recibiria 401, y WhatsApp cachea por URL (subir la version al
   // regenerarla).
-  let image = slug ? null : `https://divianco.app/brand/og/dico.png?v=${OG_VERSION}`;
+  let image = slug ? null : `https://dico.grupodivianco.com/brand/og/dico.png?v=${OG_VERSION}`;
   let imageAlt = slug ? '' : 'Dico: tu tiempo vuelve a ser tuyo';
   let imageSize = !slug;
   let color = '#0f0e0d';

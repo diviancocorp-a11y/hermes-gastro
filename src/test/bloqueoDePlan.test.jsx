@@ -81,7 +81,7 @@ describe('BloqueoDePlan', () => {
     render(<BloqueoDePlan funcion="consolidado" titulo="Consolidado" />);
     expect(screen.getByText(/Está en/).textContent).toBe('Está en Magnus.');
     const cta = screen.getByRole('link', { name: /Ver planes/ });
-    expect(cta.getAttribute('href')).toBe('https://divianco.app/#comparar-planes');
+    expect(cta.getAttribute('href')).toBe('https://dico.grupodivianco.com/#comparar-planes');
     expect(cta.getAttribute('target')).toBe('_blank');
     expect(cta.getAttribute('rel')).toContain('noopener');
     fireEvent.click(cta);

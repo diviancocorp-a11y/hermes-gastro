@@ -25,13 +25,23 @@ describe('SEO de la plataforma sin mezclar tenants', () => {
     expect(datos['@graph'].map(nodo => nodo['@type'])).toEqual(['Organization', 'WebSite', 'SoftwareApplication']);
     expect(JSON.stringify(datos)).not.toMatch(/Restaurant|aggregateRating|reviewCount/);
   });
-  it('solo enruta el dominio principal al HTML prerenderizado, sin discriminar bots', () => {
+  it('solo la landing (dico.grupodivianco.com) sirve el HTML prerenderizado, sin discriminar bots', () => {
     const config = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url)));
     const regla = config.rewrites.find(r => r.destination === '/plataforma.html');
     expect(regla.source).toBe('/');
-    expect(regla.has).toEqual([{ type: 'host', value: 'divianco.app' }]);
+    expect(regla.has).toEqual([{ type: 'host', value: 'dico.grupodivianco.com' }]);
     expect(config.rewrites.at(-1).destination).toBe('/app.html');
-    expect(config.redirects).toContainEqual({ source: '/', has: [{ type: 'host', value: 'www.divianco.app' }], destination: 'https://divianco.app/', permanent: true });
+    // La raiz de divianco.app queda libre: redirige a la landing, temporal (307)
+    // para poder darle otro uso sin que los navegadores lo recuerden.
+    for (const host of ['divianco.app', 'www.divianco.app']) {
+      expect(config.redirects).toContainEqual({ source: '/', has: [{ type: 'host', value: host }], destination: 'https://dico.grupodivianco.com/', permanent: false });
+    }
+    // En el host de la landing, toda ruta de la app vuelve a divianco.app.
+    const vuelta = config.redirects.find(r => r.has?.[0]?.value === 'dico.grupodivianco.com');
+    expect(vuelta.destination).toBe('https://divianco.app/$1');
+    const re = new RegExp(`^${vuelta.source}$`);
+    for (const ruta of ['/entrar', '/registro', '/admin', '/diagnostico']) expect(re.test(ruta)).toBe(true);
+    for (const ruta of ['/', '/terminos', '/privacidad', '/assets/x.js', '/brand/og/dico.png', '/api/og']) expect(re.test(ruta)).toBe(false);
     expect(JSON.stringify(regla)).not.toMatch(/user-agent|Googlebot/);
   });
   it('no genera la landing para el fixture de otro cliente', async () => {
@@ -77,8 +87,8 @@ describe('SEO de la plataforma sin mezclar tenants', () => {
     const robots = readFileSync(new URL('../../public/robots.txt', import.meta.url), 'utf8');
     const sitemap = readFileSync(new URL('../../public/sitemap.xml', import.meta.url), 'utf8');
     expect(robots).toContain('Allow: /');
-    expect(robots).toContain('Sitemap: https://divianco.app/sitemap.xml');
-    expect(sitemap).toContain('<loc>https://divianco.app/</loc>');
+    expect(robots).toContain('Sitemap: https://dico.grupodivianco.com/sitemap.xml');
+    expect(sitemap).toContain('<loc>https://dico.grupodivianco.com/</loc>');
     expect(sitemap).not.toMatch(/registro|consola|entrar/);
   });
 });

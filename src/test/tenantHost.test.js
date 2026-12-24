@@ -37,6 +37,13 @@ describe('tenantHost', () => {
       expect(classifyHost('www.divianco.app')).toEqual({ kind: 'root', slug: null });
       expect(tenantSlugFromHost('www.divianco.app')).toBeNull();
     });
+    it('la landing (dico.grupodivianco.com) es raiz: muestra la landing, no un catalogo', () => {
+      expect(classifyHost('dico.grupodivianco.com')).toEqual({ kind: 'root', slug: null });
+      expect(isPlatformRoot('DICO.grupodivianco.com:443')).toBe(true);
+      expect(tenantSlugFromHost('dico.grupodivianco.com')).toBeNull();
+      // Otro subdominio de grupodivianco.com no es la landing.
+      expect(isPlatformRoot('habitat.grupodivianco.com')).toBe(false);
+    });
   });
 
   describe('hosts que no son de la plataforma', () => {
