@@ -1,36 +1,47 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-const { mockUpload, mockGetPublicUrl } = vi.hoisted(() => ({
-  mockUpload: vi.fn(),
-  mockGetPublicUrl: vi.fn(() => ({ data: { publicUrl: 'https://cdn/x.jpg' } })),
+const { mockGetSession, mockComprimir } = vi.hoisted(() => ({
+  mockGetSession: vi.fn(),
+  mockComprimir: vi.fn(),
 }));
 vi.mock('../lib/supabase', () => ({
-  supabase: {
-    storage: { from: () => ({ upload: mockUpload, getPublicUrl: mockGetPublicUrl }) },
-  },
+  supabase: { auth: { getSession: mockGetSession } },
 }));
+vi.mock('../lib/comprimirImagen', () => ({ comprimirImagen: mockComprimir }));
 
-import { uploadTenantImage, validarImagen, validarAudio, TAMANO_MAX } from '../services/platformStorage';
-
-beforeEach(() => {
-  vi.clearAllMocks();
-  mockGetPublicUrl.mockReturnValue({ data: { publicUrl: 'https://cdn/x.jpg' } });
-});
+import {
+  uploadTenantImage, uploadTenantAudio, validarImagen, validarAudio,
+  TAMANO_MAX_IMAGEN, TAMANO_MAX_AUDIO, TAMANO_MAX_ORIGINAL, URL_SUBIDA,
+} from '../services/platformStorage';
 
 const TENANT = '11111111-1111-1111-1111-111111111111';
+const URL_R2 = `https://dico-media.grupodivianco.com/${TENANT}/producto-1-abc.webp`;
 
 function archivo({ name = 'foto.jpg', type = 'image/jpeg', size = 1000 } = {}) {
   return { name, type, size };
 }
+function respuesta(status, cuerpo = {}) {
+  return { ok: status >= 200 && status < 300, status, json: async () => cuerpo };
+}
+
+let mockFetch;
+beforeEach(() => {
+  vi.clearAllMocks();
+  mockGetSession.mockResolvedValue({ data: { session: { access_token: 'tok' } } });
+  mockComprimir.mockImplementation(async () => ({ blob: { size: 200 * 1024 }, tipo: 'image/webp', ext: 'webp' }));
+  mockFetch = vi.fn(async () => respuesta(200, { url: URL_R2 }));
+  vi.stubGlobal('fetch', mockFetch);
+});
+afterEach(() => vi.unstubAllGlobals());
 
 describe('validarImagen', () => {
-  it('acepta una foto normal', () => {
+  it('acepta una foto normal, aunque venga pesada del telefono (se comprime)', () => {
     expect(validarImagen(archivo())).toBeNull();
+    expect(validarImagen(archivo({ size: 8 * 1024 * 1024 }))).toBeNull();
   });
 
   it('rechaza extensiones y tipos que no son imagen', () => {
     expect(validarImagen(archivo({ name: 'virus.exe', type: 'application/x-msdownload' }))).toBeTruthy();
-    // Extension valida pero el contenido dice otra cosa.
     expect(validarImagen(archivo({ name: 'truco.jpg', type: 'application/pdf' }))).toBeTruthy();
   });
 
@@ -38,15 +49,17 @@ describe('validarImagen', () => {
     const ico = archivo({ name: 'favicon.ico', type: 'image/x-icon' });
     expect(validarImagen(ico)).toBeTruthy();
     expect(validarImagen(ico, { permitirIco: true })).toBeNull();
-    // Windows a veces deja el type vacio y otras usa el nombre largo.
     expect(validarImagen(archivo({ name: 'f.ico', type: '' }), { permitirIco: true })).toBeNull();
     expect(validarImagen(archivo({ name: 'f.ico', type: 'image/vnd.microsoft.icon' }), { permitirIco: true })).toBeNull();
     expect(validarImagen(archivo({ name: 'f.ico', type: 'application/pdf' }), { permitirIco: true })).toBeTruthy();
   });
 
-  it('rechaza lo que pasa el limite, con el peso en el mensaje', () => {
-    const msg = validarImagen(archivo({ size: TAMANO_MAX + 1 }));
-    expect(msg).toMatch(/5 MB/);
+  it('un GIF no se comprime: mas de 1 MB se rechaza', () => {
+    expect(validarImagen(archivo({ name: 'a.gif', type: 'image/gif', size: TAMANO_MAX_IMAGEN + 1 }))).toMatch(/1 MB/);
+  });
+
+  it('rechaza originales absurdos, con el peso en el mensaje', () => {
+    expect(validarImagen(archivo({ size: TAMANO_MAX_ORIGINAL + 1 }))).toMatch(/25 MB/);
   });
 });
 
@@ -54,7 +67,6 @@ describe('validarAudio', () => {
   it('acepta un mp3 y sus variantes de tipo', () => {
     expect(validarAudio(archivo({ name: 'tema.mp3', type: 'audio/mpeg' }))).toBeNull();
     expect(validarAudio(archivo({ name: 'tema.m4a', type: 'audio/x-m4a' }))).toBeNull();
-    // Algunos sistemas dejan el type vacio: se acepta por extension.
     expect(validarAudio(archivo({ name: 'tema.mp3', type: '' }))).toBeNull();
   });
   it('rechaza lo que no es audio, aunque la extension sea valida', () => {
@@ -62,60 +74,87 @@ describe('validarAudio', () => {
     expect(validarAudio(archivo({ name: 'truco.mp3', type: 'application/pdf' }))).toBeTruthy();
   });
   it('rechaza lo que pasa el limite, con el peso en el mensaje', () => {
-    expect(validarAudio(archivo({ name: 'largo.mp3', type: 'audio/mpeg', size: TAMANO_MAX + 1 }))).toMatch(/5 MB/);
+    expect(validarAudio(archivo({ name: 'largo.mp3', type: 'audio/mpeg', size: TAMANO_MAX_AUDIO + 1 }))).toMatch(/5 MB/);
   });
 });
 
 describe('uploadTenantImage', () => {
-  // El aislamiento entre negocios lo sostiene la carpeta: la policy de
-  // storage.objects mira la PRIMERA carpeta del path. Si el path dejara de
-  // empezar con el tenant, la RLS rechaza todo (o peor, si empezara con otro
-  // tenant, escribiria donde no debe).
-  it('guarda dentro de la carpeta del tenant', async () => {
-    mockUpload.mockResolvedValue({ data: { path: `${TENANT}/producto-1.jpg` }, error: null });
-
+  it('comprime y sube al worker de R2 con el token, el tenant y el tipo', async () => {
     const url = await uploadTenantImage(TENANT, archivo(), { prefix: 'producto' });
 
-    const path = mockUpload.mock.calls[0][0];
-    expect(path.startsWith(`${TENANT}/`)).toBe(true);
-    expect(path).toMatch(/\/producto-\d+-[a-z0-9]+\.jpg$/);
-    expect(url).toBe('https://cdn/x.jpg');
+    expect(mockComprimir).toHaveBeenCalledTimes(1);
+    const [destino, opciones] = mockFetch.mock.calls[0];
+    const u = new URL(destino);
+    expect(`${u.origin}${u.pathname}`).toBe(URL_SUBIDA);
+    expect(u.searchParams.get('tenant')).toBe(TENANT);
+    expect(u.searchParams.get('tipo')).toBe('producto');
+    expect(u.searchParams.get('ext')).toBe('webp');
+    expect(opciones.method).toBe('POST');
+    expect(opciones.headers.Authorization).toBe('Bearer tok');
+    expect(opciones.headers['Content-Type']).toBe('image/webp');
+    expect(url).toBe(URL_R2);
   });
 
   it('sin tenantId falla en vez de subir a cualquier lado', async () => {
     await expect(uploadTenantImage(null, archivo())).rejects.toThrow(/tenantId/);
-    expect(mockUpload).not.toHaveBeenCalled();
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
   it('no sube si el archivo no pasa la validacion', async () => {
     const r = await uploadTenantImage(TENANT, archivo({ name: 'x.exe', type: 'application/x-msdownload' }));
     expect(r.__error).toBeTruthy();
-    expect(mockUpload).not.toHaveBeenCalled();
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
-  it('el prefijo se sanea: no puede escaparse de la carpeta', async () => {
-    mockUpload.mockResolvedValue({ data: { path: 'p' }, error: null });
+  it('el prefijo se sanea antes de mandarlo', async () => {
     await uploadTenantImage(TENANT, archivo(), { prefix: '../../otro' });
-    const path = mockUpload.mock.calls[0][0];
-    expect(path.startsWith(`${TENANT}/`)).toBe(true);
-    expect(path).not.toContain('..');
+    const tipo = new URL(mockFetch.mock.calls[0][0]).searchParams.get('tipo');
+    expect(tipo).toBe('otro');
   });
 
-  it('un error del server vuelve en castellano, no crudo', async () => {
-    mockUpload.mockResolvedValue({ data: null, error: { message: 'Payload too large: exceeded maximum size' } });
+  it('si despues de comprimir sigue pasando 1 MB, no sube', async () => {
+    mockComprimir.mockResolvedValue({ blob: { size: TAMANO_MAX_IMAGEN + 1 }, tipo: 'image/png', ext: 'png' });
+    const r = await uploadTenantImage(TENANT, archivo({ name: 'logo.png', type: 'image/png' }));
+    expect(r.__error).toMatch(/1 MB/);
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it('una foto que el navegador no puede leer da un mensaje claro', async () => {
+    mockComprimir.mockRejectedValue(new Error('decode'));
     const r = await uploadTenantImage(TENANT, archivo());
-    expect(r.__error).toMatch(/5 MB/);
-    expect(r.__error).not.toMatch(/Payload/);
+    expect(r.__error).toMatch(/No pudimos leer/);
   });
 
-  it('cada subida usa un nombre nuevo: no pisa la imagen anterior', async () => {
-    mockUpload.mockResolvedValue({ data: { path: 'p' }, error: null });
-    await uploadTenantImage(TENANT, archivo());
-    await uploadTenantImage(TENANT, archivo());
-    const [p1, p2] = mockUpload.mock.calls.map(c => c[0]);
-    expect(p1).not.toBe(p2);
-    // upsert:false — si por un choque de nombres existiera, falla en vez de
-    // reemplazar la foto de otro producto.
-    expect(mockUpload.mock.calls[0][2]).toMatchObject({ upsert: false });
+  it('el favicon .ico no se comprime', async () => {
+    await uploadTenantImage(TENANT, archivo({ name: 'f.ico', type: 'image/x-icon' }), { prefix: 'favicon' });
+    expect(mockComprimir).not.toHaveBeenCalled();
+    expect(new URL(mockFetch.mock.calls[0][0]).searchParams.get('ext')).toBe('ico');
+  });
+
+  it('sin sesion no intenta subir', async () => {
+    mockGetSession.mockResolvedValue({ data: { session: null } });
+    const r = await uploadTenantImage(TENANT, archivo());
+    expect(r.__error).toMatch(/sesión/);
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it('los rechazos del worker vuelven en castellano', async () => {
+    mockFetch.mockResolvedValueOnce(respuesta(413, { error: 'muy_pesado' }));
+    expect((await uploadTenantImage(TENANT, archivo())).__error).toMatch(/1 MB/);
+    mockFetch.mockResolvedValueOnce(respuesta(403, { error: 'sin_permiso' }));
+    expect((await uploadTenantImage(TENANT, archivo())).__error).toMatch(/no puede subir/);
+    mockFetch.mockRejectedValueOnce(new Error('offline'));
+    expect((await uploadTenantImage(TENANT, archivo())).__error).toMatch(/Probá de nuevo/);
+  });
+});
+
+describe('uploadTenantAudio', () => {
+  it('sube el audio tal cual, con su tipo', async () => {
+    const r = await uploadTenantAudio(TENANT, archivo({ name: 'tema.mp3', type: '', size: 3 * 1024 * 1024 }));
+    expect(mockComprimir).not.toHaveBeenCalled();
+    const [destino, opciones] = mockFetch.mock.calls[0];
+    expect(new URL(destino).searchParams.get('tipo')).toBe('musica');
+    expect(opciones.headers['Content-Type']).toBe('audio/mpeg');
+    expect(r).toBe(URL_R2);
   });
 });

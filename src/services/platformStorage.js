@@ -1,34 +1,44 @@
 // src/services/platformStorage.js
-// Imagenes propias del tenant (bucket `tenant-images`, migracion 0034).
+// Imagenes y musica propias del tenant, guardadas en Cloudflare R2.
 //
-// Hasta ahora el edificio no tenia Storage: el alta de producto pedia
-// "Imagen (URL)" y la foto del ticket estaba apagada. El dueno de una
-// panaderia no tiene una URL, tiene una foto en el telefono.
+// Desde el 24/dic/2026 no se sube nada a Supabase Storage: la salida de datos
+// de las imagenes publicas agoto el cupo free y Supabase bloqueo el proyecto.
+// Ahora el archivo va al worker `dico-upload` (platform/workers/dico-upload),
+// que lo guarda en el bucket R2 `dico-media`; R2 no cobra la salida. Se publica
+// en https://dico-media.grupodivianco.com/<tenant_id>/<archivo>.
 //
-// UN bucket para todos, separado por CARPETA `<tenant_id>/`. Esa primera
-// carpeta no es cosmetica: es lo que leen las policies de storage.objects.
-// Por eso el tenantId es obligatorio y el path se arma SIEMPRE aca — si una
-// pantalla pudiera elegir el path, podria escribir en la carpeta de otro.
+// UN bucket para todos, separado por CARPETA `<tenant_id>/`. El path lo arma
+// el WORKER, no esta pantalla: verifica el token de Supabase y que el usuario
+// sea miembro del tenant (tenant_members), igual que hacian las policies del
+// bucket viejo.
 //
-// La validacion de abajo es COMODIDAD, no seguridad: da un mensaje
-// inmediato en vez de esperar el round-trip. La barrera real son el
-// file_size_limit y los allowed_mime_types del bucket, que un request
-// armado a mano no puede saltear.
+// Las fotos se comprimen en el navegador antes de subir (comprimirImagen):
+// WebP de hasta 1600 px y ~500 KB. El worker rechaza cualquier imagen de mas
+// de 1 MB y audio de mas de 5 MB. La validacion de aca es COMODIDAD (mensaje
+// inmediato); la barrera real es el worker.
 
 import { supabase } from '../lib/supabase';
+import { comprimirImagen } from '../lib/comprimirImagen';
 
-const BUCKET = 'tenant-images';
+export const URL_SUBIDA = import.meta.env.VITE_MEDIA_UPLOAD_URL || 'https://dico-upload.grupodivianco.com/subir';
 
 export const TIPOS_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 export const EXTS_PERMITIDAS = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 // El favicon es el unico lugar donde un .ico tiene sentido (0091).
 const TIPOS_ICO = ['image/x-icon', 'image/vnd.microsoft.icon'];
 
-// Musica del catalogo (migracion 0094). Mismo bucket y mismo tope que las fotos.
 export const TIPOS_AUDIO = ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/ogg', 'audio/wav', 'audio/x-wav'];
 export const EXTS_AUDIO = ['mp3', 'm4a', 'aac', 'ogg', 'wav'];
 
-export const TAMANO_MAX = 5 * 1024 * 1024; // igual que el bucket
+// Lo que acepta el worker despues de comprimir.
+export const TAMANO_MAX_IMAGEN = 1024 * 1024;
+export const TAMANO_MAX_AUDIO = 5 * 1024 * 1024;
+// Lo que se acepta del telefono ANTES de comprimir (una foto de camara).
+export const TAMANO_MAX_ORIGINAL = 25 * 1024 * 1024;
+// Compatibilidad con quien importaba el tope viejo: es el de la musica.
+export const TAMANO_MAX = TAMANO_MAX_AUDIO;
+
+const mb = bytes => (bytes / 1024 / 1024).toFixed(1);
 
 function exigirTenant(tenantId, quien) {
   if (!tenantId) throw new Error(`${quien}: falta tenantId (sin el, la imagen no tiene carpeta)`);
@@ -41,59 +51,19 @@ export function validarImagen(file, { permitirIco = false } = {}) {
   if (permitirIco && ext === 'ico') {
     // Algunos sistemas dejan el type vacio para .ico: se acepta por extension.
     if (file.type && !TIPOS_ICO.includes(file.type)) return 'Ese archivo no parece un .ico.';
-    if (file.size > TAMANO_MAX) return 'El archivo pesa más de 5 MB.';
+    if (file.size > TAMANO_MAX_IMAGEN) return 'El favicon pesa más de 1 MB. Usá uno más chico.';
     return null;
   }
   if (!EXTS_PERMITIDAS.includes(ext)) return 'Ese tipo de archivo no se puede usar. Sacá una foto o elegí un JPG o PNG.';
   if (!TIPOS_PERMITIDOS.includes(file.type)) return 'Ese tipo de archivo no se puede usar. Probá con una foto.';
-  if (file.size > TAMANO_MAX) {
-    return `La foto pesa ${(file.size / 1024 / 1024).toFixed(1)} MB y el máximo es 5 MB. Probá con una más chica.`;
+  // Un GIF no se comprime (perderia la animacion): tiene que llegar liviano.
+  if (file.type === 'image/gif' && file.size > TAMANO_MAX_IMAGEN) {
+    return `El GIF pesa ${mb(file.size)} MB y el máximo es 1 MB. Probá con uno más corto o una foto.`;
+  }
+  if (file.size > TAMANO_MAX_ORIGINAL) {
+    return `La foto pesa ${mb(file.size)} MB y el máximo es 25 MB. Probá con una más chica.`;
   }
   return null;
-}
-
-/**
- * Sube una imagen y devuelve su URL publica, o `{ __error }`.
- *
- * El nombre lleva timestamp + random y nunca se reusa: asi la URL de una
- * imagen vieja no cambia de contenido de golpe (el catalogo y los pedidos ya
- * hechos siguen mostrando lo que mostraban) y se puede cachear fuerte.
- *
- * @param prefix  solo para reconocer el archivo en el panel de Storage:
- *                'producto', 'ticket', 'logo'... no afecta los permisos.
- */
-export async function uploadTenantImage(tenantId, file, { prefix = 'img' } = {}) {
-  exigirTenant(tenantId, 'uploadTenantImage');
-
-  const limpio = String(prefix).toLowerCase().replace(/[^a-z0-9-]/g, '') || 'img';
-  const problema = validarImagen(file, { permitirIco: limpio === 'favicon' });
-  if (problema) return { __error: problema };
-
-  const ext = file.name.split('.').pop().toLowerCase();
-  // Un .ico sin type se sube con el de siempre: el bucket rechaza el vacio.
-  const contentType = file.type || (ext === 'ico' ? 'image/x-icon' : undefined);
-  const path = `${tenantId}/${limpio}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-
-  const { data, error } = await supabase.storage
-    .from(BUCKET)
-    .upload(path, file, { contentType, cacheControl: '31536000', upsert: false });
-
-  if (error) {
-    console.error('uploadTenantImage:', error.message);
-    // El mensaje del server es en ingles y tecnico; el que carga necesita
-    // saber que hacer, no que devolvio el gateway.
-    const m = error.message.toLowerCase();
-    if (m.includes('exceeded') || m.includes('too large')) {
-      return { __error: 'La foto es muy pesada. El máximo es 5 MB.' };
-    }
-    if (m.includes('mime') || m.includes('not allowed')) {
-      return { __error: 'Ese tipo de archivo no se puede usar. Probá con una foto JPG o PNG.' };
-    }
-    return { __error: 'No se pudo subir la foto. Probá de nuevo.' };
-  }
-
-  const { data: urlData } = supabase.storage.from(BUCKET).getPublicUrl(data.path);
-  return urlData.publicUrl;
 }
 
 /** Devuelve un mensaje de error, o null si el archivo de audio sirve. */
@@ -102,10 +72,90 @@ export function validarAudio(file) {
   const ext = (file.name?.split('.').pop() || '').toLowerCase();
   if (!EXTS_AUDIO.includes(ext)) return 'Ese tipo de archivo no se puede usar. Subí un MP3, M4A, OGG o WAV.';
   if (file.type && !TIPOS_AUDIO.includes(file.type)) return 'Ese archivo no parece un audio. Probá con un MP3.';
-  if (file.size > TAMANO_MAX) {
-    return `La canción pesa ${(file.size / 1024 / 1024).toFixed(1)} MB y el máximo es 5 MB. Comprimila o recortala.`;
+  if (file.size > TAMANO_MAX_AUDIO) {
+    return `La canción pesa ${mb(file.size)} MB y el máximo es 5 MB. Comprimila o recortala.`;
   }
   return null;
+}
+
+function limpiarPrefijo(prefix) {
+  return String(prefix).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30) || 'img';
+}
+
+const MENSAJES = {
+  imagen: {
+    413: 'La foto sigue siendo muy pesada (máximo 1 MB). Probá con otra foto.',
+    415: 'Ese tipo de archivo no se puede usar. Probá con una foto JPG o PNG.',
+    otro: 'No se pudo subir la foto. Probá de nuevo.',
+  },
+  audio: {
+    413: 'La canción es muy pesada. El máximo es 5 MB.',
+    415: 'Ese tipo de archivo no se puede usar. Probá con un MP3.',
+    otro: 'No se pudo subir la canción. Probá de nuevo.',
+  },
+};
+
+async function enviar(tenantId, prefijo, { blob, tipo, ext }, clase) {
+  const { data } = await supabase.auth.getSession();
+  const token = data?.session?.access_token;
+  if (!token) return { __error: 'Tu sesión venció. Volvé a entrar para subir archivos.' };
+
+  const q = new URLSearchParams({ tenant: tenantId, tipo: prefijo, ext });
+  let r;
+  try {
+    r = await fetch(`${URL_SUBIDA}?${q}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': tipo },
+      body: blob,
+    });
+  } catch (e) {
+    console.error('platformStorage:', e?.message);
+    return { __error: MENSAJES[clase].otro };
+  }
+  if (r.ok) {
+    const cuerpo = await r.json().catch(() => null);
+    if (cuerpo?.url) return cuerpo.url;
+    return { __error: MENSAJES[clase].otro };
+  }
+  console.error('platformStorage: status', r.status);
+  if (r.status === 401) return { __error: 'Tu sesión venció. Volvé a entrar para subir archivos.' };
+  if (r.status === 403) return { __error: 'Tu usuario no puede subir archivos a este negocio.' };
+  return { __error: MENSAJES[clase][r.status] || MENSAJES[clase].otro };
+}
+
+/**
+ * Comprime, sube una imagen y devuelve su URL publica, o `{ __error }`.
+ *
+ * El nombre lleva timestamp + random (lo pone el worker) y nunca se reusa: la
+ * URL de una imagen vieja no cambia de contenido y se cachea un año.
+ *
+ * @param prefix  solo para reconocer el archivo en el bucket:
+ *                'producto', 'ticket', 'logo'... no afecta los permisos.
+ */
+export async function uploadTenantImage(tenantId, file, { prefix = 'img' } = {}) {
+  exigirTenant(tenantId, 'uploadTenantImage');
+
+  const prefijo = limpiarPrefijo(prefix);
+  const problema = validarImagen(file, { permitirIco: prefijo === 'favicon' });
+  if (problema) return { __error: problema };
+
+  const ext = file.name.split('.').pop().toLowerCase();
+  let listo;
+  if (ext === 'ico') {
+    listo = { blob: file, tipo: file.type || 'image/x-icon', ext: 'ico' };
+  } else {
+    try {
+      listo = await comprimirImagen(file);
+    } catch (e) {
+      console.error('comprimirImagen:', e?.message);
+      return { __error: 'No pudimos leer esa foto. Probá con una JPG o PNG.' };
+    }
+    if (listo.ext === 'jpeg') listo = { ...listo, ext: 'jpg' };
+  }
+  if (listo.blob.size > TAMANO_MAX_IMAGEN) {
+    return { __error: `La foto quedó en ${mb(listo.blob.size)} MB y el máximo es 1 MB. Probá con otra foto.` };
+  }
+  return enviar(tenantId, prefijo, listo, 'imagen');
 }
 
 /** Sube la musica del catalogo y devuelve su URL publica, o `{ __error }`. */
@@ -115,21 +165,7 @@ export async function uploadTenantAudio(tenantId, file) {
   if (problema) return { __error: problema };
 
   const ext = file.name.split('.').pop().toLowerCase();
-  const path = `${tenantId}/musica-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-  // Sin type (algunos sistemas lo dejan vacio) el bucket lo rechazaria.
+  // Sin type (algunos sistemas lo dejan vacio) el worker lo rechazaria.
   const tipos = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', wav: 'audio/wav' };
-  const contentType = file.type || tipos[ext];
-
-  const { data, error } = await supabase.storage
-    .from(BUCKET)
-    .upload(path, file, { contentType, cacheControl: '31536000', upsert: false });
-
-  if (error) {
-    console.error('uploadTenantAudio:', error.message);
-    const m = error.message.toLowerCase();
-    if (m.includes('exceeded') || m.includes('too large')) return { __error: 'La canción es muy pesada. El máximo es 5 MB.' };
-    if (m.includes('mime') || m.includes('not allowed')) return { __error: 'Ese tipo de archivo no se puede usar. Probá con un MP3.' };
-    return { __error: 'No se pudo subir la canción. Probá de nuevo.' };
-  }
-  return supabase.storage.from(BUCKET).getPublicUrl(data.path).data.publicUrl;
+  return enviar(tenantId, 'musica', { blob: file, tipo: file.type || tipos[ext], ext }, 'audio');
 }
