@@ -11,6 +11,7 @@
 //
 // ── QUE MIRA ──
 //   - la landing (dico.grupodivianco.com) renderiza
+//   - una direccion inventada responde HTTP 404 con la pagina de error
 //   - el catalogo de cada negocio real: su get_catalog (el que pide la pagina)
 //     responde con productos, el titulo es el biz_name de ESE negocio, el tema
 //     salio de los settings reales y hay al menos un producto a la vista
@@ -78,6 +79,12 @@ test('landing: dico.grupodivianco.com renderiza', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Tu tiempo vuelve a ser tuyo.' })).toBeVisible()
   await expect(page.locator('a[href="/registro"]').first()).toBeVisible()
   expect(errores, 'errores JS sin atrapar en la landing').toEqual([])
+})
+
+test('una direccion inventada responde 404 de verdad', async ({ page }) => {
+  const res = await page.goto(`https://${RAIZ}/no-existe-123`)
+  expect(res?.status(), 'la ruta inventada no dio HTTP 404').toBe(404)
+  await expect(page.getByRole('heading', { name: 'Parece que te perdiste' })).toBeVisible()
 })
 
 /**

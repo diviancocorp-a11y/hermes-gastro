@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 · Página no encontrada</title>
+<meta name="robots" content="noindex">
+<!--
+  Basado en "Page Not Found" de @minhxthanh (21st.dev), licencia MIT.
+  https://21st.dev/@minhxthanh/components/404-page-not-found/page-not-found
+  La animación GIF no forma parte del código MIT: se carga desde cdn.21st.dev,
+  tal como la usa el componente. Si no carga, la página queda solo con texto.
+-->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:#000}
+body{font-family:Georgia,"Times New Roman",serif}
+main{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:24px 16px;text-align:center}
+.box{width:100%;max-width:760px}
+.gif{height:250px;background:url("https://cdn.21st.dev/assets/mirror/35/354f63f88b57aceea4536df0c0cff0c3592aa46fe887ff910751fefc12f3e76c.gif") center/contain no-repeat}
+h1{margin:0;padding-top:24px;font-size:60px;font-weight:400;line-height:1}
+.txt{margin-top:-50px}
+h2{margin:0 0 16px;font-size:24px;font-weight:700}
+p{margin:0 0 24px;font-size:17px}
+.btn{display:inline-block;margin:20px 0;padding:11px 22px;border-radius:6px;background:#16a34a;color:#fff;text-decoration:none;font:600 15px system-ui,-apple-system,"Segoe UI",sans-serif}
+.btn:hover{background:#15803d}
+.btn:focus-visible{outline:3px solid #000;outline-offset:3px}
+.nogif .gif{height:auto;background:none}
+.nogif .txt{margin-top:20px}
+@media(min-width:640px){.gif{height:350px}h1{font-size:72px;padding-top:32px}h2{font-size:30px}}
+@media(min-width:768px){.gif{height:400px}h1{font-size:96px}}
+</style>
+<script>
+(function(){var i=new Image();i.onerror=function(){document.documentElement.className+=' nogif'};i.src="https://cdn.21st.dev/assets/mirror/35/354f63f88b57aceea4536df0c0cff0c3592aa46fe887ff910751fefc12f3e76c.gif"})();
+</script>
+</head>
+<body>
+<main>
+  <div class="box">
+    <div class="gif"><h1>404</h1></div>
+    <div class="txt">
+      <h2>Parece que te perdiste</h2>
+      <p>La página que buscas no está disponible.</p>
+      <a class="btn" href="/">Volver al inicio</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>
