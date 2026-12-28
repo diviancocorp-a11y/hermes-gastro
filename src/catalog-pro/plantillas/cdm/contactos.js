@@ -1,5 +1,8 @@
 // Se completa solo con la direccion confirmada del canal.
 export const CORREO_CDM = '';
+// Usuario confirmado por Ricky el 22/dic/2026. Manda sobre settings, que guarda
+// otra cuenta (cdm.tv), y sigue visible si la base no responde.
+export const INSTAGRAM_CDM = 'somoscdmtv';
 
 const REDES = {
   instagram: { base: 'https://www.instagram.com/', hosts: ['instagram.com', 'www.instagram.com'] },
@@ -32,7 +35,7 @@ export function enlaceCorreo(valor, asunto = '') {
 export function contactosCdm(settings = {}, correo = CORREO_CDM) {
   return [
     { id: 'correo', nombre: 'Correo', href: enlaceCorreo(correo) },
-    { id: 'instagram', nombre: 'Instagram', href: enlaceSocial('instagram', settings.instagram) },
+    { id: 'instagram', nombre: 'Instagram', href: enlaceSocial('instagram', INSTAGRAM_CDM) },
     { id: 'facebook', nombre: 'Facebook', href: enlaceSocial('facebook', settings.facebook) },
     { id: 'youtube', nombre: 'YouTube', href: enlaceSocial('youtube', settings.youtube) },
     { id: 'tiktok', nombre: 'TikTok', href: enlaceSocial('tiktok', settings.tiktok) },

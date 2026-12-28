@@ -32,8 +32,11 @@ explícito permitió emitir HTTPS válido sin depender del certificado wildcard.
 
 La cabecera es negra translúcida, el estudio se presenta dentro de un monitor
 en HTML/CSS y el footer negro ofrece solo Correo, Instagram, Facebook, YouTube
-y TikTok. Las redes se leen de settings; el correo de esta portada se configura
-en `src/catalog-pro/plantillas/cdm/contactos.js`. Los canales no confirmados
+y TikTok. El Instagram `@somoscdmtv` y el correo se fijan en
+`src/catalog-pro/plantillas/cdm/contactos.js`, asi que no dependen de la base;
+el resto de las redes se lee de settings. La tarjeta al compartir tiene
+`respaldo` en `src/lib/ogTenants.js` y la 404 propia esta en `public/404.html` (direcciones que no existen) y en
+`NoEncontradaCdm.jsx` (rutas que descarta el router). Los canales no confirmados
 permanecen inertes y señalados como próximos, sin URLs inventadas.
 
 La tienda se activa desde el panel después de cargar productos, definir cómo se

@@ -79,7 +79,7 @@ describe('api/og', () => {
   });
 
   it('si get_tenant_brand no trae name tampoco manda la tarjeta del tenant', async () => {
-    const html = await pedir('cdm.divianco.app', {});
+    const html = await pedir('gsptecnole.divianco.app', {});
     expect(og(html, 'og:image')).toEqual([]);
   });
 
@@ -111,8 +111,16 @@ describe('api/og', () => {
     expect(og(html, 'og:image')).toEqual(['https://x.test/portada.jpg']);
   });
 
+  it.each([['caida', {}, { falla: true }], ['sin marca', null, {}]])('cdm conserva su identidad con la base %s', async (_caso, brand, opciones) => {
+    const html = await pedir('cdm.divianco.app', brand, opciones);
+    expect(og(html, 'og:title')).toEqual(['CDM TV']);
+    expect(og(html, 'og:image')).toEqual(['https://cdm.divianco.app/brand/og/cdm.png?v=2']);
+    expect(og(html, 'twitter:card')).toEqual(['summary_large_image']);
+    expect(html).not.toMatch(/Dico|pedido/);
+  });
+
   it('si get_tenant_brand devuelve null queda la marca de Dico sin imagen de tenant', async () => {
-    const html = await pedir('cdm.divianco.app', null);
+    const html = await pedir('gsptecnole.divianco.app', null);
     expect(og(html, 'og:title')[0]).toMatch(/Dico/);
     expect(og(html, 'og:image')).toEqual([]);
     expect(og(html, 'twitter:card')).toEqual(['summary']);

@@ -66,6 +66,7 @@ export default async function handler(req, res) {
   let color = '#0f0e0d';
 
   if (slug) {
+    let brand = null;
     try {
       const base = process.env.VITE_SUPABASE_URL;
       const key = process.env.VITE_SUPABASE_ANON_KEY;
@@ -77,33 +78,34 @@ export default async function handler(req, res) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ p_slug: slug }),
+        // Una base colgada no puede dejar al bot sin respuesta.
+        signal: AbortSignal.timeout(2500),
       });
-      if (r.ok) {
-        const brand = await r.json();
-        if (brand?.name) {
-          title = brand.name;
-          description = brand.slogan || `Mirá el catálogo de ${brand.name} y hacé tu pedido online.`;
-          // Orden de la imagen, nunca un SVG (esSvg salta a la siguiente):
-          // 1) la que el dueno eligio en Personalizacion (og_image_url),
-          // 2) la tarjeta propia del tenant (public/brand/og/, ver ogTenants.js),
-          // 3) su portada, 4) su logo. Solo con el tenant resuelto: la tarjeta
-          // de un tenant no se mezcla con el titulo de Dico. Medidas y alt solo
-          // para la tarjeta: de las URLs del dueno no sabemos el tamano.
-          const tarjeta = OG_TENANTS[slug];
-          if (brand.og_image_url && !esSvg(brand.og_image_url)) {
-            image = brand.og_image_url;
-          } else if (tarjeta) {
-            image = `https://${host}/brand/og/${tarjeta.archivo}?v=${tarjeta.version}`;
-            imageAlt = tarjeta.alt;
-            imageSize = true;
-          } else {
-            image = [brand.cover_url, brand.logo_url].find((u) => u && !esSvg(u)) || null;
-          }
-          color = brand.logo_color || color;
-        }
-      }
+      if (r.ok) brand = await r.json();
     } catch {
-      // Cae a la marca generica.
+      // Sin base: respaldo del sitio o marca generica.
+    }
+    if (!brand?.name) brand = OG_TENANTS[slug]?.respaldo;
+    if (brand?.name) {
+      title = brand.name;
+      description = brand.slogan || `Mirá el catálogo de ${brand.name} y hacé tu pedido online.`;
+      // Orden de la imagen, nunca un SVG (esSvg salta a la siguiente):
+      // 1) la que el dueno eligio en Personalizacion (og_image_url),
+      // 2) la tarjeta propia del tenant (public/brand/og/, ver ogTenants.js),
+      // 3) su portada, 4) su logo. Solo con el tenant resuelto: la tarjeta
+      // de un tenant no se mezcla con el titulo de Dico. Medidas y alt solo
+      // para la tarjeta: de las URLs del dueno no sabemos el tamano.
+      const tarjeta = OG_TENANTS[slug];
+      if (brand.og_image_url && !esSvg(brand.og_image_url)) {
+        image = brand.og_image_url;
+      } else if (tarjeta) {
+        image = `https://${host}/brand/og/${tarjeta.archivo}?v=${tarjeta.version}`;
+        imageAlt = tarjeta.alt;
+        imageSize = true;
+      } else {
+        image = [brand.cover_url, brand.logo_url].find((u) => u && !esSvg(u)) || null;
+      }
+      color = brand.logo_color || color;
     }
   }
 

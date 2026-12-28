@@ -23,11 +23,11 @@ describe('landing independiente de CDM', () => {
     expect(screen.getByText(/No corresponde a un episodio publicado/)).toBeInTheDocument();
     expect(screen.getByText(/Todavía no hay productos ni entradas a la venta/)).toBeInTheDocument();
     await waitFor(() => expect(fetchCatalog).toHaveBeenCalledOnce());
-    expect(screen.getByRole('link', { name: /Ver canales de contacto/ })).toHaveAttribute('href', '#cdm-contacto');
-    expect(screen.getByText(/Estamos preparando nuestros canales de contacto/)).toBeInTheDocument();
-    expect(container.querySelectorAll('.cdm-streaming__burbuja--pendiente')).toHaveLength(5);
-    expect(container.querySelectorAll('.cdm-streaming__burbuja[href]')).toHaveLength(0);
-    expect([...container.querySelectorAll('a')].every((link) => /^(#|\/admin|https:\/\/dico\.grupodivianco\.com$)/.test(link.getAttribute('href')))).toBe(true);
+    expect(screen.getByRole('link', { name: /Escríbenos en Instagram/ })).toHaveAttribute('href', 'https://www.instagram.com/somoscdmtv');
+    expect(screen.getByText(/Más formas de encontrarnos, próximamente/)).toBeInTheDocument();
+    expect(container.querySelectorAll('.cdm-streaming__burbuja--pendiente')).toHaveLength(4);
+    expect(container.querySelectorAll('.cdm-streaming__burbuja[href]')).toHaveLength(1);
+    expect([...container.querySelectorAll('a')].every((link) => /^(#|\/admin|https:\/\/dico\.grupodivianco\.com$|https:\/\/www.instagram.com\/somoscdmtv$)/.test(link.getAttribute('href')))).toBe(true);
     expect(screen.queryByText(/WhatsApp|Música|Pausar animaciones/)).not.toBeInTheDocument();
     const estudio = container.querySelector('.cdm-streaming__monitor-pantalla img');
     expect(estudio).toHaveAttribute('width', '1672');
@@ -46,13 +46,20 @@ describe('landing independiente de CDM', () => {
   it('publica solo redes configuradas y excluye WhatsApp aunque este cargado', async () => {
     fetchCatalog.mockResolvedValue({ settings: { instagram: '@cdm.isla', facebook: 'https://www.facebook.com/cdm.isla', youtube: 'https://www.youtube.com/@cdmisla', tiktok: '@cdmisla', whatsapp: '+58 414 123 4567' } });
     render(<_PlantillaCdm />);
-    expect(await screen.findByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/cdm.isla');
+    expect(await screen.findByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/somoscdmtv');
     expect(screen.getByRole('link', { name: 'Facebook' })).toHaveAttribute('href', 'https://www.facebook.com/cdm.isla');
     expect(screen.getByRole('link', { name: 'YouTube' })).toHaveAttribute('href', 'https://www.youtube.com/@cdmisla');
     expect(screen.getByRole('link', { name: 'TikTok' })).toHaveAttribute('href', 'https://www.tiktok.com/@cdmisla');
     expect(document.querySelector('a[href*="wa.me"]')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Correo, próximamente')).not.toHaveAttribute('href');
     expect(screen.getByLabelText('Correo, próximamente')).not.toHaveAttribute('tabindex');
+  });
+
+  it('mantiene Instagram aunque la base no responda', async () => {
+    fetchCatalog.mockRejectedValue(new Error('402'));
+    render(<_PlantillaCdm />);
+    await waitFor(() => expect(fetchCatalog).toHaveBeenCalledOnce());
+    expect(screen.getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/somoscdmtv');
   });
 
   it('rechaza protocolos, dominios y correos no seguros', () => {
