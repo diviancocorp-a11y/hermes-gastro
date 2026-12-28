@@ -25,13 +25,30 @@ p{margin:0 0 24px;font-size:17px}
 .btn{display:inline-block;margin:20px 0;padding:11px 22px;border-radius:6px;background:#16a34a;color:#fff;text-decoration:none;font:600 15px system-ui,-apple-system,"Segoe UI",sans-serif}
 .btn:hover{background:#15803d}
 .btn:focus-visible{outline:3px solid #000;outline-offset:3px}
+.cdm-404{display:none}
+.cdm body{background:#632bff;color:#fff;font-family:"Overused Grotesk",system-ui,sans-serif;line-height:1.5}
+.cdm main{display:none}
+.cdm .cdm-404{display:block;min-height:100svh}
+.cdm-404 header{padding:16px clamp(24px,4vw,64px);background:rgb(21 18 28/.84)}
+.cdm-404 header a{display:block;width:clamp(120px,12vw,156px);padding:8px 0}
+.cdm-404 img{display:block;width:100%;height:auto}
+.cdm-404 section{padding:clamp(72px,10vw,144px) clamp(24px,4vw,64px)}
+.cdm-404 h1{padding:0;color:#d6ff39;font-size:clamp(58px,11vw,160px);font-weight:800;letter-spacing:-.055em;line-height:.96}
+.cdm-404 p{max-width:34ch;margin:32px 0;font-size:clamp(18px,1.6vw,22px)}
+.cdm-404 .volver{display:inline-flex;align-items:center;gap:24px;min-height:56px;padding:14px 24px;border-radius:999px;background:#d6ff39;color:#15121c;font-size:18px;font-weight:700;text-decoration:none}
+.cdm-404 .volver:hover{text-decoration:underline;text-underline-offset:.2em}
+.cdm-404 a:focus-visible{outline:3px solid #fff;outline-offset:6px}
+@font-face{font-family:"Overused Grotesk";src:url("/fonts/dico/overused-grotesk/OverusedGrotesk-VF.woff2") format("woff2");font-weight:300 900;font-display:swap}
 .nogif .gif{height:auto;background:none}
 .nogif .txt{margin-top:20px}
 @media(min-width:640px){.gif{height:350px}h1{font-size:72px;padding-top:32px}h2{font-size:30px}}
 @media(min-width:768px){.gif{height:400px}h1{font-size:96px}}
 </style>
 <script>
-(function(){var i=new Image();i.onerror=function(){document.documentElement.className+=' nogif'};i.src="https://cdn.21st.dev/assets/mirror/35/354f63f88b57aceea4536df0c0cff0c3592aa46fe887ff910751fefc12f3e76c.gif"})();
+(function(){
+// CDM tiene identidad propia: mismo HTTP 404, con su marca (ver NoEncontradaCdm.jsx).
+if(location.hostname==='cdm.divianco.app'){document.documentElement.className='cdm';document.title='CDM — Página no encontrada';var l=document.createElement('link');l.rel='icon';l.href='/brand/cdm/avatar.svg';document.head.appendChild(l);return}
+var i=new Image();i.onerror=function(){document.documentElement.className+=' nogif'};i.src="https://cdn.21st.dev/assets/mirror/35/354f63f88b57aceea4536df0c0cff0c3592aa46fe887ff910751fefc12f3e76c.gif"})();
 </script>
 </head>
 <body>
@@ -45,5 +62,13 @@ p{margin:0 0 24px;font-size:17px}
     </div>
   </div>
 </main>
+<div class="cdm-404">
+  <header><a href="/" aria-label="CDM, inicio"><img src="/brand/cdm/logo.svg" alt="CDM TV" width="938" height="349" loading="lazy"></a></header>
+  <section>
+    <h1>Aquí no<br>hay señal.</h1>
+    <p>Esta página no existe o cambió de lugar. El tema sigue en la portada.</p>
+    <a class="volver" href="/">Volver a la portada <span aria-hidden="true">↗</span></a>
+  </section>
+</div>
 </body>
 </html>

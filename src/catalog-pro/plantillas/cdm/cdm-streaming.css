@@ -27,13 +27,14 @@
   isolation: isolate;
 }
 .cdm-streaming *, .cdm-streaming *::before, .cdm-streaming *::after { box-sizing: border-box; }
-.cdm-streaming :is(h1,h2,p,figure,dl,dd) { margin: 0; }
-.cdm-streaming :is(h1,h2) { font-family: var(--cdm-streaming-font); font-weight: 800; letter-spacing: -.055em; line-height: .96; text-wrap: balance; }
+/* Sin :is(): el build agrega :-webkit-any(), que pesa como una clase y anula los margenes de abajo. */
+.cdm-streaming h1, .cdm-streaming h2, .cdm-streaming p, .cdm-streaming figure, .cdm-streaming dl, .cdm-streaming dd { margin: 0; }
+.cdm-streaming h1, .cdm-streaming h2 { font-family: var(--cdm-streaming-font); font-weight: 800; letter-spacing: -.055em; line-height: .96; text-wrap: balance; }
 .cdm-streaming h2 { font-size: var(--cdm-streaming-title); }
 .cdm-streaming p { font-size: var(--cdm-streaming-body); }
 .cdm-streaming a { color: inherit; text-decoration: none; }
 .cdm-streaming a:hover { text-decoration: underline; text-underline-offset: .2em; }
-.cdm-streaming :is(a,input):focus-visible { outline: 3px solid currentColor; outline-offset: 6px; }
+.cdm-streaming a:focus-visible, .cdm-streaming input:focus-visible { outline: 3px solid currentColor; outline-offset: 6px; }
 .cdm-streaming img { display: block; width: 100%; height: auto; }
 .cdm-streaming section, .cdm-streaming__footer, .cdm-streaming__propuesta[id] { scroll-margin-top: 128px; }
 .cdm-streaming__header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px var(--cdm-streaming-space); position: sticky; top: 0; z-index: 20; background: var(--cdm-streaming-header-bg); }
@@ -57,6 +58,10 @@
 .cdm-streaming__monitor-base { width: 38%; height: 13px; margin-inline: auto; border-radius: 9px 9px 4px 4px; background: var(--cdm-streaming-ink); }
 .cdm-streaming__propuesta figcaption { display: grid; gap: 6px; padding-top: 16px; font-size: var(--cdm-streaming-small); line-height: 1.4; }
 .cdm-streaming__propuesta figcaption strong { font-size: 18px; font-weight: 700; }
+.cdm-streaming--perdida { min-height: 100svh; }
+.cdm-streaming__perdida { padding: var(--cdm-streaming-section) var(--cdm-streaming-space); }
+.cdm-streaming__perdida h1 { color: var(--cdm-streaming-lime); font-size: clamp(58px, 11vw, 160px); }
+.cdm-streaming__perdida p { max-width: 34ch; margin-block: 32px; }
 .cdm-streaming__proyecto { display: grid; grid-template-columns: 1fr 1fr; gap: 10%; padding: var(--cdm-streaming-section) var(--cdm-streaming-space); color: var(--cdm-streaming-ink); background: var(--cdm-streaming-lime); }
 .cdm-streaming__manifiesto > p { max-width: 40ch; }
 .cdm-streaming__manifiesto dl { margin-top: 40px; display: grid; gap: 28px; }

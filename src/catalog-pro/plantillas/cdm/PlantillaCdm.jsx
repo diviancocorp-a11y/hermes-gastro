@@ -5,12 +5,11 @@ import estudio from './assets/estudio.webp';
 import pantalla from './assets/pantalla.webp';
 import objetos from './assets/objetos.webp';
 import encuentro from './assets/encuentro.webp';
-import { contactosCdm, CORREO_CDM, enlaceCorreo } from './contactos';
+import { contactosCdm, CORREO_CDM, enlaceCorreo, enlaceSocial, INSTAGRAM_CDM } from './contactos';
+import { cabezaCdm, LOGO_CDM as LOGO } from './identidad';
 import './cdm-streaming.css';
 import DicoTenantBanner from '../../../components/dico/DicoTenantBanner';
 
-const LOGO = '/brand/cdm/logo.svg';
-const AVATAR = '/brand/cdm/avatar.svg';
 const HEAD_SELECTORS = ['meta[name="description"]', 'meta[name="theme-color"]', 'link[rel="icon"]', 'link[rel="apple-touch-icon"]', 'link[rel="manifest"]'];
 
 function IconoContacto({ canal }) {
@@ -47,7 +46,7 @@ export default function PlantillaCdm() {
     const listo = document.body.getAttribute('data-cp-theme-listo');
     let temaCache;
     try { temaCache = localStorage.getItem('cp_theme'); } catch { /* Sin almacenamiento local. */ }
-    applyTenantHead({ biz_name: 'CDM', slogan: 'La isla tiene tema', description: 'Un proyecto de streaming y entretenimiento desde Isla de Margarita, Venezuela. Conversación, humor y cultura. Estamos preparando el canal.', logo_color: color, logo_url: LOGO, favicon_url: AVATAR, catalog_theme: 'carbon', __slug: 'cdm' });
+    applyTenantHead(cabezaCdm(color));
     return () => {
       document.title = titulo;
       guardados.forEach(({ selector, nodos }) => {
@@ -130,14 +129,14 @@ export default function PlantillaCdm() {
         <div className="cdm-streaming__contacto">
           <fieldset><legend>¿Qué te acerca a CDM?</legend><div className="cdm-streaming__intereses">{[['participar', 'Participar'], ['marcas', 'Mi marca'], ['eventos', 'Encuentros']].map(([valor, nombre]) => <label key={valor}><input type="radio" name="cdm-interes" value={valor} checked={interes === valor} onChange={() => setInteres(valor)} /><span>{nombre}</span></label>)}</div></fieldset>
           <p className="cdm-streaming__interes-texto" aria-live="polite">{intereses[interes]}</p>
-          <a className="cdm-streaming__boton cdm-streaming__boton--oscuro" href={correo || '#cdm-contacto'}>{correo ? 'Escribir a CDM' : 'Ver canales de contacto'} <span aria-hidden="true">↗</span></a>
+          <a className="cdm-streaming__boton cdm-streaming__boton--oscuro" href={correo || enlaceSocial('instagram', INSTAGRAM_CDM)} {...(correo ? {} : { target: '_blank', rel: 'noreferrer' })}>{correo ? 'Escribir a CDM' : 'Escríbenos en Instagram'} <span aria-hidden="true">↗</span></a>
         </div>
       </section>
 
       <footer className="cdm-streaming__footer" id="cdm-contacto">
         <div className="cdm-streaming__footer-arriba">
           <div className="cdm-streaming__footer-marca"><a href="#cdm-inicio" aria-label="CDM, volver al inicio"><img src={LOGO} alt="CDM TV" width="938" height="349" loading="lazy" /></a><p>La isla tiene tema.<br />Y tu voz tiene lugar.</p></div>
-          <div className="cdm-streaming__canales"><h2>Conversemos.</h2><ul aria-label="Canales de contacto">{contactos.map((canal) => <li key={canal.id}>{canal.href ? <a className="cdm-streaming__burbuja" href={canal.href} {...(canal.id === 'correo' ? {} : { target: '_blank', rel: 'noreferrer' })}><IconoContacto canal={canal.id} /><span>{canal.nombre}</span></a> : <span className="cdm-streaming__burbuja cdm-streaming__burbuja--pendiente" aria-label={`${canal.nombre}, próximamente`}><IconoContacto canal={canal.id} /><span>{canal.nombre}</span></span>}</li>)}</ul>{pendientes && <p className="cdm-streaming__canales-nota">{contactos.every((canal) => !canal.href) ? 'Estamos preparando nuestros canales de contacto.' : 'Más formas de encontrarnos, próximamente.'}</p>}</div>
+          <div className="cdm-streaming__canales"><h2>Conversemos.</h2><ul aria-label="Canales de contacto">{contactos.map((canal) => <li key={canal.id}>{canal.href ? <a className="cdm-streaming__burbuja" href={canal.href} {...(canal.id === 'correo' ? {} : { target: '_blank', rel: 'noreferrer' })}><IconoContacto canal={canal.id} /><span>{canal.nombre}</span></a> : <span className="cdm-streaming__burbuja cdm-streaming__burbuja--pendiente" aria-label={`${canal.nombre}, próximamente`}><IconoContacto canal={canal.id} /><span>{canal.nombre}</span></span>}</li>)}</ul>{pendientes && <p className="cdm-streaming__canales-nota">Más formas de encontrarnos, próximamente.</p>}</div>
           <div className="cdm-streaming__footer-invita"><h2>¿Nos encontramos<br />en la próxima?</h2><a className="cdm-streaming__boton" href="#cdm-participa">Conoce cómo participar <span aria-hidden="true">↗</span></a></div>
         </div>
         <nav className="cdm-streaming__footer-nav" aria-label="Explora CDM"><a href="#cdm-proyecto">El proyecto</a><a href="#cdm-estudio">Estudio</a><a href="#cdm-participa">Comunidad</a><a href="/admin">Acceso al equipo <span aria-hidden="true">↗</span></a></nav>

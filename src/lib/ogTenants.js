@@ -5,6 +5,8 @@
 //
 // `version` va en la URL (?v=): WhatsApp y Facebook cachean la imagen por URL,
 // asi que al regenerar una tarjeta hay que subirla.
+// `respaldo` es la identidad que ve el bot si la base no responde (cuota, caida).
+// Solo para sitios de marca fija: sin el, api/og.js cae a la tarjeta de Dico.
 // Orden en api/og.js (nunca un SVG): og_image_url que el dueno eligio en
 // Personalizacion, esta tarjeta, cover_url y logo_url del tenant.
 
@@ -21,6 +23,11 @@ export const OG_TENANTS = {
     archivo: 'cdm.png',
     version: 2,
     alt: 'CDM TV: la isla tiene tema',
+    respaldo: {
+      name: 'CDM TV',
+      slogan: 'La isla tiene tema. Un canal de streaming en preparación, desde Margarita, Venezuela.',
+      logo_color: '#632bff',
+    },
   },
   ciudadanosdelmundo: {
     archivo: 'ciudadanosdelmundo.jpg',

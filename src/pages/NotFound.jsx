@@ -6,7 +6,11 @@
 // ATENCION: el GIF no es parte del codigo MIT. Es obra de un tercero (el mismo
 // archivo del shot 2083086 de Dribbble) servida desde cdn.21st.dev; Ricky lo
 // aprobo el 24/dic/2026. Si no carga, la pagina queda solo con texto.
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { getTenantSlugSync } from "../lib/activeTenant";
+import { lazyReload } from "../lib/lazyReload";
+
+const NoEncontradaCdm = lazyReload(() => import("../catalog-pro/plantillas/cdm/NoEncontradaCdm"));
 
 const CAVEMAN_GIF = "https://cdn.21st.dev/assets/mirror/35/354f63f88b57aceea4536df0c0cff0c3592aa46fe887ff910751fefc12f3e76c.gif";
 
@@ -28,7 +32,13 @@ const CSS = `
 @media(min-width:768px){.nf-gif{height:400px}.nf h1{font-size:96px}}
 `;
 
+// CDM tiene identidad propia. Su version sin app esta en public/404.html.
 export default function NotFound() {
+  if (getTenantSlugSync() === "cdm") return <Suspense fallback={null}><NoEncontradaCdm /></Suspense>;
+  return <NoEncontradaGeneral />;
+}
+
+function NoEncontradaGeneral() {
   const [sinGif, setSinGif] = useState(false);
 
   return (
