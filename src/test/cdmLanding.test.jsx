@@ -1,75 +1,84 @@
+import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import _PlantillaCdm from '../catalog-pro/plantillas/cdm/PlantillaCdm';
-import { contactosCdm, enlaceCorreo, enlaceSocial } from '../catalog-pro/plantillas/cdm/contactos';
+import { horaLegible, momentoCdm } from '../catalog-pro/plantillas/cdm/horaCdm';
 
-const { fetchCatalog } = vi.hoisted(() => ({ fetchCatalog: vi.fn() }));
-vi.mock('../services/catalog', () => ({ fetchCatalog }));
+// Caracas es UTC-4 todo el año.
+const enCaracas = (hora) => new Date(`2026-12-29T${hora}:00-04:00`);
+const INSTAGRAM = 'https://www.instagram.com/somoscdmtv/';
 
-beforeEach(() => {
-  fetchCatalog.mockReset().mockResolvedValue({ settings: {} });
-});
-afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(enCaracas('20:30')); });
+afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('landing independiente de CDM', () => {
-  it('presenta un proyecto en preparacion y rotula las cuatro aplicaciones conceptuales', async () => {
+  it('presenta el canal en preparacion, sin fingir una emision', () => {
     const { container } = render(<_PlantillaCdm />);
     expect(container.firstChild).toHaveClass('cp-root', 'cdm-streaming');
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('La islatiene tema.');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('La isla tiene tema');
     expect(screen.getByText(/Estamos preparando CDM/)).toBeInTheDocument();
-    expect(container.querySelectorAll('figure')).toHaveLength(4);
-    expect([...container.querySelectorAll('figure')].every((node) => /conceptual/i.test(node.textContent))).toBe(true);
-    expect(screen.getByText(/No corresponde a un episodio publicado/)).toBeInTheDocument();
-    expect(screen.getByText(/Todavía no hay productos ni entradas a la venta/)).toBeInTheDocument();
-    await waitFor(() => expect(fetchCatalog).toHaveBeenCalledOnce());
-    expect(screen.getByRole('link', { name: /Escríbenos en Instagram/ })).toHaveAttribute('href', 'https://www.instagram.com/somoscdmtv');
-    expect(screen.getByText(/Más formas de encontrarnos, próximamente/)).toBeInTheDocument();
-    expect(container.querySelectorAll('.cdm-streaming__burbuja--pendiente')).toHaveLength(4);
-    expect(container.querySelectorAll('.cdm-streaming__burbuja[href]')).toHaveLength(1);
-    expect([...container.querySelectorAll('a')].every((link) => /^(#|\/admin|https:\/\/dico\.grupodivianco\.com$|https:\/\/www.instagram.com\/somoscdmtv$)/.test(link.getAttribute('href')))).toBe(true);
-    expect(screen.queryByText(/WhatsApp|Música|Pausar animaciones/)).not.toBeInTheDocument();
-    const estudio = container.querySelector('.cdm-streaming__monitor-pantalla img');
-    expect(estudio).toHaveAttribute('width', '1672');
-    expect(estudio).toHaveAttribute('height', '941');
-    expect(container.querySelector('.cdm-streaming__monitor-soporte')).toBeInTheDocument();
+    expect(screen.getByText(/La fecha está por anunciar/)).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/En vivo|Repetición|Ejemplo|Faltan/);
+    expect(screen.getByText(/Las personas no son reales/)).toBeInTheDocument();
+    expect(screen.getByText(/Imagen de idea del estudio/)).toBeInTheDocument();
+  });
+
+  it('solo enlaza a lo que existe', () => {
+    const { container } = render(<_PlantillaCdm />);
+    expect(screen.getByRole('link', { name: 'Escríbenos a @somoscdmtv' })).toHaveAttribute('href', INSTAGRAM);
+    for (const enlace of container.querySelectorAll('a')) {
+      const href = enlace.getAttribute('href');
+      if (href.startsWith('#')) expect(container.querySelector(href)).toBeInTheDocument();
+      else expect([INSTAGRAM, 'https://dico.grupodivianco.com']).toContain(href);
+    }
+    expect(container.querySelectorAll('[data-dico-tenant-banner]')).toHaveLength(1);
+  });
+
+  it('abre la ventana segun la hora de Margarita', () => {
+    const casos = [['05:59', 'noche'], ['06:00', 'dia'], ['16:59', 'dia'], ['17:00', 'tarde'], ['19:00', 'noche'], ['00:05', 'noche']];
+    for (const [hora, luz] of casos) expect(momentoCdm(enCaracas(hora)).luz, hora).toBe(luz);
+    expect(momentoCdm(enCaracas('00:05')).hora).toBe(0);
+    expect(horaLegible(enCaracas('20:30'), 'America/Caracas').replace(/\u00a0/g, ' ')).toBe('8:30 p. m.');
+    expect(horaLegible(enCaracas('00:05'), 'America/Caracas').replace(/\u00a0/g, ' ')).toBe('12:05 a. m.');
+  });
+
+  it('pasa de tarde a noche sin recargar', () => {
+    vi.setSystemTime(enCaracas('18:59'));
+    render(<_PlantillaCdm />);
+    expect(screen.getByAltText(/atardecer/)).toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(60000); });
+    expect(screen.getByAltText(/de noche/)).toBeInTheDocument();
+  });
+
+  it('marca la hora actual dentro de la jornada y ninguna fuera de ella', () => {
+    vi.setSystemTime(enCaracas('11:15'));
+    const { unmount } = render(<_PlantillaCdm />);
+    expect(screen.getAllByRole('listitem')).toHaveLength(12);
+    expect(screen.getByText('Ahora').parentElement).toHaveTextContent(/^11 a\.\sm\./);
+    expect(screen.getByText('Ahora').parentElement).toHaveAttribute('aria-current', 'time');
+    unmount();
+    vi.setSystemTime(enCaracas('20:30'));
+    render(<_PlantillaCdm />);
+    expect(screen.queryByText('Ahora')).not.toBeInTheDocument();
+  });
+
+  it('abre un enlace directo a una seccion', () => {
+    const bajar = vi.fn();
+    Element.prototype.scrollIntoView = bajar;
+    window.location.hash = '#cdm-participa';
+    render(<_PlantillaCdm />);
+    expect(bajar.mock.contexts[0]).toBe(document.getElementById('cdm-participa'));
+    window.location.hash = '';
+    delete Element.prototype.scrollIntoView;
   });
 
   it('cambia el interes sin fingir el envio de un formulario', () => {
     render(<_PlantillaCdm />);
     fireEvent.click(screen.getByRole('radio', { name: 'Mi marca' }));
     expect(screen.getByRole('radio', { name: 'Mi marca' })).toBeChecked();
-    expect(screen.getByText(/espacios para marcas que quieran acompañar/)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/Tu negocio puede ser parte/);
     expect(screen.queryByRole('button', { name: /enviar/i })).not.toBeInTheDocument();
-  });
-
-  it('publica solo redes configuradas y excluye WhatsApp aunque este cargado', async () => {
-    fetchCatalog.mockResolvedValue({ settings: { instagram: '@cdm.isla', facebook: 'https://www.facebook.com/cdm.isla', youtube: 'https://www.youtube.com/@cdmisla', tiktok: '@cdmisla', whatsapp: '+58 414 123 4567' } });
-    render(<_PlantillaCdm />);
-    expect(await screen.findByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/somoscdmtv');
-    expect(screen.getByRole('link', { name: 'Facebook' })).toHaveAttribute('href', 'https://www.facebook.com/cdm.isla');
-    expect(screen.getByRole('link', { name: 'YouTube' })).toHaveAttribute('href', 'https://www.youtube.com/@cdmisla');
-    expect(screen.getByRole('link', { name: 'TikTok' })).toHaveAttribute('href', 'https://www.tiktok.com/@cdmisla');
-    expect(document.querySelector('a[href*="wa.me"]')).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Correo, próximamente')).not.toHaveAttribute('href');
-    expect(screen.getByLabelText('Correo, próximamente')).not.toHaveAttribute('tabindex');
-  });
-
-  it('mantiene Instagram aunque la base no responda', async () => {
-    fetchCatalog.mockRejectedValue(new Error('402'));
-    render(<_PlantillaCdm />);
-    await waitFor(() => expect(fetchCatalog).toHaveBeenCalledOnce());
-    expect(screen.getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/somoscdmtv');
-  });
-
-  it('rechaza protocolos, dominios y correos no seguros', () => {
-    for (const entrada of ['javascript:alert(1)', 'http://instagram.com/cdm', 'https://instagram.com.evil.test/cdm', 'https://evil.test/cdm', 'https://user:pass@instagram.com/cdm']) {
-      expect(enlaceSocial('instagram', entrada)).toBeNull();
-    }
-    expect(enlaceSocial('tiktok', '@cdm.isla')).toBe('https://www.tiktok.com/@cdm.isla');
-    expect(enlaceCorreo('hola@cdm.test', 'Quiero participar')).toBe('mailto:hola@cdm.test?subject=Quiero%20participar');
-    expect(enlaceCorreo('hola@cdm.test%0aBcc:otro@test.com')).toBeNull();
-    expect(contactosCdm({}, 'hola@cdm.test').map((canal) => canal.id)).toEqual(['correo', 'instagram', 'facebook', 'youtube', 'tiktok']);
   });
 
   it('restaura titulo, favicon y tema al desmontar', () => {
@@ -79,7 +88,7 @@ describe('landing independiente de CDM', () => {
     icono.rel = 'icon'; icono.href = '/anterior.svg';
     document.head.appendChild(icono);
     const { unmount } = render(<_PlantillaCdm />);
-    expect(document.title).toContain('CDM');
+    expect(document.title).toBe('CDM TV — La isla tiene tema');
     expect(document.head.querySelector('link[rel="icon"]').getAttribute('href')).toBe('/brand/cdm/avatar.svg');
     unmount();
     expect(document.title).toBe('Página anterior');

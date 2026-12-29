@@ -30,14 +30,16 @@ Vercel tiene el dominio explícito `cdm.divianco.app`, verificado dentro de
 `hermes-platform`; el DNS wildcard de Cloudflare no se modificó. El alias
 explícito permitió emitir HTTPS válido sin depender del certificado wildcard.
 
-La cabecera es negra translúcida, el estudio se presenta dentro de un monitor
-en HTML/CSS y el footer negro ofrece solo Correo, Instagram, Facebook, YouTube
-y TikTok. El Instagram `@somoscdmtv` y el correo se fijan en
-`src/catalog-pro/plantillas/cdm/contactos.js`, asi que no dependen de la base;
-el resto de las redes se lee de settings. La tarjeta al compartir tiene
-`respaldo` en `src/lib/ogTenants.js` y la 404 propia esta en `public/404.html` (direcciones que no existen) y en
-`NoEncontradaCdm.jsx` (rutas que descarta el router). Los canales no confirmados
-permanecen inertes y señalados como próximos, sin URLs inventadas.
+La portada sigue el manual de CDM TV (repositorio `oficinas-divianco`,
+`docs/cdmtv/`): barra negra, titulares en Rubik, la ventana del estudio según la
+hora de Margarita y una franja de 8 a. m. a 8 p. m. con un solo programa a las
+10. Solo muestra el estado real, en preparación: no hay emisión, y por eso no
+aparecen «En vivo», cuentas atrás ni repeticiones. No consulta la base. El
+Instagram `@somoscdmtv` está fijo en `identidad.js` y es el único contacto
+confirmado; las redes que no existen no se muestran. `/admin` sigue activo,
+sin enlace en la portada. La tarjeta al compartir tiene `respaldo` en
+`src/lib/ogTenants.js` y la 404 propia está en `public/404.html` (direcciones
+que no existen) y en `NoEncontradaCdm.jsx` (rutas que descarta el router).
 
 La tienda se activa desde el panel después de cargar productos, definir cómo se
 cobra y comprobar el flujo de compra. La página puede anunciar eventos. La

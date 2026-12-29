@@ -97,12 +97,12 @@ const GSP = {
 }
 
 // ---------------------------------------------------------------------------
-// CDM: composicion de marca. Violeta y lima de cdm-streaming.css, logo del
-// sitio. Sin estudio.webp: es una imagen conceptual hecha con IA.
+// CDM: composicion de marca. Violeta, lima y Rubik de cdm-streaming.css, logo
+// del sitio. Sin imagenes del estudio: son ideas, no fotos.
 // ---------------------------------------------------------------------------
 const CDM = {
   hojas: ['/styles/dico-tokens.css', '/styles/dico-fonts.css', '/plantillas/cdm/cdm-streaming.css'],
-  caras: [{ familia: 'Overused Grotesk', peso: '300 900', muestra: '800 64px "Overused Grotesk"' }],
+  caras: [{ familia: 'CDM Rubik', peso: '300 900', muestra: '900 64px "CDM Rubik"' }],
   logos: ['.og-logo'],
   cuadrado: ['.og-logo', '.og-lema'],
   formato: 'png',
@@ -110,7 +110,7 @@ const CDM = {
   css: `
     .og.cdm-streaming { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 60px; background: var(--cdm-streaming-violet); }
     .og.cdm-streaming .og-logo { display: block; width: 560px; height: auto; }
-    .og.cdm-streaming .og-lema { margin-top: 52px; text-align: center; font-size: 68px; font-weight: 800; letter-spacing: -.045em; line-height: 1; color: var(--cdm-streaming-white); }
+    .og.cdm-streaming .og-lema { margin-top: 52px; text-align: center; font-family: var(--cdm-streaming-display); font-size: 62px; font-weight: 900; letter-spacing: -.035em; line-height: 1; color: var(--cdm-streaming-white); }
     .og.cdm-streaming .og-lema span { color: var(--cdm-streaming-lime); }
   `,
   html: `

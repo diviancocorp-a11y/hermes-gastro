@@ -1,47 +1,50 @@
 import { useEffect, useRef, useState } from 'react';
-import { fetchCatalog } from '../../../services/catalog';
 import { applyTenantHead } from '../../../lib/tenantHead';
-import estudio from './assets/estudio.webp';
-import pantalla from './assets/pantalla.webp';
-import objetos from './assets/objetos.webp';
-import encuentro from './assets/encuentro.webp';
-import { contactosCdm, CORREO_CDM, enlaceCorreo, enlaceSocial, INSTAGRAM_CDM } from './contactos';
-import { cabezaCdm, LOGO_CDM as LOGO } from './identidad';
+import ventanaDia from './assets/ventana-dia.webp';
+import ventanaDiaM from './assets/ventana-dia-m.webp';
+import ventanaTarde from './assets/ventana-tarde.webp';
+import ventanaTardeM from './assets/ventana-tarde-m.webp';
+import ventanaNoche from './assets/ventana-noche.webp';
+import ventanaNocheM from './assets/ventana-noche-m.webp';
+import mesa from './assets/mesa.webp';
+import mesaM from './assets/mesa-m.webp';
+import silla from './assets/silla.webp';
+import sillaM from './assets/silla-m.webp';
+import CabeceraCdm from './CabeceraCdm';
+import { momentoCdm } from './horaCdm';
+import { cabezaCdm, INSTAGRAM_CDM, LOGO_CDM } from './identidad';
 import './cdm-streaming.css';
 import DicoTenantBanner from '../../../components/dico/DicoTenantBanner';
 
 const HEAD_SELECTORS = ['meta[name="description"]', 'meta[name="theme-color"]', 'link[rel="icon"]', 'link[rel="apple-touch-icon"]', 'link[rel="manifest"]'];
 
-function IconoContacto({ canal }) {
-  const dibujos = {
-    correo: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" /></>,
-    instagram: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r=".7" fill="currentColor" stroke="none" /></>,
-    facebook: <path d="M14.5 21v-8h3l.5-4h-3.5V7c0-1 .5-2 2-2H18V1.5L15.5 1C12 1 10 3 10 6.5V9H7v4h3v8" />,
-    youtube: <><rect x="2" y="5" width="20" height="14" rx="4" /><path d="m10 9 6 3-6 3Z" /></>,
-    tiktok: <path d="M14 3v12a5 5 0 1 1-4-4.9V14a2 2 0 1 0 1 1.7V3h3c.5 3 2.5 5 6 5v3c-2.4 0-4.4-.8-6-2.2" />,
-  };
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{dibujos[canal]}</svg>;
-}
+const VENTANAS = {
+  dia: { src: ventanaDia, chica: ventanaDiaM, alt: 'El estudio por la mañana: barra negra curva con el logo de CDM TV, cuatro sillas y la playa en la ventana' },
+  tarde: { src: ventanaTarde, chica: ventanaTardeM, alt: 'El estudio al atardecer, con el sol sobre el mar' },
+  noche: { src: ventanaNoche, chica: ventanaNocheM, alt: 'El estudio de noche, iluminado, con la playa oscura en la ventana' },
+};
 
-function Propuesta({ imagen, alt, titulo, children, className = '', eager = false, monitor = false, id }) {
-  const foto = <img src={imagen} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" width="1672" height="941" />;
-  return (
-    <figure className={`cdm-streaming__propuesta ${className}`} id={id}>
-      {monitor ? <div className="cdm-streaming__computador"><div className="cdm-streaming__monitor"><div className="cdm-streaming__monitor-pantalla">{foto}</div><div className="cdm-streaming__monitor-barbilla" aria-hidden="true"><span /></div></div><div className="cdm-streaming__monitor-soporte" aria-hidden="true" /><div className="cdm-streaming__monitor-base" aria-hidden="true" /></div> : foto}
-      <figcaption><strong>{titulo}</strong><span>{children}</span></figcaption>
-    </figure>
-  );
-}
+// La jornada que se quiere cubrir: de 8 a. m. a 8 p. m. Solo las 10 tiene programa.
+const HORAS = Array.from({ length: 12 }, (_, i) => i + 8);
+const ESTELAR = 10;
+
+const INTERESES = [
+  ['Participar', 'Tienes una historia, una pregunta o ganas de sentarte a conversar. Cuéntanos de qué hablarías.'],
+  ['Mi marca', 'Tu negocio puede ser parte del programa de una forma que la gente disfrute. Cuéntanos qué haces.'],
+  ['Encuentros', 'Queremos salir del estudio y vernos en la isla. Cuéntanos dónde deberíamos poner la mesa.'],
+];
+
+const externo = { target: '_blank', rel: 'noopener noreferrer' };
 
 export default function PlantillaCdm() {
   const root = useRef(null);
-  const [settings, setSettings] = useState({});
-  const [interes, setInteres] = useState('participar');
+  const [momento, setMomento] = useState(momentoCdm);
+  const [interes, setInteres] = useState(0);
 
   useEffect(() => {
     const titulo = document.title;
     const guardados = HEAD_SELECTORS.map((selector) => ({ selector, nodos: [...document.head.querySelectorAll(selector)].map((node) => node.cloneNode(true)) }));
-    const color = getComputedStyle(root.current).getPropertyValue('--cdm-streaming-violet').trim();
+    const color = getComputedStyle(root.current).getPropertyValue('--cdm-streaming-ink').trim();
     const tema = document.body.getAttribute('data-cp-theme');
     const listo = document.body.getAttribute('data-cp-theme-listo');
     let temaCache;
@@ -64,85 +67,97 @@ export default function PlantillaCdm() {
     };
   }, []);
 
+  // La plantilla carga en diferido: cuando el navegador busca el ancla, todavia no existe.
   useEffect(() => {
-    let vigente = true;
-    fetchCatalog().then((data) => {
-      if (vigente) setSettings(data?.settings || {});
-    }).catch(() => { /* La presentacion sigue disponible sin contactos configurados. */ });
-    return () => { vigente = false; };
+    if (window.location.hash.startsWith('#cdm-')) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
   }, []);
 
-  const intereses = {
-    participar: 'Queremos abrir la conversación a las voces de la isla y a quienes la llevan consigo, estén donde estén.',
-    marcas: 'Estamos dando forma a espacios para marcas que quieran acompañar el proyecto, sus contenidos y sus encuentros.',
-    eventos: 'Imaginamos encuentros donde la comunidad pueda conocerse y compartir más allá de una pantalla.',
-  };
+  useEffect(() => {
+    const reloj = setInterval(() => setMomento(momentoCdm()), 30000);
+    return () => clearInterval(reloj);
+  }, []);
 
-  const asunto = interes === 'marcas' ? 'conversar sobre mi marca' : interes === 'eventos' ? 'conocer los futuros encuentros' : 'participar en el proyecto';
-  const correo = enlaceCorreo(CORREO_CDM, `CDM: ${asunto}`);
-  const contactos = contactosCdm(settings);
-  const pendientes = contactos.some((canal) => !canal.href);
+  const ventana = VENTANAS[momento.luz];
 
   return (
     <div className="cp-root cdm-streaming" ref={root}>
-      <header className="cdm-streaming__header">
-        <a href="#cdm-inicio" className="cdm-streaming__home" aria-label="CDM, inicio"><img src={LOGO} alt="CDM TV" width="938" height="349" /></a>
-        <nav aria-label="Navegación de CDM"><a href="#cdm-proyecto">El proyecto</a><a href="#cdm-participa">Participa</a></nav>
-      </header>
+      <a className="cdm-streaming__boton cdm-streaming__salto" href="#cdm-inicio">Saltar al contenido</a>
+      <CabeceraCdm inicio="#cdm-inicio">
+        <nav aria-label="Principal"><a href="#cdm-estelar">El estelar</a><a href="#cdm-mesa">La mesa</a><a href="#cdm-participa">Participa</a></nav>
+      </CabeceraCdm>
 
-      <section className="cdm-streaming__hero" id="cdm-inicio" aria-labelledby="cdm-titulo">
-        <div className="cdm-streaming__hero-copy">
-          <h1 id="cdm-titulo">La isla<br />tiene tema.</h1>
-          <p>Estamos preparando CDM: un canal de streaming para conversar, reírnos y encontrarnos desde Margarita.</p>
-          <a className="cdm-streaming__boton" href="#cdm-proyecto">Conoce el proyecto <span aria-hidden="true">↗</span></a>
+      <section className="cdm-streaming__portada" id="cdm-inicio" tabIndex={-1} aria-labelledby="cdm-titulo">
+        <div className="cdm-streaming__presenta">
+          <h1 id="cdm-titulo">La isla tiene tema</h1>
+          <div>
+            <p className="cdm-streaming__entrada">Estamos preparando CDM: un canal en vivo para conversar, reírnos y encontrarnos desde Margarita.</p>
+            <div className="cdm-streaming__botones">
+              <a className="cdm-streaming__boton" href={INSTAGRAM_CDM} {...externo}>Síguenos en Instagram</a>
+              <a className="cdm-streaming__boton cdm-streaming__boton--oscuro" href="#cdm-mesa">Conoce la mesa</a>
+            </div>
+          </div>
         </div>
-        <Propuesta imagen={estudio} alt="Visualización de un estudio de conversación con ventanales frente a una playa al atardecer." titulo="Así imaginamos el estudio" eager monitor id="cdm-estudio">Imagen conceptual generada con IA. El estudio y el elenco todavía son una propuesta.</Propuesta>
+        <div className="cdm-streaming__ventana">
+          <img key={momento.luz} src={ventana.src} srcSet={`${ventana.chica} 960w, ${ventana.src} 1360w`} sizes="100vw" alt={ventana.alt} width="1360" height="765" fetchPriority="high" />
+          <div className="cdm-streaming__hora">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" strokeWidth="5" /></svg>
+            <p><strong>{momento.enMargarita} en Margarita</strong><span>{momento.local ? `Donde estás, ${momento.local}` : 'Así se ve ahora la ventana'}</span></p>
+          </div>
+        </div>
+        <p className="cdm-streaming__idea">Imagen de idea del estudio. La playa es una foto real de Margarita.</p>
       </section>
 
-      <section className="cdm-streaming__proyecto" id="cdm-proyecto" aria-labelledby="cdm-proyecto-titulo">
-        <h2 id="cdm-proyecto-titulo">Una mesa.<br />Muchas voces.</h2>
-        <div className="cdm-streaming__manifiesto">
-          <p>La vida de la isla tiene historias de sobra. Queremos ponerlas sobre la mesa, con humor, curiosidad y espacio para mirarlas distinto.</p>
-          <dl>
-            <div><dt>Conversación</dt><dd>Las historias cotidianas, las preguntas y los temas que nos dan ganas de hablar.</dd></div>
-            <div><dt>Cultura</dt><dd>La música, el talento y las maneras de vivir que hacen de Margarita un punto de encuentro.</dd></div>
-            <div><dt>Comunidad</dt><dd>Quienes están aquí y quienes llevan la isla consigo. La conversación también se construye del otro lado.</dd></div>
-          </dl>
+      <section className="cdm-streaming__estelar" id="cdm-estelar" aria-labelledby="cdm-estelar-titulo">
+        <div className="cdm-streaming__dos">
+          <h2 id="cdm-estelar-titulo">Primero, las 10</h2>
+          <p className="cdm-streaming__entrada">Empezamos con un solo programa y sumaremos horas hasta acompañarte de 8 de la mañana a 8 de la noche. La fecha está por anunciar.</p>
         </div>
+        <ol className="cdm-streaming__horas">
+          {HORAS.map((hora) => {
+            const estelar = hora === ESTELAR;
+            const ahora = hora === momento.hora;
+            const clases = [estelar && 'cdm-streaming__hora-estelar', ahora && 'cdm-streaming__hora-ahora'].filter(Boolean).join(' ');
+            return (
+              <li key={hora} className={clases || undefined} aria-current={ahora ? 'time' : undefined}>
+                <strong>{((hora + 11) % 12) + 1} {hora < 12 ? 'a.' : 'p.'}{'\u00a0'}m.</strong>
+                {estelar ? <span>El estelar</span> : ahora ? <span>Ahora</span> : <span className="cdm-streaming__oculto">Sin programa todavía</span>}
+              </li>
+            );
+          })}
+        </ol>
       </section>
 
-      <section className="cdm-streaming__pantalla" aria-labelledby="cdm-pantalla-titulo">
-        <div className="cdm-streaming__section-copy"><h2 id="cdm-pantalla-titulo">De la isla<br />a tu pantalla.</h2><p>Imaginamos programas para acompañarte y momentos para compartir. El formato, los conductores y la programación están en desarrollo.</p></div>
-        <Propuesta imagen={pantalla} alt="Ejemplo gráfico de una miniatura de CDM en violeta y lima con tres personas conversando." titulo="Una primera idea de pantalla">Miniatura conceptual con personas ficticias. No corresponde a un episodio publicado.</Propuesta>
-      </section>
-
-      <section className="cdm-streaming__fuera" aria-labelledby="cdm-fuera-titulo">
-        <div className="cdm-streaming__section-copy"><h2 id="cdm-fuera-titulo">Fuera<br />de la pantalla.</h2><p>Estamos pensando la marca en objetos que nos acompañen y encuentros que nos acerquen. Todavía no hay productos ni entradas a la venta.</p></div>
-        <div className="cdm-streaming__objetos">
-          <Propuesta imagen={objetos} alt="Propuesta de remera, gorra, taza, botella y stickers de CDM en violeta, lima y negro." titulo="Llevar CDM contigo">Merchandising conceptual generado con IA. Productos y disponibilidad por definir.</Propuesta>
-          <Propuesta imagen={encuentro} alt="Propuesta de un espacio de CDM junto a la playa con mostrador, bandera y banner." titulo="Encontrarnos en la isla">Activación conceptual generada con IA. No anuncia un evento confirmado.</Propuesta>
+      <section className="cdm-streaming__voces" id="cdm-mesa" aria-labelledby="cdm-mesa-titulo">
+        <div className="cdm-streaming__dos">
+          <h2 id="cdm-mesa-titulo">Una mesa. Muchas voces.</h2>
+          <p className="cdm-streaming__entrada">La vida de la isla tiene historias de sobra. Queremos ponerlas sobre la mesa, con humor, curiosidad y espacio para mirarlas distinto.</p>
         </div>
+        <img src={mesa} srcSet={`${mesaM} 800w, ${mesa} 1440w`} sizes="(max-width: 760px) 200vw, 100vw" alt="Tres personas ríen y conversan con micrófonos de CDM, frente a la playa" width="1440" height="562" loading="lazy" decoding="async" />
+        <p className="cdm-streaming__idea">Imagen de idea. Las personas no son reales: el elenco está por formarse.</p>
       </section>
 
       <section className="cdm-streaming__participa" id="cdm-participa" aria-labelledby="cdm-participa-titulo">
-        <h2 id="cdm-participa-titulo">Hay lugar<br />para tu voz.</h2>
-        <div className="cdm-streaming__contacto">
-          <fieldset><legend>¿Qué te acerca a CDM?</legend><div className="cdm-streaming__intereses">{[['participar', 'Participar'], ['marcas', 'Mi marca'], ['eventos', 'Encuentros']].map(([valor, nombre]) => <label key={valor}><input type="radio" name="cdm-interes" value={valor} checked={interes === valor} onChange={() => setInteres(valor)} /><span>{nombre}</span></label>)}</div></fieldset>
-          <p className="cdm-streaming__interes-texto" aria-live="polite">{intereses[interes]}</p>
-          <a className="cdm-streaming__boton cdm-streaming__boton--oscuro" href={correo || enlaceSocial('instagram', INSTAGRAM_CDM)} {...(correo ? {} : { target: '_blank', rel: 'noreferrer' })}>{correo ? 'Escribir a CDM' : 'Escríbenos en Instagram'} <span aria-hidden="true">↗</span></a>
+        <div className="cdm-streaming__dos">
+          <div>
+            <h2 id="cdm-participa-titulo">Hay lugar para tu voz</h2>
+            <fieldset>
+              <legend>¿Qué te acerca a CDM?</legend>
+              <div className="cdm-streaming__intereses">
+                {INTERESES.map(([nombre], i) => <label key={nombre}><input type="radio" name="cdm-interes" value={nombre} checked={interes === i} onChange={() => setInteres(i)} /><span>{nombre}</span></label>)}
+              </div>
+            </fieldset>
+            <p className="cdm-streaming__entrada cdm-streaming__interes-texto" role="status">{INTERESES[interes][1]}</p>
+            <a className="cdm-streaming__boton" href={INSTAGRAM_CDM} {...externo}>Escríbenos a @somoscdmtv</a>
+          </div>
+          <img src={silla} srcSet={`${sillaM} 640w, ${silla} 1100w`} sizes="(max-width: 760px) 100vw, 45vw" alt="Una silla vacía en la barra, con un micrófono de CDM y la playa detrás" width="1100" height="619" loading="lazy" decoding="async" />
         </div>
       </section>
 
-      <footer className="cdm-streaming__footer" id="cdm-contacto">
-        <div className="cdm-streaming__footer-arriba">
-          <div className="cdm-streaming__footer-marca"><a href="#cdm-inicio" aria-label="CDM, volver al inicio"><img src={LOGO} alt="CDM TV" width="938" height="349" loading="lazy" /></a><p>La isla tiene tema.<br />Y tu voz tiene lugar.</p></div>
-          <div className="cdm-streaming__canales"><h2>Conversemos.</h2><ul aria-label="Canales de contacto">{contactos.map((canal) => <li key={canal.id}>{canal.href ? <a className="cdm-streaming__burbuja" href={canal.href} {...(canal.id === 'correo' ? {} : { target: '_blank', rel: 'noreferrer' })}><IconoContacto canal={canal.id} /><span>{canal.nombre}</span></a> : <span className="cdm-streaming__burbuja cdm-streaming__burbuja--pendiente" aria-label={`${canal.nombre}, próximamente`}><IconoContacto canal={canal.id} /><span>{canal.nombre}</span></span>}</li>)}</ul>{pendientes && <p className="cdm-streaming__canales-nota">Más formas de encontrarnos, próximamente.</p>}</div>
-          <div className="cdm-streaming__footer-invita"><h2>¿Nos encontramos<br />en la próxima?</h2><a className="cdm-streaming__boton" href="#cdm-participa">Conoce cómo participar <span aria-hidden="true">↗</span></a></div>
-        </div>
-        <nav className="cdm-streaming__footer-nav" aria-label="Explora CDM"><a href="#cdm-proyecto">El proyecto</a><a href="#cdm-estudio">Estudio</a><a href="#cdm-participa">Comunidad</a><a href="/admin">Acceso al equipo <span aria-hidden="true">↗</span></a></nav>
-        <div className="cdm-streaming__footer-cierre"><p>Desde Isla de Margarita, Venezuela.<br />Un proyecto en preparación.</p><p>© {new Date().getFullYear()} CDM.</p></div>
-        <div className="cdm-streaming__banner"><DicoTenantBanner /></div>
+      <footer className="cdm-streaming__footer">
+        <img src={LOGO_CDM} alt="CDM TV" width="938" height="349" loading="lazy" />
+        <div><p>Desde la isla de Margarita, Venezuela.</p><p>Una empresa de Grupo Divianco</p></div>
       </footer>
+      <div className="cdm-streaming__banner"><DicoTenantBanner /></div>
     </div>
   );
 }
