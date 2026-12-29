@@ -48,7 +48,7 @@ describe('api/og', () => {
 
   it('cdm con logo SVG usa su tarjeta y el SVG no aparece en ningun meta', async () => {
     const html = await pedir('cdm.divianco.app', { name: 'CDM', logo_url: 'https://cdm.divianco.app/brand/cdm/logo.svg' });
-    expect(og(html, 'og:image')).toEqual(['https://cdm.divianco.app/brand/og/cdm.png?v=2']);
+    expect(og(html, 'og:image')).toEqual(['https://cdm.divianco.app/brand/og/cdm.png?v=3']);
     expect(html).not.toContain('.svg');
   });
 
@@ -101,7 +101,7 @@ describe('api/og', () => {
 
   it('og_image_url SVG salta a la tarjeta del tenant', async () => {
     const html = await pedir('cdm.divianco.app', { name: 'CDM', og_image_url: 'https://x.test/og.svg' });
-    expect(og(html, 'og:image')).toEqual(['https://cdm.divianco.app/brand/og/cdm.png?v=2']);
+    expect(og(html, 'og:image')).toEqual(['https://cdm.divianco.app/brand/og/cdm.png?v=3']);
     expect(og(html, 'og:image:width')).toEqual(['1200']);
     expect(html).not.toContain('.svg');
   });
@@ -114,7 +114,7 @@ describe('api/og', () => {
   it.each([['caida', {}, { falla: true }], ['sin marca', null, {}]])('cdm conserva su identidad con la base %s', async (_caso, brand, opciones) => {
     const html = await pedir('cdm.divianco.app', brand, opciones);
     expect(og(html, 'og:title')).toEqual(['CDM TV']);
-    expect(og(html, 'og:image')).toEqual(['https://cdm.divianco.app/brand/og/cdm.png?v=2']);
+    expect(og(html, 'og:image')).toEqual(['https://cdm.divianco.app/brand/og/cdm.png?v=3']);
     expect(og(html, 'twitter:card')).toEqual(['summary_large_image']);
     expect(html).not.toMatch(/Dico|pedido/);
   });

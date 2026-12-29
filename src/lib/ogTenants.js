@@ -21,7 +21,7 @@ export const OG_TENANTS = {
   },
   cdm: {
     archivo: 'cdm.png',
-    version: 2,
+    version: 3,
     alt: 'CDM TV: la isla tiene tema',
     respaldo: {
       name: 'CDM TV',

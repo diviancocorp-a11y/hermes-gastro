@@ -50,7 +50,7 @@ const TENANTS = (process.env.SMOKE_TENANTS || '')
   .split(',').map((s) => s.trim()).filter(Boolean)
 
 const PORTADAS_INSTITUCIONALES = new Map([
-  ['cdm', { sitio: '.cdm-streaming', titulo: /^La isla\s*tiene tema\.$/ }],
+  ['cdm', { sitio: '.cdm-streaming', titulo: /^La isla tiene tema$/ }],
   ['ciudadanosdelmundo', { sitio: '.plantilla-ciudadanos', titulo: /^Un mundo que se encuentra$/ }],
 ])
 
