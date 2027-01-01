@@ -1,5 +1,7 @@
 # Fundación Ciudadanos del Mundo
 
+> Referencia histórica de la implementación en Dico. La Fundación tiene su sitio oficial en [ciudadanosdelmundo.grupodivianco.com](https://ciudadanosdelmundo.grupodivianco.com/), servido por el proyecto Vercel `divianco-fundacion`. El subdominio anterior redirige al sitio oficial.
+
 La portada institucional se carga cuando el slug resuelto es exactamente `ciudadanosdelmundo`. En producción, el subdominio `ciudadanosdelmundo.divianco.app` identifica el tenant. En localhost y previews de Vercel, usar `/?tenant=ciudadanosdelmundo`.
 
 `Catalog` carga el componente de la fundación bajo demanda y omite el flujo de tienda para ese slug. Los demás tenants siguen sus rutas habituales. El panel de administración conserva su propia ruta.

@@ -15,7 +15,8 @@
 //   - el catalogo de cada negocio real: su get_catalog (el que pide la pagina)
 //     responde con productos, el titulo es el biz_name de ESE negocio, el tema
 //     salio de los settings reales y hay al menos un producto a la vista
-//   - CDM y Fundacion: portada institucional, identidad y banda Dico
+//   - CDM TV: portada institucional, identidad y banda Dico
+//   - el antiguo subdominio de la Fundacion redirige a su sitio independiente
 //   - en GSP, que el hero bloquee el desplazamiento y lo libere al saltar
 //   - que las fotos de esos productos respondan (test aparte)
 //   - con credenciales, el panel de un negocio de prueba: login y panel
@@ -27,16 +28,17 @@
 // PRs (ver .github/workflows/smoke-edificio.yml).
 //
 // ── USO ──
-//   SMOKE_TENANTS=cdm,ciudadanosdelmundo,cochi npm run test:smoke
+//   SMOKE_TENANTS=cdm,cochi npm run test:smoke
 //
 // SMOKE_TENANTS no tiene default: en CI se arma con los tenants activos de la
 // base o, como respaldo, la variable del repo del mismo nombre. Sin tenants,
-// quedan la landing de Divianco y el admin.
+// quedan las comprobaciones generales y el admin.
 //
 // El admin necesita SMOKE_ADMIN_SLUG + SMOKE_ADMIN_EMAIL + SMOKE_ADMIN_PASSWORD
 // (un usuario de prueba, nunca uno real). Sin ellas ese test se saltea.
 
 import { test, expect, devices, type Page } from '@playwright/test'
+import { deVariable } from '../scripts/tenants-vivos.mjs'
 
 const RAIZ = process.env.SMOKE_RAIZ || 'divianco.app'
 // La landing vive aparte desde el 24/dic/2026; la raiz de divianco.app redirige.
@@ -46,12 +48,10 @@ const LANDING = process.env.SMOKE_LANDING || 'dico.grupodivianco.com'
 // Sin default a proposito: el 27/sep se vaciaron los tenants para rehacer la
 // carga, y una lista fija de slugs que no existen deja el smoke en rojo en
 // cada deploy (el mismo vicio que tuvo E2E cinco meses).
-const TENANTS = (process.env.SMOKE_TENANTS || '')
-  .split(',').map((s) => s.trim()).filter(Boolean)
+const TENANTS = deVariable(process.env.SMOKE_TENANTS)
 
 const PORTADAS_INSTITUCIONALES = new Map([
   ['cdm', { sitio: '.cdm-streaming', titulo: /^La isla tiene tema$/ }],
-  ['ciudadanosdelmundo', { sitio: '.plantilla-ciudadanos', titulo: /^Un mundo que se encuentra$/ }],
 ])
 
 const ADMIN_SLUG = process.env.SMOKE_ADMIN_SLUG
@@ -76,7 +76,11 @@ test('landing: dico.grupodivianco.com renderiza', async ({ page }) => {
   const errores = juntarErrores(page)
   const res = await page.goto(`https://${LANDING}/`)
   expect(res?.status(), 'la landing no respondio 200').toBe(200)
-  await expect(page.getByRole('heading', { level: 1, name: 'Tu tiempo vuelve a ser tuyo.' })).toBeVisible()
+  const titulo = page.getByRole('heading', { level: 1, name: '¿Qué puede hacer Dico por vos?', exact: true })
+  const saltar = page.getByRole('button', { name: 'Saltar la historia', exact: true })
+  await expect(saltar.or(titulo).first()).toBeVisible()
+  if (await saltar.isVisible()) await saltar.click()
+  await expect(titulo).toBeVisible()
   await expect(page.locator('a[href="/registro"]').first()).toBeVisible()
   expect(errores, 'errores JS sin atrapar en la landing').toEqual([])
 })
@@ -85,6 +89,16 @@ test('una direccion inventada responde 404 de verdad', async ({ page }) => {
   const res = await page.goto(`https://${RAIZ}/no-existe-123`)
   expect(res?.status(), 'la ruta inventada no dio HTTP 404').toBe(404)
   await expect(page.getByRole('heading', { name: 'Parece que te perdiste' })).toBeVisible()
+})
+
+test('Fundacion Ciudadanos del Mundo: el subdominio anterior redirige al sitio independiente', async ({ request }) => {
+  const destino = 'https://ciudadanosdelmundo.grupodivianco.com/'
+  const anterior = await request.get('https://ciudadanosdelmundo.divianco.app/', { maxRedirects: 0 })
+  expect([301, 308], 'la redireccion debe ser permanente').toContain(anterior.status())
+  expect(anterior.headers().location).toBe(destino)
+
+  const sitio = await request.get(destino, { maxRedirects: 0 })
+  expect(sitio.status(), 'el sitio de la Fundacion debe responder 200').toBe(200)
 })
 
 /**

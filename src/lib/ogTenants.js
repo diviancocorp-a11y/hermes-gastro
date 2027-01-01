@@ -29,9 +29,4 @@ export const OG_TENANTS = {
       logo_color: '#632bff',
     },
   },
-  ciudadanosdelmundo: {
-    archivo: 'ciudadanosdelmundo.jpg',
-    version: 7,
-    alt: 'Fundación Ciudadanos del Mundo: un mundo que se encuentra, sobre una vista de Caracas y el Ávila',
-  },
 };

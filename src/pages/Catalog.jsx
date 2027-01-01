@@ -57,7 +57,6 @@ import { MonedaCatalogoProvider, useMoneda } from "../catalog-pro/MonedaCatalogo
 import { redondearMoneda } from "../lib/moneda";
 import { evaluarCupon, mensajeCupon } from "../lib/cupones";
 
-const PlantillaCiudadanos = lazyReload(() => import("../catalog-pro/plantillas/ciudadanos/PlantillaCiudadanos"));
 const PlantillaCdm = lazyReload(() => import("../catalog-pro/plantillas/cdm/PlantillaCdm"));
 
 // El provider de moneda necesita `settings`, que se carga adentro: el contenido
@@ -74,14 +73,6 @@ export default function Catalog() {
     return (
       <Suspense fallback={<p className="cp-root" role="status">Cargando...</p>}>
         <PlantillaCdm />
-      </Suspense>
-    );
-  }
-  // La fundacion tiene una portada institucional independiente del catalogo.
-  if ((slug || getTenantSlugSync()) === "ciudadanosdelmundo") {
-    return (
-      <Suspense fallback={<p className="cp-root" role="status">Cargando…</p>}>
-        <PlantillaCiudadanos />
       </Suspense>
     );
   }
