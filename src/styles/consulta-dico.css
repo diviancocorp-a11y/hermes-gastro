@@ -1,0 +1,113 @@
+.consulta-dico {
+  --margen: var(--dico-espacio-6);
+  --pie: calc(105px + env(safe-area-inset-bottom));
+  --linea: color-mix(in srgb, var(--dico-fondo) 21%, transparent);
+  position: fixed;
+  z-index: 101;
+  right: var(--margen);
+  bottom: var(--pie);
+  width: min(360px, 100% - 2 * var(--margen));
+  max-height: calc(100dvh - var(--pie) - var(--dico-espacio-4));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--dico-espacio-2);
+  padding: var(--dico-espacio-3) var(--dico-espacio-4) var(--dico-espacio-4);
+  border: 1px solid var(--linea);
+  border-radius: var(--dico-radio-4);
+  background: var(--dico-navegador);
+  color: var(--dico-fondo);
+  box-shadow: var(--ds-shadow-lg);
+  font: var(--dico-letra-texto-celular);
+  text-align: left;
+}
+
+.consulta-dico :is(header, button, form, a) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dico-espacio-2);
+}
+
+.consulta-dico :is(h2, p) { margin: 0; }
+.consulta-dico h2 { font: var(--dico-letra-subtitulo-celular); }
+.consulta-dico svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--dico-trazo-20);
+}
+
+.consulta-dico :is(button, a) {
+  min-height: var(--dico-toque);
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: var(--dico-letra-boton-celular);
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.consulta-dico :is(header, form) button {
+  width: var(--dico-toque);
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.consulta-cuerpo {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+
+.consulta-cuerpo p { padding-bottom: var(--dico-espacio-3); }
+.consulta-cuerpo :is(button, a) {
+  width: 100%;
+  border-top: 1px solid var(--linea);
+}
+
+.consulta-cuerpo :is(svg, a, .consulta-pregunta),
+.consulta-dico :is(button:enabled, a):hover { color: var(--dico-accion); }
+.consulta-cuerpo .consulta-volver { font: var(--dico-letra-nota-celular); }
+
+.consulta-dico form {
+  padding: var(--dico-espacio-1);
+  background: var(--dico-fondo);
+  border-radius: var(--dico-radio-3);
+  color: var(--dico-texto);
+}
+
+.consulta-dico input {
+  min-width: 0;
+  min-height: var(--dico-toque);
+  flex: 1;
+  background: transparent;
+  color: inherit;
+  padding: var(--dico-espacio-2);
+  font: inherit;
+  border: 0;
+}
+
+.consulta-dico input::placeholder { color: var(--dico-suave); }
+.consulta-dico form button {
+  background: var(--dico-accion);
+  color: var(--dico-sobre-accion);
+  border-radius: var(--dico-radio-2);
+}
+
+.consulta-dico form button:enabled:hover { background: var(--dico-navegador); }
+.consulta-dico form button:disabled { background: var(--dico-linea); cursor: default; }
+.consulta-dico :focus-visible { outline: 2px solid var(--dico-accion); outline-offset: -2px; }
+.consulta-dico form :focus-visible { outline-color: var(--dico-enlace); }
+
+@media (max-width: 699px) {
+  .consulta-dico {
+    --margen: var(--dico-espacio-3);
+    --pie: calc(80px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-height: 380px) {
+  .consulta-dico { --pie: var(--dico-espacio-2); }
+}
