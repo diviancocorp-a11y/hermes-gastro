@@ -38,10 +38,10 @@ export default function Diagnostico() {
   }, []);
 
   return (
-    <div className="pl-root dg-pagina" ref={raizRef}>
+    <div className="pl-root dico-light dg-pagina" ref={raizRef}>
       <header className="pl-cabecera">
         <a className="pl-marca" href="/">
-          <img src="/brand/dico/logo/dico-claro.png" alt="Dico" width="1368" height="452" />
+          <img src="/brand/dico/logo/dico-principal-claro.svg" alt="Dico" width="2613" height="758" />
         </a>
         <a className="pl-enlace pl-cabecera-link" href="/#rubros">Qué hace Dico</a>
       </header>

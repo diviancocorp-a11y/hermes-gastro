@@ -56,7 +56,7 @@ function Pastilla({ rol, activo, onClick, terminos, bloqueado, motivo }) {
       }}
     >
       {etiquetaDeRol(rol, terminos)}
-      {bloqueado && <span aria-hidden="true"> 🔒</span>}
+      {bloqueado && <span> · Bloqueado</span>}
     </button>
   );
 }
@@ -147,7 +147,7 @@ export default function EquipoDelNegocio({
           </button>
         )}
         <h2 style={{
-          fontFamily: "'DM Sans', sans-serif", fontWeight: 800, fontSize: 18,
+          fontFamily: "var(--ag-font)", fontWeight: 800, fontSize: 18,
           margin: 0, color: 'var(--ag-ink)', letterSpacing: '-0.01em',
         }}>Equipo</h2>
       </div>
@@ -175,15 +175,15 @@ export default function EquipoDelNegocio({
                   }}>
                     {m.name || m.email}
                     {m.user_id === currentUserId && (
-                      <span style={{ fontSize: 12, color: 'var(--ag-ink-3)' }}> · vos</span>
+                      <span style={{ fontSize: 13, color: 'var(--ag-ink-3)' }}> · vos</span>
                     )}
                   </div>
                   {m.name && (
-                    <div style={{ fontSize: 12, color: 'var(--ag-ink-3)', marginTop: 2 }}>
+                    <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginTop: 2 }}>
                       {m.email}
                     </div>
                   )}
-                  <div style={{ fontSize: 12.5, color: 'var(--ag-ink-3)', marginTop: 3 }}>
+                  <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginTop: 3 }}>
                     {suyos.map(r => etiquetaDeRol(r, terminos)).join(' · ') || 'Sin permisos'}
                     {/* Una fila sin sucursal vale por todas: no se dice nada,
                         porque "todas las sucursales" en un local unico es ruido. */}
@@ -200,7 +200,7 @@ export default function EquipoDelNegocio({
                   style={{
                     border: '1px solid var(--ag-line)', background: 'transparent',
                     borderRadius: 8, padding: '5px 11px', cursor: 'pointer',
-                    font: 'inherit', fontSize: 12.5, color: 'inherit', alignSelf: 'start',
+                    font: 'inherit', fontSize: 13, color: 'inherit', alignSelf: 'start',
                   }}
                 >
                   {enEdicion ? 'Cerrar' : 'Permisos'}
@@ -236,7 +236,7 @@ export default function EquipoDelNegocio({
                   </div>
 
                   {esUltimoDuenio(m) && (
-                    <p style={{ fontSize: 12.5, color: 'var(--ag-ink-3)', margin: '0 0 10px' }}>
+                    <p style={{ fontSize: 13, color: 'var(--ag-ink-3)', margin: '0 0 10px' }}>
                       Es el único dueño, así que ese rol no se le puede sacar.
                       Sumá otro dueño primero.
                     </p>
@@ -294,7 +294,7 @@ export default function EquipoDelNegocio({
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Contraseña (si es cuenta nueva)"
             />
-            <span style={{ display: 'block', marginTop: 5, fontSize: 12.5, color: 'var(--ag-ink-3)' }}>
+            <span style={{ display: 'block', marginTop: 5, fontSize: 13, color: 'var(--ag-ink-3)' }}>
               Si ya tiene cuenta en Dico, entra con la suya y esto se ignora.
             </span>
           </div>
@@ -312,7 +312,7 @@ export default function EquipoDelNegocio({
                 />
               ))}
             </div>
-            <span style={{ display: 'block', marginTop: 7, fontSize: 12.5, color: 'var(--ag-ink-3)' }}>
+            <span style={{ display: 'block', marginTop: 7, fontSize: 13, color: 'var(--ag-ink-3)' }}>
               {rolesNuevos.map(r => ROLES[r]?.descripcion).filter(Boolean).join(' ')}
             </span>
           </div>

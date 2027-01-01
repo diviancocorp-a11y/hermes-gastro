@@ -28,14 +28,14 @@ import BloqueoDePlan from './BloqueoDePlan';
 
 const campo = {
   width: '100%', padding: '11px 13px', borderRadius: 9, fontSize: 14,
-  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+  fontFamily: 'var(--ag-font)',
   background: 'var(--ag-surface-2, rgba(0,0,0,0.04))',
   border: '1px solid var(--ag-line)', color: 'inherit',
   boxSizing: 'border-box',
 };
 
 const etiqueta = { display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 };
-const ayuda = { display: 'block', marginTop: 5, fontSize: 12.5, color: 'var(--ag-ink-3)' };
+const ayuda = { display: 'block', marginTop: 5, fontSize: 13, color: 'var(--ag-ink-3)' };
 
 export default function CobrosOnline({ showToast, onBack, plan = null }) {
   const bloqueado = !planTieneFuncion(plan, 'cobros_online');
@@ -88,7 +88,7 @@ export default function CobrosOnline({ showToast, onBack, plan = null }) {
           >{'‹'}</button>
         )}
         <h2 style={{
-          fontFamily: "'DM Sans', sans-serif", fontWeight: 800, fontSize: 18,
+          fontFamily: "var(--ag-font)", fontWeight: 800, fontSize: 18,
           margin: 0, color: 'var(--ag-ink)', letterSpacing: '-0.01em',
         }}>Cobros online</h2>
       </div>
@@ -117,13 +117,13 @@ export default function CobrosOnline({ showToast, onBack, plan = null }) {
               {estado.live_mode ? 'Cobrando con MercadoPago' : 'Conectado en modo prueba'}
             </strong>
           </div>
-          <div style={{ fontSize: 12.5, color: 'var(--ag-ink-3)', marginTop: 6 }}>
+          <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginTop: 6 }}>
             Cuenta: {estado.cuenta || 'sin nombre'}
           </div>
 
           {!estado.live_mode && (
             <div style={{
-              marginTop: 10, padding: '9px 11px', borderRadius: 8, fontSize: 12.5,
+              marginTop: 10, padding: '9px 11px', borderRadius: 8, fontSize: 13,
               background: 'var(--ag-warn-bg, #FFF3E0)', color: 'var(--ag-warn, #B15A00)',
             }}>
               Pegaste un token de prueba: los pagos <strong>no son reales</strong> y
@@ -134,7 +134,7 @@ export default function CobrosOnline({ showToast, onBack, plan = null }) {
 
           {!estado.firma_configurada && (
             <div style={{
-              marginTop: 10, padding: '9px 11px', borderRadius: 8, fontSize: 12.5,
+              marginTop: 10, padding: '9px 11px', borderRadius: 8, fontSize: 13,
               background: 'var(--ag-surface-2, rgba(0,0,0,0.04))', color: 'var(--ag-ink-3)',
             }}>
               No configuraste la firma del webhook. Funciona igual, pero con ella
@@ -161,7 +161,7 @@ export default function CobrosOnline({ showToast, onBack, plan = null }) {
               Dónde buscar el token
             </strong>
             <ol style={{
-              margin: 0, paddingLeft: 18, fontSize: 12.5,
+              margin: 0, paddingLeft: 18, fontSize: 13,
               color: 'var(--ag-ink-3)', lineHeight: 1.6,
             }}>
               <li>Entrá a mercadopago.com.ar con la cuenta del negocio</li>
@@ -232,7 +232,7 @@ export default function CobrosOnline({ showToast, onBack, plan = null }) {
             </button>
           </div>
 
-          <p style={{ margin: 0, fontSize: 12, color: 'var(--ag-ink-3)', lineHeight: 1.5 }}>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--ag-ink-3)', lineHeight: 1.5 }}>
             El token queda guardado del lado del servidor y no vuelve a
             mostrarse acá. Para cambiar de cuenta se pega uno nuevo.
           </p>

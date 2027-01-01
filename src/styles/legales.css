@@ -1,6 +1,6 @@
 /* src/styles/legales.css
  * /terminos y /privacidad (src/pages/Legales.jsx). Una columna de lectura
- * sobre el suelo claro de la plataforma: Butler solo en el titulo, el resto
+ * sobre el suelo claro de la plataforma, con título y texto
  * en la tipografia de interfaz. Sin oro: aca no hay ninguna accion de valor.
  */
 
@@ -15,9 +15,7 @@
 }
 
 .lg-titulo {
-  font-family: var(--ds-font-soul);
-  font-size: var(--pl-t2);
-  font-weight: 400;
+  font: var(--pc-titulo);
   letter-spacing: -0.02em;
   line-height: 1.1;
   text-wrap: balance;

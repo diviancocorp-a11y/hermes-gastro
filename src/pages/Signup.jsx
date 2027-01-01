@@ -24,8 +24,8 @@ const MENSAJES_REGISTRO = [
 
 function BrandPanel({ paso, negocio }) {
   const mensaje = MENSAJES_REGISTRO[paso];
-  return <aside className="signup-brand" data-paso={paso} aria-label="Bienvenida a Dico">
-    <a href="/" className="signup-logo"><img src="/brand/dico/logo/dico-oscuro.png" alt="Dico" width="1368" height="452" /></a>
+  return <aside className="signup-brand dico-dark" data-paso={paso} aria-label="Bienvenida a Dico">
+    <a href="/" className="signup-logo"><img src="/brand/dico/logo/dico-principal-oscuro.svg" alt="Dico" width="2613" height="758" /></a>
     <div className="signup-brand__message" key={paso}><h1>{mensaje.titulo}</h1><p>{mensaje.texto}</p></div>
     {paso === 1 && <div className="signup-brand__business" aria-hidden="true"><span>Tu espacio en Dico</span><strong>{negocio || 'Tu negocio'}</strong><p>Ventas · Stock · Resultados</p></div>}
     <p className="signup-brand__caption">{mensaje.detalle}</p>
@@ -142,7 +142,7 @@ export default function Signup() {
 
   const precio = precioDelPeriodo(planActual, periodo === 'anual');
 
-  return <div className="signup-page"><BrandPanel paso={paso} negocio={bizName} /><section className="signup-workspace" aria-label="Registro">
+  return <div className="signup-page dico-light"><BrandPanel paso={paso} negocio={bizName} /><section className="signup-workspace" aria-label="Registro">
     <div className="signup-content">
       {listo ? <div className="signup-success" role="status"><h2>Revisá tu email</h2><p>Te mandamos un link a <strong>{email}</strong>. Cuando lo confirmes, activamos <strong>{slug}.divianco.app</strong>.</p><p>Si no llega en unos minutos, mirá en spam. Al confirmar, verificamos que el enlace siga disponible.</p><p>Crear tu cuenta no contrata una suscripción ni realiza un cobro.</p><a className="signup-inline-link" href="/entrar">Iniciá sesión</a></div> : <>
         <div className="signup-progress-panel"><ol className="signup-progress" style={{ '--signup-avance': `${paso * 50}%` }} aria-label="Pasos del registro">{['Tu cuenta', 'Tu negocio', 'Confirmación'].map((nombre, indice) => <li key={nombre} aria-current={paso === indice ? 'step' : undefined} data-completo={paso > indice}><span>{`0${indice + 1}`}</span>{indice < paso ? <button type="button" onClick={() => setPaso(indice)}>{nombre}</button> : nombre}</li>)}</ol></div>

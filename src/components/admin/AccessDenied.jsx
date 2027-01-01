@@ -18,7 +18,7 @@ export default function AccessDenied({ email }) {
       padding: 24, textAlign: 'center',
       background: '#0a0a0a', color: '#e8e0d8',
     }}>
-      <div style={{ fontSize: 40 }} aria-hidden="true">🔒</div>
+
       <h1 style={{ fontSize: 20, margin: 0 }}>Esta cuenta no tiene acceso al panel</h1>
       <p style={{ fontSize: 14, opacity: 0.75, maxWidth: 420, margin: 0, lineHeight: 1.5 }}>
         {email ? <><b>{email}</b> es una cuenta de cliente del catalogo.</> : 'Tu cuenta es de cliente del catalogo.'}

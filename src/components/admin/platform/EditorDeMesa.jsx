@@ -210,7 +210,7 @@ export default function EditorDeMesa({
                   font: 'inherit', fontSize: 13,
                   fontWeight: forma === f.id ? 700 : 500,
                   border: forma === f.id
-                    ? '2px solid var(--ag-accent, #e8b947)'
+                    ? '2px solid var(--ag-accent)'
                     : '1px solid var(--ag-line, rgba(0,0,0,0.15))',
                   background: 'transparent', color: 'inherit',
                 }}
@@ -255,7 +255,7 @@ export default function EditorDeMesa({
             Límites de grupo
           </summary>
           <div style={{ display: 'grid', gap: 12, marginTop: 12 }}>
-            <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ag-ink-3, #666)' }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--ag-ink-3, #666)' }}>
               Sirven para que la asignación automática no siente a dos personas
               en una mesa de seis un viernes a la noche.
             </p>
@@ -284,7 +284,7 @@ export default function EditorDeMesa({
               />
               <span>
                 Se puede combinar con otra
-                <span style={{ display: 'block', fontSize: 12.5, color: 'var(--ag-ink-3, #666)' }}>
+                <span style={{ display: 'block', fontSize: 13, color: 'var(--ag-ink-3, #666)' }}>
                   Dos de cuatro que se juntan para ocho.
                 </span>
               </span>
@@ -301,7 +301,7 @@ export default function EditorDeMesa({
             fontWeight: 700, border: 'none',
             cursor: puedeGuardar ? 'pointer' : 'not-allowed',
             opacity: puedeGuardar ? 1 : 0.5,
-            background: 'var(--ag-accent, #e8b947)', color: '#1a1a1a',
+            background: 'var(--ag-accent)', color: 'var(--dico-sobre-accion)',
           }}
         >
           {guardando ? 'Guardando…' : esNueva ? 'Agregar al plano' : 'Guardar'}

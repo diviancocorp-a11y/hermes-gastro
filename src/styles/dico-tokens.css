@@ -1,12 +1,10 @@
 /* ────────────────────────────────────────────────────────
  * DICO design foundation + capa de compatibilidad con los --hg-* heredados.
  *
- * --ds-* is the canonical contract. Existing --hg-* names and .hg-* classes
- * remain adapters during the incremental migration. Compatibility values are
- * intentionally separate from brand targets so Phase 1 changes no pixels.
- * ──────────────────────────────────────────────────────── */
+ * Los alias de color se resuelven en cada límite de tema, incluidos los portales.
+ */
 
-:root {
+:root, [data-theme], .ag-theme-light, .ag-theme-dark, .dico-light, .dico-dark {
   /* Raw color primitives: Machine Soul target */
   --ds-color-neutral-0: #ffffff;
   --ds-color-neutral-50: #faf5ee;
@@ -16,7 +14,7 @@
   --ds-color-neutral-600: #6b5d4f;
   --ds-color-neutral-800: #2d2924;
   --ds-color-neutral-900: #1a1612;
-  --ds-color-neutral-950: #0f0e0d;
+  --ds-color-neutral-950: var(--dico-sobre-accion);
 
   /* Zinc/Carbon existente en machine-soul.css; primitivos compartidos para
      piezas de producto publicas sin importar el scope administrativo. */
@@ -24,37 +22,35 @@
   --ds-color-zinc-400: #A1A1AA;
   --ds-color-zinc-800: #27272A;
   --ds-color-zinc-900: #18181B;
-  --ds-color-zinc-950: #09090B;
+  --ds-color-zinc-950: var(--dico-navegador);
 
   --ds-color-brand-gold-300: #f0c868;
-  --ds-color-brand-gold-500: #e0ac3c;
+  --ds-color-brand-gold-500: var(--dico-accion);
   --ds-color-brand-gold-600: #c4922e;
   --ds-color-brand-gold-700: #8a6520;
   --ds-color-brand-gold-900: #3b2a0e;
 
   --ds-color-intelligence-trace: #2d53f0;
-  --ds-color-intelligence-volt: #3d6bff;
+  --ds-color-intelligence-volt: var(--dico-electrico);
   --ds-color-intelligence-loader: #5e8cff;
   --ds-color-intelligence-label: #93b4ff;
   --ds-color-intelligence-halo: rgba(61, 107, 255, 0.2);
-  /* Azul noche (5/nov/2026): fondo azul que conserva el contraste del negro.
-     Oro 500 da 7.25:1 y zinc-50 14.4:1 (sobre zinc-950: 9.6 y 19). */
-  --ds-color-intelligence-noche: #132258;
+  --ds-color-intelligence-noche: var(--dico-marino);
 
-  --ds-color-status-success: #4fa87f;
-  --ds-color-status-warning: #f0803c;
-  --ds-color-status-error: #e2564b;
-  --ds-color-status-info: #3f8bd6;
+  --ds-color-status-success: var(--dico-estado-listo);
+  --ds-color-status-warning: var(--dico-estado-mirar);
+  --ds-color-status-error: var(--dico-estado-frenado);
+  --ds-color-status-info: var(--dico-estado-marcha);
 
   /* Typography targets: approved, self-hosted Machine Soul pairing. */
-  --ds-font-ui: 'Overused Grotesk', 'DM Sans', system-ui, -apple-system, sans-serif;
-  --ds-font-soul: 'Butler', 'Instrument Serif', Georgia, serif;
-  --ds-font-technical: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  --ds-font-ui: 'Overused Grotesk', system-ui, sans-serif;
+  --ds-font-soul: 'Butler', Georgia, serif;
+  --ds-font-technical: var(--ds-font-ui);
 
-  /* Runtime font compatibility: keeps the current rendering in Phase 1. */
-  --ds-font-compat-ui: 'DM Sans', system-ui, -apple-system, sans-serif;
-  --ds-font-compat-heading: 'Instrument Serif', 'DM Serif Display', Georgia, serif;
-  --ds-font-compat-technical: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  /* Adaptadores tipográficos. */
+  --ds-font-compat-ui: var(--ds-font-ui);
+  --ds-font-compat-heading: var(--ds-font-soul);
+  --ds-font-compat-technical: var(--ds-font-technical);
 
   /* Spacing primitives */
   --ds-space-1: 4px;
@@ -73,11 +69,11 @@
   --ds-radius-4: 12px;
   --ds-radius-pill: 999px;
   --ds-control-height-compact: 34px;
-  --ds-control-height-default: 40px;
+  --ds-control-height-default: var(--dico-toque);
   --ds-control-height-touch: 48px;
 
   /* Type scale */
-  --ds-type-xs: 11px;
+  --ds-type-xs: 13px;
   --ds-type-sm: 13px;
   --ds-type-md: 15px;
   --ds-type-lg: 18px;
@@ -88,55 +84,55 @@
   --ds-shadow-sm: 0 1px 2px rgba(31, 24, 20, 0.04), 0 0 0 1px rgba(31, 24, 20, 0.04);
   --ds-shadow-md: 0 2px 4px rgba(31, 24, 20, 0.04), 0 8px 24px rgba(31, 24, 20, 0.06);
   --ds-shadow-lg: 0 4px 8px rgba(31, 24, 20, 0.04), 0 24px 48px rgba(31, 24, 20, 0.1);
-  --ds-motion-ease-standard: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --ds-motion-fast: 120ms;
-  --ds-motion-standard: 220ms;
-  --ds-motion-character: 420ms;
+  --ds-motion-ease-standard: var(--dico-mov-salida);
+  --ds-motion-fast: var(--dico-mov-boton);
+  --ds-motion-standard: var(--dico-mov-menu);
+  --ds-motion-character: var(--dico-mov-personaje);
 
   /* Semantic contracts. Brand, intelligence and status never alias. */
   --ds-color-action-primary-bg: var(--ds-color-brand-gold-500);
   --ds-color-action-primary-text: var(--ds-color-neutral-950);
-  --ds-color-focus-ring: var(--ds-compat-tailwind-accent);
+  --ds-color-focus-ring: var(--dico-enlace);
   --ds-color-ai-processing: var(--ds-color-intelligence-volt);
   --ds-color-feedback-success: var(--ds-color-status-success);
   --ds-color-feedback-warning: var(--ds-color-status-warning);
   --ds-color-feedback-error: var(--ds-color-status-error);
   --ds-color-feedback-info: var(--ds-color-status-info);
 
-  /* Exact legacy values used by the Tailwind bridge. Do not use in new UI. */
-  --ds-compat-tailwind-font-sans: 'DM Sans', sans-serif;
-  --ds-compat-tailwind-font-serif: 'DM Serif Display', serif;
-  --ds-compat-tailwind-bg: #fbf7f2;
-  --ds-compat-tailwind-bg-2: #f3ede4;
-  --ds-compat-tailwind-bg-3: #ffffff;
-  --ds-compat-tailwind-text: #2d1b0e;
-  --ds-compat-tailwind-text-2: #6b5744;
-  --ds-compat-tailwind-text-3: #9c8b7a;
-  --ds-compat-tailwind-accent: #c45d3e;
-  --ds-compat-tailwind-accent-light: #fff0eb;
-  --ds-compat-tailwind-success: #3a7d44;
-  --ds-compat-tailwind-success-light: #e8f5e9;
-  --ds-compat-tailwind-warning: #d4a017;
-  --ds-compat-tailwind-warning-light: #fff8e1;
-  --ds-compat-tailwind-error: #c62828;
-  --ds-compat-tailwind-error-light: #ffebee;
-  --ds-compat-tailwind-info: #1565c0;
-  --ds-compat-tailwind-info-light: #e3f2fd;
-  --ds-compat-tailwind-radius-base: 16px;
-  --ds-compat-tailwind-radius-sm: 10px;
-  --ds-compat-tailwind-radius-lg: 24px;
-  --ds-compat-tailwind-shadow-card: 0 2px 12px rgba(45, 27, 14, 0.08);
-  --ds-compat-tailwind-shadow-elevated: 0 8px 24px rgba(45, 27, 14, 0.12);
-  --ds-compat-tailwind-shadow-accent: 0 4px 15px rgba(196, 93, 62, 0.3);
+  /* Puente Tailwind v4. */
+  --ds-compat-tailwind-font-sans: var(--ds-font-ui);
+  --ds-compat-tailwind-font-serif: var(--ds-font-soul);
+  --ds-compat-tailwind-bg: var(--dico-fondo);
+  --ds-compat-tailwind-bg-2: color-mix(in srgb, var(--dico-fondo) 60%, var(--dico-linea));
+  --ds-compat-tailwind-bg-3: var(--dico-placa);
+  --ds-compat-tailwind-text: var(--dico-texto);
+  --ds-compat-tailwind-text-2: var(--dico-suave);
+  --ds-compat-tailwind-text-3: var(--dico-suave);
+  --ds-compat-tailwind-accent: var(--dico-accion);
+  --ds-compat-tailwind-accent-light: color-mix(in srgb, var(--dico-accion) 12%, var(--dico-placa));
+  --ds-compat-tailwind-success: var(--ds-color-feedback-success);
+  --ds-compat-tailwind-success-light: color-mix(in srgb, var(--ds-color-feedback-success) 10%, var(--dico-placa));
+  --ds-compat-tailwind-warning: var(--ds-color-feedback-warning);
+  --ds-compat-tailwind-warning-light: color-mix(in srgb, var(--ds-color-feedback-warning) 10%, var(--dico-placa));
+  --ds-compat-tailwind-error: var(--ds-color-feedback-error);
+  --ds-compat-tailwind-error-light: color-mix(in srgb, var(--ds-color-feedback-error) 10%, var(--dico-placa));
+  --ds-compat-tailwind-info: var(--ds-color-feedback-info);
+  --ds-compat-tailwind-info-light: color-mix(in srgb, var(--ds-color-feedback-info) 10%, var(--dico-placa));
+  --ds-compat-tailwind-radius-base: var(--ds-radius-3);
+  --ds-compat-tailwind-radius-sm: var(--ds-radius-2);
+  --ds-compat-tailwind-radius-lg: var(--ds-radius-4);
+  --ds-compat-tailwind-shadow-card: var(--ds-shadow-sm);
+  --ds-compat-tailwind-shadow-elevated: var(--ds-shadow-md);
+  --ds-compat-tailwind-shadow-accent: var(--ds-shadow-md);
 
-  /* Valores heredados --hg-* that have no canonical equivalent yet. */
-  --ds-compat-hg-radius-md: 14px;
-  --ds-compat-hg-radius-lg: 22px;
-  --ds-compat-hg-success: #4a6b3a;
-  --ds-compat-hg-warning: #a87a2a;
-  --ds-compat-hg-error: #9b3030;
+  /* Compatibilidad con los componentes --hg-*. */
+  --ds-compat-hg-radius-md: var(--ds-radius-3);
+  --ds-compat-hg-radius-lg: var(--ds-radius-4);
+  --ds-compat-hg-success: var(--ds-color-feedback-success);
+  --ds-compat-hg-warning: var(--ds-color-feedback-warning);
+  --ds-compat-hg-error: var(--ds-color-feedback-error);
 
-  /* Alias heredados --hg-*: temporales and pixel-identical. */
+  /* Alias heredados --hg-*. */
   --hg-font-heading: var(--ds-font-compat-heading);
   --hg-font-body: var(--ds-font-compat-ui);
   --hg-font-mono: var(--ds-font-compat-technical);
@@ -163,72 +159,26 @@
   --hg-err: var(--ds-compat-hg-error);
 }
 
-/* ────────── Escala tipográfica ────────── */
-.hg-display {
-  font-family: var(--hg-font-heading);
-  font-weight: 400;
-  font-size: 56px;
-  line-height: 1.02;
-  letter-spacing: -0.01em;
-}
-.hg-h1 {
-  font-family: var(--hg-font-heading);
-  font-weight: 400;
-  font-size: 36px;
-  line-height: 1.08;
-  letter-spacing: -0.01em;
-}
-.hg-h2 {
-  font-family: var(--hg-font-heading);
-  font-weight: 400;
-  font-size: 28px;
-  line-height: 1.15;
-  letter-spacing: -0.005em;
-}
-.hg-h3 {
-  font-family: var(--hg-font-heading);
-  font-weight: 400;
-  font-size: 22px;
-  line-height: 1.2;
-}
-.hg-h4 {
-  font-family: var(--hg-font-body);
-  font-weight: 600;
-  font-size: 17px;
-  line-height: 1.3;
-  letter-spacing: -0.005em;
-}
-.hg-body-l {
-  font-family: var(--hg-font-body);
-  font-weight: 400;
-  font-size: 17px;
-  line-height: 1.5;
-}
-.hg-body-m {
-  font-family: var(--hg-font-body);
-  font-weight: 400;
-  font-size: 15px;
-  line-height: 1.5;
-}
-.hg-body-s {
-  font-family: var(--hg-font-body);
-  font-weight: 400;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--t2, #5c4a3f);
-}
-.hg-caption {
-  font-family: var(--hg-font-body);
-  font-weight: 500;
-  font-size: 11px;
-  line-height: 1.3;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--t3, #a89684);
+/* Escala tipográfica de la lámina 10 */
+.hg-display { font: var(--dico-letra-portada-celular); }
+.hg-h1 { font: var(--dico-letra-titulo-celular); }
+.hg-h2, .hg-h3 { font: var(--dico-letra-subtitulo-celular); }
+.hg-h4 { font: var(--dico-letra-boton-celular); }
+.hg-body-l { font: var(--dico-letra-texto-celular); }
+.hg-body-m { font: var(--dico-letra-texto-panel); }
+.hg-body-s, .hg-caption { font: var(--dico-letra-nota-celular); color: var(--t2); }
+
+@media (min-width: 768px) {
+  .hg-display { font: var(--dico-letra-portada-escritorio); }
+  .hg-h1 { font: var(--dico-letra-titulo-escritorio); }
+  .hg-h2 { font: var(--dico-letra-subtitulo-escritorio); }
+  .hg-h4 { font: var(--dico-letra-boton-escritorio); }
+  .hg-body-l { font: var(--dico-letra-texto-escritorio); }
 }
 .hg-mono {
   font-family: var(--hg-font-mono);
-  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--ds-type-sm);
 }
 
 /* ────────── Hairline divider ────────── */
@@ -247,7 +197,7 @@
   height: 22px;
   padding: 0 10px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--ds-type-sm);
   font-weight: 500;
   letter-spacing: 0.02em;
   background: transparent;
@@ -265,8 +215,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-family: var(--hg-font-body);
-  font-weight: 500;
+  font: var(--dico-letra-boton-panel);
   border-radius: var(--hg-rs);
   border: 1px solid transparent;
   cursor: pointer;
@@ -276,16 +225,16 @@
   white-space: nowrap;
 }
 .hg-btn:focus-visible {
-  outline: 2px solid var(--ac);
+  outline: 2px solid var(--ds-color-focus-ring);
   outline-offset: 2px;
 }
 .hg-btn-sm {
-  height: 36px;
+  min-height: var(--dico-toque);
   padding: 0 14px;
   font-size: 13px;
 }
 .hg-btn-md {
-  height: 44px;
+  min-height: var(--dico-toque);
   padding: 0 18px;
   font-size: 14px;
 }
@@ -296,7 +245,7 @@
 }
 .hg-btn-primary {
   background: var(--ac);
-  color: #fff;
+  color: var(--sobre-ac);
 }
 .hg-btn-primary:hover {
   filter: brightness(0.92);
@@ -330,7 +279,7 @@
   gap: 6px;
 }
 .hg-field-label {
-  font-size: 12px;
+  font-size: var(--ds-type-sm);
   font-weight: 500;
   color: var(--t2);
   letter-spacing: 0.02em;
@@ -352,8 +301,8 @@
 }
 .hg-input:focus {
   outline: none;
-  border-color: var(--ac);
-  box-shadow: 0 0 0 3px var(--al, rgba(176, 82, 54, 0.08));
+  border-color: var(--ds-color-focus-ring);
+  box-shadow: 0 0 0 3px var(--al);
 }
 
 /* ────────── ProductCard editorial (fondo de color cuando no hay foto) ────────── */

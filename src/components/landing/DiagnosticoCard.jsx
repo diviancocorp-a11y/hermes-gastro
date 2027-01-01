@@ -44,7 +44,7 @@ function Sesion({ visible, fondoRef, oroRef, tituloRef, tituloId, resultado, ana
     if (visible) tituloRef.current?.focus({ preventScroll: true });
   }, [visible, tituloRef]);
   return (
-    <div className="pl-root dg-modal" data-visible={visible} data-resultado={Boolean(resultado)} data-analizando={Boolean(analizando)} role="dialog" aria-modal="true"
+    <div className="pl-root dico-light dg-modal" data-visible={visible} data-resultado={Boolean(resultado)} data-analizando={Boolean(analizando)} role="dialog" aria-modal="true"
       aria-labelledby={visible ? tituloId : undefined} aria-label={visible ? undefined : 'Diagnóstico de Dico'}
       ref={contenedorRef} tabIndex={-1}>
       {analizando && <div className="dg-analisis-fondo" aria-hidden="true"><ShaderBackground /></div>}
@@ -52,7 +52,7 @@ function Sesion({ visible, fondoRef, oroRef, tituloRef, tituloId, resultado, ana
       <div className="pl-viaje-dico" ref={oroRef} aria-hidden="true" />
       <section className="dg-modal-card" ref={cardRef} data-visible={visible} aria-hidden={!visible} inert={!visible}>
           <div className="dg-modal-cabecera">
-            <img className="dg-modal-logo" src="/brand/dico/logo/dico-oscuro.png" alt="Dico" width="1368" height="452" />
+            <img className="dg-modal-logo" src="/brand/dico/logo/dico-principal-oscuro.svg" alt="Dico" width="2613" height="758" />
             <button type="button" className="dg-modal-cerrar" aria-label="Cerrar diagnóstico" onClick={onCerrar}>
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg>
             </button>

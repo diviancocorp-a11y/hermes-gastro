@@ -49,7 +49,7 @@
 
 .ag-stock-resumen {
   font-family: var(--ag-font-mono);
-  font-size: 12px;
+  font-size: var(--ag-note-size);
   color: var(--ag-ink-3);
   font-variant-numeric: tabular-nums;
 }
@@ -89,10 +89,10 @@
 .ag-stock-cinta[data-atencion='true'] { border-top-color: var(--ag-bad); }
 
 .ag-stock-cinta-rotulo {
-  font-size: 10px;
+  font-size: var(--ag-note-size);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ag-ink-3);
 }
 
@@ -116,7 +116,7 @@
 .ag-stock-cinta[data-atencion='true'] .ag-stock-cinta-valor { color: var(--ag-bad); }
 
 .ag-stock-cinta-pie {
-  font-size: 11.5px;
+  font-size: var(--ag-note-size);
   color: var(--ag-ink-3);
 }
 
@@ -130,6 +130,8 @@
 }
 
 .ag-stock-lista {
+  container: stock-lista / inline-size;
+  min-width: 0;
   border: 1px solid var(--ag-line);
   border-radius: var(--ag-r-md);
   background: var(--ag-surface);
@@ -151,7 +153,7 @@
   border-radius: var(--ag-r-pill);
   background: transparent;
   color: var(--ag-ink-2);
-  font-size: 12.5px;
+  font-size: var(--ag-note-size);
   font-family: inherit;
   cursor: pointer;
   transition: border-color var(--ag-t-fast) var(--ag-ease),
@@ -187,7 +189,7 @@
   background: transparent;
   color: var(--ag-ink);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--ag-note-size);
   outline: none;
 }
 
@@ -207,10 +209,10 @@
 }
 
 .ag-stock-encabezado {
-  font-size: 10px;
+  font-size: var(--ag-note-size);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ag-ink-3);
   border-bottom: 1px solid var(--ag-line);
 }
@@ -219,6 +221,7 @@
 .ag-stock-fila-valor { text-align: right; }
 
 .ag-stock-fila {
+  box-sizing: border-box;
   width: 100%;
   border: 0;
   border-bottom: 1px solid var(--ag-line);
@@ -257,10 +260,10 @@
 }
 
 .ag-stock-fila-categoria {
-  font-size: 10px;
+  font-size: var(--ag-note-size);
   font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ag-ink-3);
 }
 
@@ -272,7 +275,7 @@
 }
 
 .ag-stock-fila-disponible { font-size: 15px; font-weight: 640; color: var(--ag-ink); }
-.ag-stock-fila-minimo     { font-size: 11px; color: var(--ag-ink-3); }
+.ag-stock-fila-minimo     { font-size: var(--ag-note-size); color: var(--ag-ink-3); }
 
 .ag-stock-fila[data-estado='critico'] .ag-stock-fila-disponible { color: var(--ag-bad); }
 .ag-stock-fila[data-estado='bajo']    .ag-stock-fila-disponible { color: var(--ag-warn); }
@@ -312,7 +315,7 @@
 }
 
 .ag-stock-nivel-pie {
-  font-size: 11px;
+  font-size: var(--ag-note-size);
   color: var(--ag-ink-3);
   font-variant-numeric: tabular-nums;
 }
@@ -325,7 +328,7 @@
   background: transparent;
   color: var(--ag-ink-3);
   font: inherit;
-  font-size: 11px;
+  font-size: var(--ag-note-size);
   cursor: pointer;
 }
 
@@ -345,7 +348,7 @@
   background: var(--ag-bg-card, var(--ag-surface));
   color: var(--ag-ink);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--ag-note-size);
   font-family: var(--ag-font-mono);
 }
 
@@ -362,7 +365,7 @@
   gap: var(--ag-sp-3);
   padding: 11px var(--ag-sp-3);
   border-top: 1px solid var(--ag-line);
-  font-size: 11.5px;
+  font-size: var(--ag-note-size);
   color: var(--ag-ink-3);
 }
 
@@ -394,10 +397,10 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
+  font-size: var(--ag-note-size);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ag-ink-3);
 }
 
@@ -420,7 +423,7 @@
   color: var(--ag-ink);
 }
 
-.ag-stock-ficha-sub { font-size: 12px; color: var(--ag-ink-3); }
+.ag-stock-ficha-sub { font-size: var(--ag-note-size); color: var(--ag-ink-3); }
 
 .ag-stock-ficha-datos { display: grid; }
 
@@ -448,10 +451,10 @@
 }
 
 .ag-stock-ficha-dato[data-fuerte='true'] > span {
-  font-size: 10px;
+  font-size: var(--ag-note-size);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .ag-stock-ficha-dato[data-fuerte='true'] > strong { font-size: 19px; }
@@ -464,8 +467,8 @@
   padding: 11px 13px;
   border-radius: var(--ag-r-sm);
   background: var(--ag-bad-bg);
-  color: var(--ag-bad-ink, var(--ag-bad));
-  font-size: 12.5px;
+  color: var(--ag-bad);
+  font-size: var(--ag-note-size);
   line-height: 1.45;
 }
 
@@ -473,10 +476,10 @@
 .ag-stock-aviso[data-tono='ok']   { background: var(--ag-ok-bg);   color: var(--ag-ok); }
 
 .ag-stock-aviso-rotulo {
-  font-size: 10px;
+  font-size: var(--ag-note-size);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   opacity: 0.85;
 }
 
@@ -510,10 +513,10 @@
 }
 
 .ag-stock-form label {
-  font-size: 10px;
+  font-size: var(--ag-note-size);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ag-ink-3);
 }
 
@@ -537,12 +540,12 @@
 .ag-stock-form-botones { display: grid; grid-template-columns: 1fr auto; gap: var(--ag-sp-2); }
 
 .ag-stock-form-resultado {
-  font-size: 12px;
+  font-size: var(--ag-note-size);
   color: var(--ag-ink-3);
   font-variant-numeric: tabular-nums;
 }
 
-.ag-stock-error { font-size: 12px; color: var(--ag-bad); }
+.ag-stock-error { font-size: var(--ag-note-size); color: var(--ag-bad); }
 
 /* ── Conteo de deposito (mobile 360) ───────────────────────────────── */
 
@@ -574,10 +577,10 @@
 }
 
 .ag-conteo-kicker {
-  font-size: 10px;
+  font-size: var(--ag-note-size);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ag-ink-3);
 }
 
@@ -586,7 +589,7 @@
 .ag-conteo-reloj {
   text-align: right;
   font-family: var(--ag-font-mono);
-  font-size: 12px;
+  font-size: var(--ag-note-size);
   color: var(--ag-ink-3);
   font-variant-numeric: tabular-nums;
 }
@@ -651,10 +654,10 @@
 }
 
 .ag-conteo-item-minimo {
-  font-size: 10px;
+  font-size: var(--ag-note-size);
   font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ag-ink-3);
 }
 
@@ -745,7 +748,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--ag-sp-2);
-  font-size: 12px;
+  font-size: var(--ag-note-size);
   color: var(--ag-ink-3);
 }
 
@@ -772,11 +775,12 @@
   .ag-stock-cintas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Abajo de 720px la tabla deja de ser tabla: cuatro columnas en 360px dan
+/* El ancho disponible depende también de la ficha y la barra lateral.
+   En una lista angosta la tabla deja de ser tabla: cuatro columnas en 360px dan
    celdas de 80px y el nombre del insumo se corta en la segunda letra. Cada
    fila pasa a ser una tarjeta con el nivel abajo, que es la misma lectura sin
    pelear con el ancho. */
-@media (max-width: 720px) {
+@container stock-lista (max-width: 580px) {
   .ag-stock-encabezado { display: none; }
 
   .ag-stock-fila {
@@ -792,8 +796,10 @@
   .ag-stock-fila-nombre   { grid-area: nombre; }
   .ag-stock-fila-cantidad { grid-area: cantidad; text-align: right; }
   .ag-stock-nivel         { grid-area: nivel; }
-  .ag-stock-fila-valor    { grid-area: valor; text-align: left; font-size: 12px; }
+  .ag-stock-fila-valor    { grid-area: valor; text-align: left; font-size: var(--ag-note-size); }
+}
 
+@media (max-width: 720px) {
   .ag-stock-titulo h1 { font-size: 25px; }
   .ag-stock-buscador  { margin-left: 0; width: 100%; }
 }

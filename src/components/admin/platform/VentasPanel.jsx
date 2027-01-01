@@ -69,7 +69,7 @@ function Solapas({ valor, onChange }) {
               border: on ? '2px solid var(--ag-accent-border)' : '1px solid var(--ag-line)',
               background: on ? 'var(--ag-accent-soft)' : 'var(--ag-bg-card)',
               color: on ? 'var(--ag-accent-border)' : 'var(--ag-ink-2)',
-              fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700, cursor: 'pointer',
+              fontFamily: 'inherit', fontSize: 13, fontWeight: 700, cursor: 'pointer',
             }}
           >{o.label}</button>
         );

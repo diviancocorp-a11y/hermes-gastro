@@ -171,23 +171,30 @@ import '../styles/admin-sidebar.css';
 
 // El registry es data pura (sin JSX) para poder leerlo desde services y tests.
 // Los iconos se mapean aca, por id de modulo.
+// Grilla y trazos de la lámina 05 de la Biblia de DICO.
+function iconoDeSeccion(trazo) {
+  return function IconoDeSeccion() {
+    return (
+      <svg className="ag-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="var(--dico-trazo-24)" strokeLinejoin="round" aria-hidden="true">
+        <path d={trazo} />
+      </svg>
+    );
+  };
+}
+
 const ICONOS = {
   dico: DicoIcon,
-  products: BoxIcon,
-  orders: BagIcon,
-  stock: StockIcon,
-  // La cocina reusa el icono de pedidos: es la misma comanda, del otro lado
-  // del mostrador.
-  kds: BagIcon,
-  // Produccion comparte icono con Stock: las dos hablan de lo que se hace
-  // con los insumos, una antes y otra durante.
-  sectores: StockIcon,
   finanzas: MoneyIcon,
-  ventas: ChartIcon,
-  mesas: MesasIcon,
-  caja: CajaIcon,
-  personal: PersonalIcon,
-  agenda: AgendaIcon,
+  products: iconoDeSeccion('M3.5 3.5H12l8.5 8.5-8.5 8.5L3.5 12zM7.5 7.5h2.5'),
+  orders: iconoDeSeccion('M6 7.5V3h12v18l-3-2-3 2-3-2-3 2V10M10 8h4.5M10 12h4.5'),
+  stock: iconoDeSeccion('M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5zM3.5 7.5L12 12l8.5-4.5M12 12v9'),
+  kds: iconoDeSeccion('M5 10v10.5h14V10M2.5 10h19M12 10V6.5M9 6.5h6'),
+  sectores: iconoDeSeccion('M3.5 20.5V4H8v7.5l6-4v4l6.5-4v13zM8 16.5h2.5M13.5 16.5H16'),
+  ventas: iconoDeSeccion('M3 20.5h18M6.5 17v-5M12 17V4M17.5 17V8.5'),
+  mesas: iconoDeSeccion('M2.5 8h19M5.8 8L4.5 20.5M18.2 8l1.3 12.5M5.2 14h13.6'),
+  caja: iconoDeSeccion('M3.5 10.5h17v10h-17zM7 10.5v-7h10v7M10 15.5h4M10 7h4'),
+  personal: iconoDeSeccion('M8 7.5a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4.5 20.5c0-4 3.4-6.3 7.5-6.3s7.5 2.3 7.5 6.3'),
+  agenda: iconoDeSeccion('M3.5 9V5h17v15.5h-17v-9M8 2.5V7M16 2.5V7M8 11h8M8 15.5h3.5'),
 };
 
 const CLAVE_DICO_HISTORIAL = 'dico:intervenciones:v1';
@@ -1887,7 +1894,7 @@ export default function PlatformAdmin() {
 /* ─── Iconos ─── */
 function DicoIcon() {
   return (
-    <svg className="ag-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className="ag-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="var(--dico-trazo-24)" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="8.5" />
       <path d="M8.5 10.2c.8-1.1 1.8-1.6 3.5-1.6 1.7 0 2.7.5 3.5 1.6" />
       <path d="M8.5 14.1c1 .9 2.1 1.3 3.5 1.3s2.5-.4 3.5-1.3" />
@@ -1896,84 +1903,12 @@ function DicoIcon() {
     </svg>
   );
 }
-function BoxIcon() {
-  return (
-    <svg className="ag-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-      <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-      <line x1="12" y1="22.08" x2="12" y2="12" />
-    </svg>
-  );
-}
-function AgendaIcon() {
-  return (
-    <svg className="ag-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="3" y="4" width="18" height="18" rx="2" />
-      <line x1="16" y1="2" x2="16" y2="6" />
-      <line x1="8" y1="2" x2="8" y2="6" />
-      <line x1="3" y1="10" x2="21" y2="10" />
-    </svg>
-  );
-}
-function PersonalIcon() {
-  return (
-    <svg className="ag-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-    </svg>
-  );
-}
-function CajaIcon() {
-  return (
-    <svg className="ag-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="3" y="8" width="18" height="12" rx="2" />
-      <path d="M7 8V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2" />
-      <line x1="7" y1="13" x2="17" y2="13" />
-    </svg>
-  );
-}
-function MesasIcon() {
-  return (
-    <svg className="ag-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="7" cy="7" r="3" />
-      <circle cx="17" cy="7" r="3" />
-      <rect x="4" y="14" width="16" height="6" rx="1.5" />
-    </svg>
-  );
-}
-function StockIcon() {
-  return (
-    <svg className="ag-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 7h18v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
-      <path d="M3 7l2-4h14l2 4" />
-      <path d="M9 11h6" />
-    </svg>
-  );
-}
 function MoneyIcon() {
   return (
-    <svg className="ag-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className="ag-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="var(--dico-trazo-24)" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect x="2" y="6" width="20" height="12" rx="2" />
       <circle cx="12" cy="12" r="2.5" />
       <path d="M6 12h.01M18 12h.01" />
-    </svg>
-  );
-}
-function ChartIcon() {
-  return (
-    <svg className="ag-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 3v18h18" />
-      <path d="M7 15l4-5 3 3 5-7" />
-    </svg>
-  );
-}
-function BagIcon() {
-  return (
-    <svg className="ag-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 10h16" />
-      <path d="M5 10v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9" />
-      <path d="M9 10V7a3 3 0 0 1 6 0v3" />
     </svg>
   );
 }

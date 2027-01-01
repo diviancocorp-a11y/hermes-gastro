@@ -19,7 +19,7 @@ export default function AyudaDeMonto({
     <Tag id={id} aria-live="polite" style={{ display: 'block', ...style }}>
       {invalido ? (
         <span style={{
-          display: 'block', marginTop: 5, fontSize: 12.5, color: 'var(--ag-bad)',
+          display: 'block', marginTop: 5, fontSize: 13, color: 'var(--ag-bad)',
           ...avisoStyle,
         }}>
           No entiendo ese número. Los centavos van con coma: 1.500,50

@@ -78,7 +78,7 @@ export default function NavegacionLanding({ raizRef, oculta, onDiagnostico }) {
   return <header className="nl-root" data-visible={mostrar} inert={!mostrar} aria-hidden={!mostrar}>
     <div className="nl-contenido">
       <a className="nl-marca" href="#main-content" aria-label="Dico, volver al inicio">
-        <img src="/brand/dico/logo/dico-oscuro-400.webp" alt="Dico" width="400" height="132" />
+        <img src="/brand/dico/logo/dico-principal-oscuro.svg" alt="Dico" width="2613" height="758" />
       </a>
       <nav className="nl-enlaces" ref={enlacesRef} data-mas-izq={mas.izq} data-mas-der={mas.der} aria-label="Secciones de la landing">
         {SECCIONES.map(([id, nombre]) => <a key={id} href={`#${id}`} aria-current={activa === id ? 'location' : undefined}>{nombre}</a>)}

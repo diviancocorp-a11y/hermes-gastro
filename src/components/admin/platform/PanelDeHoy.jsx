@@ -19,9 +19,9 @@ import { useMemo } from 'react';
 import { panelDeHoy, nombreDelPrimerValor } from '../../../modules/panelDeHoy';
 
 const C = {
-  card: '#1a1a1c', line: '#2a2a2e',
-  tx: '#f5f5f4', t2: '#a1a1aa', t3: '#71717a', ac: '#e8b947',
-  ok: '#4ade80', warn: '#fbbf24', bad: '#f87171',
+  card: 'var(--dico-placa)', line: 'var(--dico-linea)',
+  tx: 'var(--dico-texto)', t2: 'var(--dico-suave)', t3: 'var(--dico-suave)', ac: 'var(--dico-oro-texto)',
+  ok: 'var(--dico-estado-listo)', warn: 'var(--dico-estado-mirar)', bad: 'var(--dico-estado-frenado)',
 };
 
 const money = (n) => `$${Math.round(Number(n) || 0).toLocaleString('es-AR')}`;
@@ -39,7 +39,7 @@ function Cifra({ valor, pie, alerta = false }) {
       }}>
         {valor}
       </span>
-      <span style={{ fontSize: 11.5, color: C.t3, lineHeight: 1.35 }}>{pie}</span>
+      <span style={{ fontSize: 13, color: C.t3, lineHeight: 1.35 }}>{pie}</span>
     </div>
   );
 }
@@ -114,11 +114,11 @@ export default function PanelDeHoy({ negocios, planes, onVerNegocio }) {
                 }}
               >
                 <strong style={{ fontSize: 13.5, minWidth: 130 }}>{p.nombre}</strong>
-                <span style={{ fontSize: 12.5, color: C.t2, flex: 1, minWidth: 200 }}>
+                <span style={{ fontSize: 13, color: C.t2, flex: 1, minWidth: 200 }}>
                   {p.detalle}
                 </span>
                 <span style={{
-                  fontSize: 11, letterSpacing: '0.04em', textTransform: 'uppercase',
+                  fontSize: 13, letterSpacing: '0.04em', textTransform: 'none',
                   color: p.urgencia === 'alta' ? C.bad : C.warn, whiteSpace: 'nowrap',
                 }}>
                   {p.que}
@@ -133,7 +133,7 @@ export default function PanelDeHoy({ negocios, planes, onVerNegocio }) {
           miran esta pantalla lo tienen presente. Se aclara acá una vez, en vez
           de repetirlo en cada fila. */}
       {pendientes.some((p) => p.que === 'sin primer valor') && (
-        <p style={{ fontSize: 12, color: C.t3, margin: 0, lineHeight: 1.5 }}>
+        <p style={{ fontSize: 13, color: C.t3, margin: 0, lineHeight: 1.5 }}>
           «Primer valor» es la primera operación <strong>cobrada</strong>, no el
           primer pedido cargado:{' '}
           {[...new Set(pendientes

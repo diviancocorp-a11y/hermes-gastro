@@ -151,7 +151,7 @@ export default function MiMiniCaja({
                 la tiene que alcanzar */}
             <AyudaDeMonto
               id="minicaja-contado-ayuda" as="small" invalido={contadoError}
-              avisoStyle={{ marginTop: 0, fontSize: 12 }}
+              avisoStyle={{ marginTop: 0, fontSize: 13 }}
             >
               Contá lo que tenés en mano. Si no coincide, presentalo igual: la
               diferencia queda anotada y se habla, no se esconde.

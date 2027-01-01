@@ -153,7 +153,7 @@ export default function UsarTrendCard({
               border: "1px solid var(--ag-line)", backdropFilter: "blur(4px)",
             }}>
               <span style={{ width: 6, height: 6, borderRadius: 999, background: l.c }} />
-              <span style={{ fontSize: 10, fontWeight: 700, color: "var(--ag-ink)" }}>{l.t}</span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink)" }}>{l.t}</span>
             </div>
           ))}
         </div>
@@ -170,10 +170,10 @@ export default function UsarTrendCard({
             border: "1px solid var(--ag-line)", backdropFilter: "blur(6px)",
             opacity: active ? 1 : 0, transition: `opacity 500ms ${EASE}`,
           }}>
-            <div style={{ fontSize: 11.5, fontWeight: 800, color: "var(--ag-ink)", marginBottom: 2 }}>
+            <div style={{ fontSize: 13, fontWeight: 800, color: "var(--ag-ink)", marginBottom: 2 }}>
               Margen acumulado: {marginTotal < 0 ? "-" : ""}${formatInt(Math.abs(marginTotal))}
             </div>
-            <div style={{ fontSize: 10.5, color: "var(--ag-ink-3)" }}>
+            <div style={{ fontSize: 13, color: "var(--ag-ink-3)" }}>
               {bestDay
                 ? `Mejor día: ${String(bestDay.day).padStart(2, "0")} · $${formatInt(bestDay.value)} — deslizado a la 2da quincena`
                 : "Sin ventas registradas este mes"}
@@ -187,7 +187,7 @@ export default function UsarTrendCard({
         <div style={{ fontSize: 13, fontWeight: 800, color: "var(--ag-ink)" }}>
           Ventas vs gastos · día a día
         </div>
-        <div style={{ fontSize: 11, color: "var(--ag-ink-3)", marginTop: 2 }}>
+        <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 2 }}>
           La línea es el margen acumulado. Tocá para deslizar a la 2da quincena.
         </div>
       </div>

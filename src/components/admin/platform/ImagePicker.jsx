@@ -43,7 +43,7 @@ export default function ImagePicker({
 
   return (
     <div>
-      <span style={{ display: 'block', fontSize: 12, color: 'var(--ag-ink-3)', marginBottom: 5 }}>
+      <span style={{ display: 'block', fontSize: 13, color: 'var(--ag-ink-3)', marginBottom: 5 }}>
         {label}
       </span>
 
@@ -93,7 +93,7 @@ export default function ImagePicker({
           </svg>
           <span>{subiendo ? 'Subiendo…' : 'Sacar una foto o elegir del teléfono'}</span>
           {ayuda && !subiendo && (
-            <span style={{ fontSize: 11, fontWeight: 500, color: 'var(--ag-ink-3)' }}>{ayuda}</span>
+            <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--ag-ink-3)' }}>{ayuda}</span>
           )}
           {/* Sin `capture`: asi el navegador ofrece camara Y galeria. */}
           <input
@@ -115,7 +115,7 @@ export default function ImagePicker({
       )}
 
       {error && (
-        <div style={{ fontSize: 12, color: 'var(--ag-c-orders)', marginTop: 6 }}>{error}</div>
+        <div style={{ fontSize: 13, color: 'var(--ag-c-orders)', marginTop: 6 }}>{error}</div>
       )}
 
       {puedeSubir && !value && (
@@ -124,7 +124,7 @@ export default function ImagePicker({
           onClick={() => { setModoUrl(m => !m); setError(null); }}
           style={{
             background: 'none', border: 0, padding: '6px 0 0',
-            color: 'var(--ag-ink-3)', fontSize: 11.5, fontFamily: 'inherit',
+            color: 'var(--ag-ink-3)', fontSize: 13, fontFamily: 'inherit',
             cursor: 'pointer', textDecoration: 'underline',
           }}
         >

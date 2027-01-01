@@ -43,7 +43,7 @@ export default function PromosDelCatalogo({ settings, onGuardar, showToast }) {
   return (
     <div className="ag-card" style={{ margin: '12px 16px 0', padding: '14px 16px', borderTop: '3px solid var(--ag-c-terra)' }}>
       <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--ag-ink)', marginBottom: 2 }}>Promos del catálogo</div>
-      <div style={{ fontSize: 11.5, color: 'var(--ag-ink-3)', marginBottom: 12, lineHeight: 1.4 }}>
+      <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginBottom: 12, lineHeight: 1.4 }}>
         Elegí cuáles ven tus clientes en el inicio del catálogo. Si apagás las dos, el carrusel desaparece.
       </div>
       <div style={{ display: 'grid', gap: 12, opacity: guardando ? 0.7 : 1 }}>

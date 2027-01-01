@@ -55,7 +55,7 @@ const money = (n) => new Intl.NumberFormat('es-AR', {
 // La tira de papel del arqueo. Monoespaciada porque son numeros que se
 // comparan de arriba abajo: con fuente proporcional las columnas no alinean.
 const papel = {
-  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+  fontFamily: 'var(--ag-font)',
   background: 'var(--ag-surface, #fffdf7)',
   color: 'var(--ag-ink, #1a1a1a)',
   border: '1px solid var(--ag-line, rgba(0,0,0,0.15))',
@@ -287,7 +287,7 @@ export default function CajaPanel({
 
   const input = {
     width: '100%', padding: '11px 13px', borderRadius: 9, fontSize: 16,
-    fontFamily: 'ui-monospace, monospace', fontVariantNumeric: 'tabular-nums',
+    fontFamily: 'var(--ag-font)', fontVariantNumeric: 'tabular-nums',
     background: 'var(--ag-surface-2, rgba(0,0,0,0.04))',
     border: '1px solid var(--ag-line, rgba(0,0,0,0.15))',
     color: 'inherit', boxSizing: 'border-box',
@@ -299,7 +299,7 @@ export default function CajaPanel({
       <section className="ag-caja-layout">
         <div className="ag-caja-arqueo">
         <div style={papel}>
-          <div style={{ textAlign: 'center', letterSpacing: '0.14em', fontSize: 12, opacity: 0.6 }}>
+          <div style={{ textAlign: 'center', letterSpacing: '0.14em', fontSize: 13, opacity: 0.6 }}>
             CAJA CERRADA
           </div>
           <div style={{ textAlign: 'center', margin: '14px 0 4px', fontSize: 15 }}>
@@ -321,7 +321,7 @@ export default function CajaPanel({
             aria-describedby="caja-inicial-ayuda"
           />
           <AyudaDeMonto id="caja-inicial-ayuda" invalido={inicialError}>
-            <span style={{ display: 'block', marginTop: 5, fontSize: 12.5, color: 'var(--ag-ink-3, #666)' }}>
+            <span style={{ display: 'block', marginTop: 5, fontSize: 13, color: 'var(--ag-ink-3, #666)' }}>
               El cambio que dejás en el cajón. Si no dejás nada, poné 0.
             </span>
           </AyudaDeMonto>
@@ -336,7 +336,7 @@ export default function CajaPanel({
             cursor: bloqueado || !inicialValido ? 'not-allowed' : 'pointer',
             // "Abriendo…" es el aviso de que esta en curso: no se atenua.
             opacity: !inicialValido ? 0.5 : 1,
-            background: 'var(--ag-accent, #e8b947)', color: '#1a1a1a',
+            background: 'var(--ag-accent)', color: 'var(--dico-sobre-accion)',
           }}
         >
           {enviando ? 'Abriendo…' : 'Abrir caja'}
@@ -385,10 +385,10 @@ export default function CajaPanel({
     <section className="ag-caja-layout">
       <div className="ag-caja-arqueo">
       <div style={papel}>
-        <div style={{ textAlign: 'center', letterSpacing: '0.14em', fontSize: 12, opacity: 0.6 }}>
+        <div style={{ textAlign: 'center', letterSpacing: '0.14em', fontSize: 13, opacity: 0.6 }}>
           TURNO ABIERTO
         </div>
-        <div style={{ textAlign: 'center', fontSize: 12, opacity: 0.55, marginBottom: 12 }}>
+        <div style={{ textAlign: 'center', fontSize: 13, opacity: 0.55, marginBottom: 12 }}>
           {turno.business_day || ''} · desde {horaDe(turno.opened_at, timezone)}
         </div>
 
@@ -424,7 +424,7 @@ export default function CajaPanel({
           aria-describedby="caja-contado-ayuda"
         />
         <AyudaDeMonto id="caja-contado-ayuda" invalido={contadoError}>
-          <span style={{ display: 'block', marginTop: 5, fontSize: 12.5, color: 'var(--ag-ink-3, #666)' }}>
+          <span style={{ display: 'block', marginTop: 5, fontSize: 13, color: 'var(--ag-ink-3, #666)' }}>
             Contá la plata del cajón. Si no coincide, se guarda la diferencia igual.
           </span>
         </AyudaDeMonto>
@@ -469,7 +469,7 @@ export default function CajaPanel({
             fontSize: 15, fontWeight: 650, border: 'none',
             cursor: !contadoValido || bloqueado ? 'not-allowed' : 'pointer',
             opacity: !contadoValido ? 0.5 : 1,
-            background: confirmando ? 'var(--ag-bad, #c62828)' : 'var(--ag-accent, #e8b947)',
+            background: confirmando ? 'var(--ag-bad, #c62828)' : 'var(--ag-accent)',
             color: confirmando ? 'var(--ag-bad-ink)' : '#1a1a1a',
           }}
         >

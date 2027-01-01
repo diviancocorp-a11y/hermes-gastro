@@ -134,5 +134,5 @@
 }
 
 @media (max-width: 768px) {
-  .ag-prueba-aviso { padding: 0 var(--ag-sp-3) var(--ag-sp-1); font-size: 12px; }
+  .ag-prueba-aviso { padding: 0 var(--ag-sp-3) var(--ag-sp-1); font-size: var(--ag-note-size); }
 }

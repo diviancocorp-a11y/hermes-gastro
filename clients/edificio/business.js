@@ -42,8 +42,8 @@ const business = {
   branding: {
     mascotEmoji: '',
     sound: '',
-    themeColorLight: '#C45D3E',
-    themeColorDark: '#171513',
+    themeColorLight: '#08090B',
+    themeColorDark: '#08090B',
     ogImage: '',
     accentColors: ['#C45D3E'],
     catalogBg: '#FFF8F0',

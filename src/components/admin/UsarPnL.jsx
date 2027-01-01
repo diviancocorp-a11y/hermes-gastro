@@ -91,13 +91,13 @@ function Row({ label, value, kind = "line", indent = 0, percent, semaState = "ne
         fontWeight: isTotal ? 800 : 600,
         color: kind === "header" ? "var(--ag-ink-3)" : "var(--ag-ink)",
         fontVariantNumeric: "tabular-nums",
-        fontFamily: isTotal ? "'DM Sans', sans-serif" : "inherit",
+        fontFamily: isTotal ? "var(--ag-font)" : "inherit",
         minWidth: 80, textAlign: "right",
       }}>
         {value < 0 ? `-$${formatInt(Math.abs(value))}` : `$${formatInt(value)}`}
       </span>
       {note && (
-        <span style={{ fontSize: 9.5, color: "var(--ag-ink-3)", marginLeft: 6 }}>{note}</span>
+        <span style={{ fontSize: 13, color: "var(--ag-ink-3)", marginLeft: 6 }}>{note}</span>
       )}
     </div>
   );
@@ -193,7 +193,7 @@ export default function UsarPnL({
     return (
       <div className="ag-card" style={{ padding: "20px 16px", textAlign: "center", color: "var(--ag-ink-3)" }}>
         <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>Sin datos USAR este mes</div>
-        <div style={{ fontSize: 11.5 }}>Cargá pedidos con canal para ver el P&L.</div>
+        <div style={{ fontSize: 13 }}>Cargá pedidos con canal para ver el P&L.</div>
       </div>
     );
   }
@@ -202,20 +202,20 @@ export default function UsarPnL({
     <div className="ag-card" style={{ padding: "14px 16px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
         <div style={{ fontSize: 13, fontWeight: 800, color: "var(--ag-ink)" }}>Estado de Resultados · USAR Dark Kitchen</div>
-        <div style={{ fontSize: 10, color: "var(--ag-ink-3)", letterSpacing: "0.05em" }}>
+        <div style={{ fontSize: 13, color: "var(--ag-ink-3)", letterSpacing: "0.05em" }}>
           Objetivos: Insumos ≤{targets.food_cost_pct}% · Personal ≤{targets.labor_pct}% · EBITDA ≥{targets.target_ebitda_pct}%
         </div>
       </div>
-      <p style={{ fontSize: 11, color: "var(--ag-ink-3)", margin: "0 0 8px", lineHeight: 1.4 }}>
+      <p style={{ fontSize: 13, color: "var(--ag-ink-3)", margin: "0 0 8px", lineHeight: 1.4 }}>
         Cuánto entró, cuánto se fue y cuánto quedó — con semáforo contra tus objetivos.{" "}
         <button type="button" onClick={() => setShowHelp(h => !h)}
-          style={{ background: "none", border: 0, padding: 0, color: "var(--ag-c-sales)", fontWeight: 700, fontSize: 11, cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}>
+          style={{ background: "none", border: 0, padding: 0, color: "var(--ag-c-sales)", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}>
           {showHelp ? "Ocultar explicación" : "¿Cómo leer este reporte?"}
         </button>
       </p>
 
       {showHelp && (
-        <div style={{ padding: "12px 14px", borderRadius: 10, background: "var(--ag-bg-soft)", fontSize: 11.5, color: "var(--ag-ink-2)", lineHeight: 1.55, marginBottom: 12 }}>
+        <div style={{ padding: "12px 14px", borderRadius: 10, background: "var(--ag-bg-soft)", fontSize: 13, color: "var(--ag-ink-2)", lineHeight: 1.55, marginBottom: 12 }}>
           <strong>¿Qué es USAR?</strong> El <em>Uniform System of Accounts for Restaurants</em> es
           el formato estándar mundial para ordenar las cuentas de un restaurante, acá adaptado
           a dark kitchen. La gracia: todos los números se leen como % de lo que vendiste, así
@@ -272,7 +272,7 @@ export default function UsarPnL({
         indent={1}
       />
       <Row
-        label="📦 Packaging (envases)"
+        label="Packaging (envases)"
         value={-packagingCost}
         percent={packagingPct}
         semaState={semaphore(packagingPct, targets.packaging_pct, "less")}
@@ -313,7 +313,7 @@ export default function UsarPnL({
         kind="total"
       />
 
-      <p style={{ fontSize: 10, color: "var(--ag-ink-3)", margin: "12px 0 0", lineHeight: 1.4, fontStyle: "italic" }}>
+      <p style={{ fontSize: 13, color: "var(--ag-ink-3)", margin: "12px 0 0", lineHeight: 1.4, fontStyle: "italic" }}>
         Estructura USAR adaptada a dark kitchen. Los % se calculan sobre el Ingreso Bruto.
         Semáforo: verde dentro del objetivo / rojo pasado (EBITDA al revés: verde si lo superás).
       </p>

@@ -36,7 +36,7 @@ function statusFromVariance(v) {
 
 const STATUS_STYLE = {
   good:    { fg: "var(--ag-c-sales)",  bg: "var(--ag-c-sales-soft)",  icon: "✓" },
-  bad:     { fg: "var(--ag-c-orders)", bg: "var(--ag-c-orders-soft)", icon: "⚠" },
+  bad:     { fg: "var(--ag-c-orders)", bg: "var(--ag-c-orders-soft)", icon: "!" },
   warn:    { fg: "var(--ag-c-stock)",  bg: "var(--ag-c-stock-soft)",  icon: "?" },
   neutral: { fg: "var(--ag-ink-3)",    bg: "var(--ag-bg-soft)",       icon: "—" },
 };
@@ -91,7 +91,7 @@ export default function TheoreticalFoodCost({
     return (
       <div className="ag-card" style={{ padding: "20px 16px", textAlign: "center", color: "var(--ag-ink-3)" }}>
         <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>Sin datos para comparar</div>
-        <div style={{ fontSize: 11.5 }}>Necesitás ventas y gastos USAR cargados este mes.</div>
+        <div style={{ fontSize: 13 }}>Necesitás ventas y gastos USAR cargados este mes.</div>
       </div>
     );
   }
@@ -102,9 +102,9 @@ export default function TheoreticalFoodCost({
     <div className="ag-card" style={{ padding: "14px 16px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
         <div style={{ fontSize: 13, fontWeight: 800, color: "var(--ag-ink)" }}>Detector de fugas · Teórico vs Real</div>
-        <div style={{ fontSize: 10, color: "var(--ag-ink-3)" }}>Alerta &gt; ±{VARIANCE_ALERT_THRESHOLD}%</div>
+        <div style={{ fontSize: 13, color: "var(--ag-ink-3)" }}>Alerta &gt; ±{VARIANCE_ALERT_THRESHOLD}%</div>
       </div>
-      <p style={{ fontSize: 11, color: "var(--ag-ink-3)", margin: "4px 0 12px", lineHeight: 1.4 }}>
+      <p style={{ fontSize: 13, color: "var(--ag-ink-3)", margin: "4px 0 12px", lineHeight: 1.4 }}>
         Compara cuánto <strong>deberías</strong> haber gastado según ventas + recetas (teórico), vs cuánto <strong>realmente</strong> gastaste en comida (actual). Diferencias grandes indican merma, robo o sobreporción.
       </p>
 
@@ -116,7 +116,7 @@ export default function TheoreticalFoodCost({
         marginBottom: 12,
       }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: 'none', letterSpacing: "0.06em" }}>
             DESVÍO TOTAL
           </div>
           {totalVariance != null && (
@@ -125,23 +125,23 @@ export default function TheoreticalFoodCost({
             </div>
           )}
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, fontSize: 11 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, fontSize: 13 }}>
           <div>
-            <div style={{ fontSize: 9.5, color: "var(--ag-ink-3)", textTransform: "uppercase", letterSpacing: "0.04em" }}>Teórico</div>
+            <div style={{ fontSize: 13, color: "var(--ag-ink-3)", textTransform: 'none', letterSpacing: "0.04em" }}>Teórico</div>
             <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink)" }}>${formatInt(totalTheoretical)}</div>
           </div>
           <div>
-            <div style={{ fontSize: 9.5, color: "var(--ag-ink-3)", textTransform: "uppercase", letterSpacing: "0.04em" }}>Real</div>
+            <div style={{ fontSize: 13, color: "var(--ag-ink-3)", textTransform: 'none', letterSpacing: "0.04em" }}>Real</div>
             <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink)" }}>${formatInt(totalActual)}</div>
           </div>
         </div>
-        <div style={{ fontSize: 11, fontWeight: 700, color: totalStyle.fg, marginTop: 6 }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: totalStyle.fg, marginTop: 6 }}>
           {totalStyle.icon} {totalStatus.label}
         </div>
       </div>
 
       {/* DESGLOSE POR CATEGORÍA */}
-      <div style={{ fontSize: 10.5, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>
+      <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: 'none', letterSpacing: "0.06em", marginBottom: 8 }}>
         Detalle por categoría
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -165,16 +165,16 @@ export default function TheoreticalFoodCost({
               }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 3 }}>
-                <span style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ag-ink)" }}>
-                  {c.icon} {c.label}
+                <span style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink)" }}>
+                  {c.label}
                 </span>
                 {v != null && (
-                  <span style={{ fontSize: 12, fontWeight: 800, color: style.fg, fontVariantNumeric: "tabular-nums" }}>
+                  <span style={{ fontSize: 13, fontWeight: 800, color: style.fg, fontVariantNumeric: "tabular-nums" }}>
                     {v > 0 ? "+" : ""}{v.toFixed(1)}%
                   </span>
                 )}
               </div>
-              <div style={{ display: "flex", gap: 12, fontSize: 10.5, color: "var(--ag-ink-2)" }}>
+              <div style={{ display: "flex", gap: 12, fontSize: 13, color: "var(--ag-ink-2)" }}>
                 <span>Teórico <strong>${formatInt(theo)}</strong></span>
                 <span>Real <strong>${formatInt(real)}</strong></span>
                 <span>Δ <strong>${formatInt(real - theo)}</strong></span>
@@ -184,7 +184,7 @@ export default function TheoreticalFoodCost({
         })}
       </div>
 
-      <p style={{ fontSize: 9.5, color: "var(--ag-ink-3)", margin: "10px 0 0", lineHeight: 1.4, fontStyle: "italic" }}>
+      <p style={{ fontSize: 13, color: "var(--ag-ink-3)", margin: "10px 0 0", lineHeight: 1.4, fontStyle: "italic" }}>
         Limitación: no contempla stock inicial/final. Si compraste para stockear (excedente vs consumo del mes), aparece como variance positivo aunque no sea fuga real.
       </p>
     </div>

@@ -67,7 +67,7 @@ function StatusChip({ status }) {
   const c = COLORS[status] || COLORS[PlatformOrderStatus.NEW];
   return (
     <span style={{
-      fontSize: 11, padding: '3px 9px', borderRadius: 999,
+      fontSize: 13, padding: '3px 9px', borderRadius: 999,
       background: c.bg, color: c.tx, whiteSpace: 'nowrap',
     }}>
       {LABELS[status] || status}
@@ -137,7 +137,7 @@ function OrderCard({ order, onAdvance, onCancel, onAnular = null, timezone, onCo
           }}>
             {order.customer_name || 'Sin nombre'}
           </div>
-          <div style={{ fontSize: 12, color: 'var(--ag-ink-3)', marginTop: 2 }}>
+          <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginTop: 2 }}>
             {origen && <><span className="ag-pedidos-origen">{origen}</span> · </>}
             {when(order.created_at)} · {order.delivery === 'envio' ? 'Envío' : 'Retiro'}
             {conImportes && <> · {order.payment}</>}
@@ -151,7 +151,7 @@ function OrderCard({ order, onAdvance, onCancel, onAnular = null, timezone, onCo
             <div style={{ fontSize: 14, color: 'var(--ag-ink)' }}>
               {fmt(order.total)}{envioPendiente ? ' + envío' : ''}
               {order.total_secondary != null && order.fx_currency && (
-                <div style={{ fontSize: 11, color: 'var(--ag-ink-3)' }}>{formatearMonto(order.total_secondary, order.fx_currency)}</div>
+                <div style={{ fontSize: 13, color: 'var(--ag-ink-3)' }}>{formatearMonto(order.total_secondary, order.fx_currency)}</div>
               )}
             </div>
           )}
@@ -164,8 +164,8 @@ function OrderCard({ order, onAdvance, onCancel, onAnular = null, timezone, onCo
       {open && (
         <div style={{ marginTop: 11, paddingTop: 11, borderTop: '1px solid var(--ag-line)' }}>
           {anulado && <MarcaDeAnulacion pedido={order} timezone={timezone} abierta />}
-          {items === null && <p style={{ fontSize: 12, color: 'var(--ag-ink-3)', margin: 0 }}>Cargando ítems...</p>}
-          {items?.length === 0 && <p style={{ fontSize: 12, color: 'var(--ag-ink-3)', margin: 0 }}>Sin ítems.</p>}
+          {items === null && <p style={{ fontSize: 13, color: 'var(--ag-ink-3)', margin: 0 }}>Cargando ítems...</p>}
+          {items?.length === 0 && <p style={{ fontSize: 13, color: 'var(--ag-ink-3)', margin: 0 }}>Sin ítems.</p>}
           {items?.map(it => (
             <div key={it.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--ag-ink-2)', marginBottom: 4 }}>
               <span>{it.qty}× {it.name_snapshot || 'Producto'}</span>
@@ -173,7 +173,7 @@ function OrderCard({ order, onAdvance, onCancel, onAnular = null, timezone, onCo
             </div>
           ))}
 
-          <dl style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--ag-ink-3)' }}>
+          <dl style={{ margin: '10px 0 0', fontSize: 13, color: 'var(--ag-ink-3)' }}>
             {order.customer_phone && <Line label="Teléfono" value={order.customer_phone} />}
             {order.delivery === 'envio' && order.delivery_address && <Line label="Dirección" value={order.delivery_address} />}
             {conImportes && Number(order.delivery_cost) > 0 && <Line label="Envío" value={fmt(order.delivery_cost)} />}
@@ -191,10 +191,10 @@ function OrderCard({ order, onAdvance, onCancel, onAnular = null, timezone, onCo
 
           {envioPendiente && conImportes && onSetDeliveryCost && (
             <div style={{ marginTop: 10, padding: '10px 11px', borderLeft: '2px solid var(--ag-warn)', background: 'var(--ag-bg-soft)' }}>
-              <label htmlFor={`envio-${order.id}`} style={{ display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--ag-ink)' }}>
+              <label htmlFor={`envio-${order.id}`} style={{ display: 'block', fontSize: 13, fontWeight: 700, color: 'var(--ag-ink)' }}>
                 Costo del envío{principal ? ` (${principal})` : ''}
               </label>
-              <span style={{ display: 'block', fontSize: 11, color: 'var(--ag-ink-3)', margin: '2px 0 8px' }}>
+              <span style={{ display: 'block', fontSize: 13, color: 'var(--ag-ink-3)', margin: '2px 0 8px' }}>
                 Se carga una sola vez; el total final se calcula con la tasa de este pedido.
               </span>
               <div style={{ display: 'flex', gap: 8 }}>
@@ -207,17 +207,17 @@ function OrderCard({ order, onAdvance, onCancel, onAnular = null, timezone, onCo
                   {guardando ? 'Cargando…' : 'Cargar envío'}
                 </button>
               </div>
-              {errorEnvio && <span role="alert" style={{ display: 'block', marginTop: 6, fontSize: 12, color: 'var(--ag-bad)' }}>{errorEnvio}</span>}
+              {errorEnvio && <span role="alert" style={{ display: 'block', marginTop: 6, fontSize: 13, color: 'var(--ag-bad)' }}>{errorEnvio}</span>}
             </div>
           )}
 
           {porRevisar && (
             <div style={{ marginTop: 10, padding: '9px 10px', borderLeft: '2px solid #D84A3A', background: 'var(--ag-bg-soft)' }}>
-              <strong style={{ display: 'block', fontSize: 12, color: 'var(--ag-ink)' }}>
+              <strong style={{ display: 'block', fontSize: 13, color: 'var(--ag-ink)' }}>
                 El camarero debe confirmar esta comanda
               </strong>
               {(order.risk_flags || []).map(flag => (
-                <span key={flag} style={{ display: 'block', marginTop: 4, fontSize: 11, color: '#D84A3A' }}>
+                <span key={flag} style={{ display: 'block', marginTop: 4, fontSize: 13, color: '#D84A3A' }}>
                   {RISK_LABELS[flag] || flag}
                 </span>
               ))}
@@ -392,7 +392,7 @@ export default function OrdersPanel({
           )}
         </div>
         {conEnvioPendiente > 0 && conImportes && (
-          <p role="status" style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--ag-warn)' }}>
+          <p role="status" style={{ margin: '6px 0 0', fontSize: 13, color: 'var(--ag-warn)' }}>
             {conEnvioPendiente === 1 ? '1 pedido espera' : `${conEnvioPendiente} pedidos esperan`} el costo del envío.
           </p>
         )}
@@ -420,7 +420,7 @@ export default function OrdersPanel({
 
         {openOrders.length > 0 && (
           <section style={{ marginBottom: 20 }}>
-            <h3 style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--ag-ink-3)', margin: '0 0 8px 2px' }}>
+            <h3 style={{ fontSize: 13, textTransform: 'none', letterSpacing: '.06em', color: 'var(--ag-ink-3)', margin: '0 0 8px 2px' }}>
               En curso <span style={{ opacity: .6 }}>· {openOrders.length}</span>
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -442,7 +442,7 @@ export default function OrdersPanel({
 
         {closedOrders.length > 0 && (
           <section>
-            <h3 style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--ag-ink-3)', margin: '0 0 8px 2px' }}>
+            <h3 style={{ fontSize: 13, textTransform: 'none', letterSpacing: '.06em', color: 'var(--ag-ink-3)', margin: '0 0 8px 2px' }}>
               Cerrados <span style={{ opacity: .6 }}>· {closedOrders.length}</span>
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

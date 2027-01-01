@@ -30,14 +30,14 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--ag-note-size);
   font-weight: 700;
   /* 44x44 minimo (Phase 3A). Antes: padding 10px -> 42px de alto, por debajo
      del minimo tactil. */
   padding: 12px;
   min-width: 44px;
   min-height: 44px;
-  border-radius: 999px;
+  border-radius: var(--dico-radio-pill);
   cursor: pointer;
   position: relative;
   transition: background-color var(--ag-t-med) var(--ag-ease), color var(--ag-t-med) var(--ag-ease), padding var(--ag-t-med) var(--ag-ease);
@@ -110,10 +110,10 @@
   top: 2px; right: 6px;
   min-width: 16px; height: 16px;
   padding: 0 4px;
-  border-radius: 999px;
+  border-radius: var(--dico-radio-pill);
   background: var(--ag-c-orders);
   color: #fff;
-  font-size: 9px; font-weight: 800;
+  font-size: var(--ag-note-size); font-weight: 800;
   display: flex; align-items: center; justify-content: center;
   line-height: 1;
   z-index: 1;

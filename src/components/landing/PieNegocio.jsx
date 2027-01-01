@@ -11,7 +11,7 @@ export default function PieNegocio() {
   return (
     <footer className="pf-root" aria-label="Contacto y navegación de Dico">
       <div className="pf-contenido">
-        <p className="pf-marca-texto"><a href={INSTAGRAM_DIVIANCO_URL} target="_blank" rel="noopener noreferrer">Un producto de Grupo Divianco</a></p>
+        <p className="pf-marca-texto"><a href={INSTAGRAM_DIVIANCO_URL} target="_blank" rel="noopener noreferrer">Una empresa de Grupo Divianco</a></p>
         <nav className="pf-nav" aria-label="Navegación del pie">
           <a href="#rubros">Cómo funciona</a><a href="#rubros">Tu rubro</a><a href="#precios">Planes</a><a href="#preguntas">Preguntale a Dico</a><a href="/entrar">Iniciá sesión</a>
         </nav>
@@ -29,11 +29,11 @@ export default function PieNegocio() {
             <span className="pf-contacto-nombre">WhatsApp</span><span className="pf-contacto-dato">{WHATSAPP_VISIBLE}</span>
           </div>
           <div className="pf-contacto">
-            <a className="pf-capsula" href="mailto:hola@divianco.app" aria-label="Enviar email a hola@divianco.app">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 6 8 7 8-7" /></svg><span className="pf-mensaje">hola@divianco.app</span>
+            <a className="pf-capsula" href="mailto:hola@grupodivianco.com" aria-label="Enviar email a hola@grupodivianco.com">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 6 8 7 8-7" /></svg><span className="pf-mensaje">hola@grupodivianco.com</span>
             </a>
             <span className="pf-contacto-nombre">Email</span>
-            <div className="pf-contacto-dato pf-email-dato"><span>hola@divianco.app</span><button className="pf-copiar" type="button" aria-label="Copiar email" onClick={async () => { try { await navigator.clipboard.writeText('hola@divianco.app'); setCopiaEmail('Email copiado'); } catch { setCopiaEmail('No se pudo copiar. Usá hola@divianco.app.'); } }}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></svg></button></div>
+            <div className="pf-contacto-dato pf-email-dato"><span>hola@grupodivianco.com</span><button className="pf-copiar" type="button" aria-label="Copiar email" onClick={async () => { try { await navigator.clipboard.writeText('hola@grupodivianco.com'); setCopiaEmail('Email copiado'); } catch { setCopiaEmail('No se pudo copiar. Usá hola@grupodivianco.com.'); } }}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></svg></button></div>
             <span className="pf-copia-estado" role="status">{copiaEmail}</span>
           </div>
         </div>
@@ -43,14 +43,7 @@ export default function PieNegocio() {
         <p className="pf-copyright">© {new Date().getFullYear()} Grupo Divianco. Todos los derechos reservados.</p>
       </div>
       <div className="pf-logo" aria-hidden="true">
-        {/* Contornos trazados del logo original; el viewBox corta debajo de los ojos. */}
-        <svg viewBox="24 30 1320 244" fill="none" stroke="currentColor" strokeWidth="16" strokeLinejoin="round" focusable="false">
-          <path d="M40 40H260C364 40 420 115 420 220C420 330 364 400 260 400H40V160H116V318H260C310 318 338 290 338 220C338 150 310 124 260 124H40Z" />
-          <path d="M472 40H544V400H472Z" />
-          <path d="M952 40H766C656 40 598 112 598 220C598 330 656 400 766 400H952V318H766C708 318 682 288 682 220C682 152 708 124 766 124H952Z" />
-          <circle cx="1148" cy="226" r="188" /><circle cx="1148" cy="226" r="140" />
-          <ellipse cx="1110" cy="223" rx="19" ry="33" /><ellipse cx="1185" cy="223" rx="19" ry="33" />
-        </svg>
+        <img src="/brand/dico/logo/dico-principal-claro.svg" alt="" width="2613" height="758" loading="lazy" />
       </div>
     </footer>
   );

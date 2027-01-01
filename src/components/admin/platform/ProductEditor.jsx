@@ -30,7 +30,7 @@ const EMPTY = {
   station_id: '',
 };
 
-const lbl = { display: 'block', fontSize: 12, color: 'var(--ag-ink-3)', marginBottom: 5 };
+const lbl = { display: 'block', fontSize: 13, color: 'var(--ag-ink-3)', marginBottom: 5 };
 const input = {
   width: '100%', padding: '10px 12px', fontSize: 14, fontFamily: 'inherit',
   color: 'var(--ag-ink)', background: 'var(--ag-bg-card)',
@@ -198,7 +198,7 @@ export default function ProductEditor({
         <datalist id="pe-cats">
           {categories.map(c => <option key={c} value={c} />)}
         </datalist>
-        <div style={{ fontSize: 11, color: 'var(--ag-ink-3)', marginTop: 5 }}>
+        <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginTop: 5 }}>
           {classificationFields.length > 0
             ? 'Organiza los productos en el panel. La categoría del catálogo, si la definís abajo, prevalece en la tienda.'
             : 'Agrupa el catalogo. Si escribis una nueva, se crea sola.'}
@@ -279,7 +279,7 @@ export default function ProductEditor({
               </optgroup>
             ))}
           </select>
-          <div style={{ fontSize: 11, color: 'var(--ag-ink-3)', marginTop: 5 }}>
+          <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginTop: 5 }}>
             {form.station_id
               ? 'Aparece en la pantalla del sector de esa estación.'
               : 'Sin estación no aparece en ninguna pantalla de producción.'}
@@ -309,7 +309,7 @@ export default function ProductEditor({
       {conReceta && (
         <div style={{ ...row, paddingTop: 14, borderTop: '1px solid var(--ag-line)' }}>
           <label style={{ ...lbl, fontSize: 14, color: 'var(--ag-ink)', marginBottom: 3 }}>Receta</label>
-          <div style={{ fontSize: 11, color: 'var(--ag-ink-3)', marginBottom: 10 }}>
+          <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginBottom: 10 }}>
             Con qué se hace. Sirve para saber cuánto te cuesta de verdad y cuánto ganás.
           </div>
           <RecipeEditor
@@ -328,7 +328,7 @@ export default function ProductEditor({
       }}>
         <div>
           <div style={{ fontSize: 14, color: 'var(--ag-ink)' }}>Visible en el catalogo</div>
-          <div style={{ fontSize: 11, color: 'var(--ag-ink-3)' }}>Si lo apagas, nadie lo ve ni lo puede pedir</div>
+          <div style={{ fontSize: 13, color: 'var(--ag-ink-3)' }}>Si lo apagas, nadie lo ve ni lo puede pedir</div>
         </div>
         <ToggleSwitch checked={form.active !== false} onChange={v => set('active', v)} label="Visible en el catalogo" />
       </div>
@@ -340,7 +340,7 @@ export default function ProductEditor({
         }}>
           <div>
             <div style={{ fontSize: 14, color: 'var(--ag-ink)' }}>Requiere +18</div>
-            <div style={{ fontSize: 11, color: 'var(--ag-ink-3)' }}>Pide confirmación de edad antes de mostrarlo</div>
+            <div style={{ fontSize: 13, color: 'var(--ag-ink-3)' }}>Pide confirmación de edad antes de mostrarlo</div>
           </div>
           <ToggleSwitch checked={!!form.requires_age_gate} onChange={v => set('requires_age_gate', v)} label="Requiere +18" />
         </div>

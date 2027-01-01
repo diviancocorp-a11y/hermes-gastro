@@ -114,7 +114,7 @@ export default function PlatformLanding() {
   };
 
   return (
-    <div className="pl-root" ref={raizRef}>
+    <div className="pl-root dico-light" ref={raizRef}>
       <EntradaLanding />
       <NavegacionLanding raizRef={raizRef} oculta={diagnosticoAbierto} onDiagnostico={abrirDiagnostico} />
       {/* div y no main: App.jsx ya envuelve todas las rutas en
@@ -122,7 +122,7 @@ export default function PlatformLanding() {
       <section className={`pl-hero pl-hero-tiempo${diagnosticoAbierto ? ' pl-hero-diagnostico' : ''}`} aria-label="Dico">
         <header className="pl-cabecera">
           <a className="pl-marca" href="/">
-            <img src="/brand/dico/logo/dico-oscuro-400.webp" alt="Dico" width="400" height="132" />
+            <img src="/brand/dico/logo/dico-principal-oscuro.svg" alt="Dico" width="2613" height="758" />
           </a>
           <nav className="pl-cabecera-accesos" aria-label="Acceso a Dico">
             <a className="pl-enlace pl-cabecera-link" href="/entrar">Iniciá sesión</a>

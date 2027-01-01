@@ -24,18 +24,6 @@ import '../styles/bienvenido.css';
 // redireccion; "Entrar ahora" sigue para quien no quiere esperar.
 const ESPERA_REDIRECCION_S = 6;
 
-const C = {
-  bg: '#0f0e0d', tx: '#f5f1ea', t2: 'rgba(245,241,234,0.6)',
-  ac: '#e8b947', err: '#f87171',
-};
-
-const wrap = {
-  minHeight: '100dvh', background: C.bg, color: C.tx,
-  display: 'flex', alignItems: 'center', justifyContent: 'center',
-  padding: '40px 24px', textAlign: 'center',
-  fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
-};
-
 export default function Bienvenido() {
   const [estado, setEstado] = useState('cargando'); // cargando | ok | sin-sesion | error
   const [slug, setSlug] = useState(null);
@@ -92,26 +80,21 @@ export default function Bienvenido() {
   const cancelar = () => setQuedarse(true);
 
   if (estado === 'cargando') {
-    return <main style={wrap}><p style={{ color: C.t2 }}>Activando tu negocio…</p></main>;
+    return <main className="bv-root dico-dark"><p>Activando tu negocio…</p></main>;
   }
 
   if (estado === 'sin-sesion') {
     return (
-      <main style={wrap}>
-        <div style={{ maxWidth: 400 }}>
-          <div style={{ fontSize: 40 }}>🔑</div>
-          <h1 style={{ fontSize: 22, margin: '14px 0 10px' }}>Necesitamos que inicies sesión</h1>
-          <p style={{ color: C.t2, fontSize: 15, lineHeight: 1.55 }}>
+      <main className="bv-root dico-dark">
+        <div>
+          <h1>Necesitamos que inicies sesión</h1>
+          <p>
             El link de confirmación puede haber vencido. Entrá con tu email y
             contraseña y terminamos de crear tu local.
           </p>
           <a
             href="/entrar"
-            style={{
-              display: 'inline-block', marginTop: 20, padding: '11px 22px',
-              borderRadius: 10, background: C.ac, color: '#1a1408',
-              fontWeight: 700, fontSize: 15, textDecoration: 'none',
-            }}
+            className="bv-entrar"
           >
             Entrar
           </a>
@@ -122,12 +105,11 @@ export default function Bienvenido() {
 
   if (estado === 'error') {
     return (
-      <main style={wrap}>
-        <div style={{ maxWidth: 400 }}>
-          <div style={{ fontSize: 40 }}>⚠️</div>
-          <h1 style={{ fontSize: 22, margin: '14px 0 10px' }}>No pudimos activarlo</h1>
-          <p style={{ color: C.err, fontSize: 15, lineHeight: 1.55 }}>{error}</p>
-          <p style={{ color: C.t2, fontSize: 13, marginTop: 16 }}>
+      <main className="bv-root dico-dark">
+        <div>
+          <h1>No pudimos activarlo</h1>
+          <p className="bv-error">{error}</p>
+          <p>
             Tu cuenta está creada: no hace falta que te registres de nuevo.
           </p>
         </div>
@@ -136,12 +118,11 @@ export default function Bienvenido() {
   }
 
   return (
-    <main style={wrap}>
-      <div style={{ maxWidth: 420 }}>
-        <div style={{ fontSize: 44 }}>🎉</div>
-        <h1 style={{ fontSize: 25, margin: '14px 0 10px' }}>¡Tu local ya existe!</h1>
-        <p style={{ color: C.t2, fontSize: 15, lineHeight: 1.55 }}>
-          Está en <strong style={{ color: C.ac }}>{slug}.divianco.app</strong>
+    <main className="bv-root dico-dark">
+      <div>
+        <h1>¡Tu local ya existe!</h1>
+        <p>
+          Está en <strong>{slug}.divianco.app</strong>
           <br />
           {quedarse ? 'Te quedás acá: entrá cuando quieras.' : `En ${restan} s te llevamos para allá.`}
         </p>
@@ -152,11 +133,7 @@ export default function Bienvenido() {
         )}
         <a
           href={urlDelNegocio(slug)}
-          style={{
-            display: 'inline-block', marginTop: 20, padding: '11px 22px',
-            borderRadius: 10, background: C.ac, color: '#1a1408',
-            fontWeight: 700, fontSize: 15, textDecoration: 'none',
-          }}
+          className="bv-entrar"
         >
           Entrar ahora
         </a>

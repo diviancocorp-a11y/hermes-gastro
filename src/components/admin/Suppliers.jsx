@@ -9,7 +9,7 @@
  * SupplierForm se exporta: lo reusa Finanzas para crear un proveedor
  * sin salir del formulario de gasto/compra.
  *
- * Accesible desde el menú ☰ → Proveedores.
+ * Accesible desde el menú Proveedores.
  * Migraciones: 20260525_suppliers_and_receipts.sql,
  *              20260612_suppliers_cuit_invoice_location.sql
  *
@@ -99,7 +99,7 @@ export default function Suppliers({
     >
       {asPage ? (
         <h1 style={{
-          fontFamily: "'DM Sans', sans-serif", fontWeight: 800, fontSize: 22,
+          fontFamily: "var(--ag-font)", fontWeight: 800, fontSize: 22,
           margin: "4px 0 14px", color: "var(--ag-ink)", letterSpacing: "-0.01em",
         }}>Proveedores</h1>
       ) : (
@@ -162,7 +162,7 @@ export default function Suppliers({
           </div>
         ) : filtered.length === 0 ? (
           <div className="ag-card" style={{ padding: 32, textAlign: "center" }}>
-            <div style={{ fontSize: 32, marginBottom: 8 }}>🚚</div>
+
             <div style={{ color: "var(--ag-ink-3)", fontSize: 13 }}>
               {search ? "Sin resultados" : "Sin proveedores. Creá el primero."}
             </div>
@@ -197,15 +197,15 @@ export default function Suppliers({
                         <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                           <span style={{ fontWeight: 700, fontSize: 14, color: "var(--ag-ink)" }}>{s.name}</span>
                           {paused && (
-                            <span style={{ fontSize: 9.5, fontWeight: 800, padding: "2px 7px", borderRadius: 999, background: "var(--ag-bg-soft)", color: "var(--ag-ink-3)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Pausado</span>
+                            <span style={{ fontSize: 13, fontWeight: 800, padding: "2px 7px", borderRadius: 999, background: "var(--ag-bg-soft)", color: "var(--ag-ink-3)", textTransform: 'none', letterSpacing: "0.05em" }}>Pausado</span>
                           )}
                           {s.can_invoice ? (
-                            <span style={{ fontSize: 9.5, fontWeight: 800, padding: "2px 7px", borderRadius: 999, background: "var(--ag-c-sales-soft)", color: "var(--ag-c-sales)" }}>FACTURA</span>
+                            <span style={{ fontSize: 13, fontWeight: 800, padding: "2px 7px", borderRadius: 999, background: "var(--ag-c-sales-soft)", color: "var(--ag-c-sales)" }}>FACTURA</span>
                           ) : (
-                            <span style={{ fontSize: 9.5, fontWeight: 700, padding: "2px 7px", borderRadius: 999, background: "var(--ag-bg-soft)", color: "var(--ag-ink-3)" }}>sin factura</span>
+                            <span style={{ fontSize: 13, fontWeight: 700, padding: "2px 7px", borderRadius: 999, background: "var(--ag-bg-soft)", color: "var(--ag-ink-3)" }}>sin factura</span>
                           )}
                         </div>
-                        <div style={{ fontSize: 11.5, color: "var(--ag-ink-3)", marginTop: 2 }}>
+                        <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 2 }}>
                           {s.category || "Sin categoría"}
                           {s.cuit ? ` · CUIT ${s.cuit}` : ""}
                           {/* Dónde aparece. Es la respuesta a "por qué este
@@ -214,8 +214,8 @@ export default function Suppliers({
                           {s.scope === "servicios" && " · solo en Gastos"}
                         </div>
                         {s.location && (
-                          <div style={{ fontSize: 11.5, color: "var(--ag-ink-3)", marginTop: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                            📍 {s.location}
+                          <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            {s.location}
                           </div>
                         )}
                       </div>
@@ -310,7 +310,7 @@ export default function Suppliers({
 
 /**
  * Formulario de proveedor (crear/editar). EXPORTADO: Finanzas lo reusa
- * para "➕ Nuevo proveedor" sin salir del formulario de gasto/compra.
+ * para "Nuevo proveedor" sin salir del formulario de gasto/compra.
  */
 export function SupplierForm({ supplier, onClose, onSave, onDelete }) {
   const [f, setF] = useState({ ...supplier });
@@ -361,17 +361,17 @@ export function SupplierForm({ supplier, onClose, onSave, onDelete }) {
                   border: on ? "2px solid var(--ag-c-terra)" : "1px solid var(--ag-line)",
                   background: on ? "rgba(245,158,11,0.08)" : "var(--ag-bg)",
                   color: on ? "var(--ag-c-terra)" : "var(--ag-ink-2)",
-                  fontFamily: "inherit", fontSize: 12, fontWeight: 700, cursor: "pointer",
+                  fontFamily: "inherit", fontSize: 13, fontWeight: 700, cursor: "pointer",
                   display: "flex", flexDirection: "column", alignItems: "center", gap: 1,
                 }}
               >
                 <span>{o.label}</span>
-                <span style={{ fontSize: 9.5, fontWeight: 600, opacity: 0.75 }}>{o.hint}</span>
+                <span style={{ fontSize: 13, fontWeight: 600, opacity: 0.75 }}>{o.hint}</span>
               </button>
             );
           })}
         </div>
-        <p style={{ fontSize: 11, color: "var(--ag-ink-3)", margin: "0 0 12px 2px" }}>
+        <p style={{ fontSize: 13, color: "var(--ag-ink-3)", margin: "0 0 12px 2px" }}>
           Los de insumos aparecen al registrar una compra; los de servicios, al registrar un gasto.
         </p>
 
@@ -471,7 +471,7 @@ export function SupplierForm({ supplier, onClose, onSave, onDelete }) {
               fontFamily: "inherit", fontSize: 13, fontWeight: 700,
               cursor: "pointer",
             }}
-          >🗑 Eliminar proveedor</button>
+          >Eliminar proveedor</button>
         )}
       </div>
     </div>

@@ -83,6 +83,9 @@ const CSS_TOKENS = sinComentarios(TOKENS);
 const RAIZ_CLARO = bloque(CSS_TOKENS, 'body[data-ui-owner="admin"]');
 const RAIZ_OSCURO = bloque(CSS_TOKENS, '.ag-theme-dark');
 const BASE_MS = bloque(sinComentarios(MACHINE_SOUL), '.ag-root,');
+const BIBLIA = sinComentarios(leer('src', 'styles', 'biblia.css'));
+const BASE_CLARA = bloque(BIBLIA, '.ag-theme-light');
+const BASE_OSCURA = bloque(BIBLIA, '.ag-theme-dark');
 const PANEL_CODIGO = sinComentarios(PANEL, { linea: true });
 const CSS_PANTALLA_CODIGO = sinComentarios(CSS_PANTALLA);
 
@@ -91,19 +94,25 @@ function valor(cuerpo, nombre) {
   return m ? m[1].trim() : null;
 }
 
-/** Resuelve un token a hex, siguiendo un nivel de var() hacia machine-soul. */
+/** Sigue los alias del adaptador del panel hasta los colores de la Biblia. */
 function hexDe(cuerpo, nombre) {
-  const v = valor(cuerpo, nombre);
-  if (!v) return null;
-  if (v.startsWith('#')) return v;
-  const ref = v.match(/var\(\s*(--[\w-]+)\s*\)/);
-  if (!ref) return null;
-  const base = valor(BASE_MS, ref[1]);
-  return base && base.startsWith('#') ? base : null;
+  const capas = cuerpo === RAIZ_OSCURO
+    ? [RAIZ_OSCURO, RAIZ_CLARO, BASE_MS, BASE_OSCURA, BASE_CLARA]
+    : [RAIZ_CLARO, BASE_MS, BASE_CLARA];
+  const vistos = new Set();
+  let token = nombre;
+  while (!vistos.has(token)) {
+    vistos.add(token);
+    const v = capas.map(capa => valor(capa, token)).find(Boolean);
+    if (v?.startsWith('#')) return v;
+    const ref = v?.match(/^var\(\s*(--[\w-]+)\s*\)$/);
+    if (!ref) return null;
+    token = ref[1];
+  }
+  throw new Error('Referencia circular en ' + token);
 }
 
-/** El token del tema oscuro, con el claro como herencia si no se redefine. */
-const hexOscuro = (n) => hexDe(RAIZ_OSCURO, n) ?? hexDe(RAIZ_CLARO, n);
+const hexOscuro = (n) => hexDe(RAIZ_OSCURO, n);
 
 /* ── contraste WCAG 2.x ────────────────────────────────────────────── */
 

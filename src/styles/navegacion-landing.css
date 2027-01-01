@@ -8,13 +8,13 @@
   visibility: hidden;
   opacity: 0;
   transform: translateY(-100%);
-  transition: transform 220ms var(--pc-curva), opacity 220ms ease, visibility 220ms;
+  transition: transform var(--dico-mov-menu) var(--pc-curva), opacity var(--dico-mov-menu) ease, visibility var(--dico-mov-menu);
 }
-.pl-root .nl-root[data-visible='true'] { visibility: visible; opacity: 1; transform: translateY(0); }
+.pl-root .nl-root[data-visible='true'] { visibility: visible; opacity: 1; transform: translateY(0); transition-timing-function: var(--dico-mov-entrada), ease, ease; }
 .nl-progreso { height: 3px; background: var(--ds-color-neutral-800); }
 .nl-progreso span { display: block; height: 100%; background: var(--pc-volt-relleno); transform: scaleX(0); transform-origin: left; }
 .nl-contenido { max-width: var(--pl-marco); margin-inline: auto; min-height: 68px; padding: 10px var(--pl-m); display: flex; align-items: center; gap: clamp(16px, 2.5vw, 40px); }
-.nl-marca { flex-shrink: 0; display: flex; }
+.nl-marca { flex-shrink: 0; display: flex; align-items: center; min-height: var(--dico-toque); }
 .nl-marca img { width: 100px; height: auto; }
 .nl-enlaces { display: flex; align-items: center; justify-content: flex-start; gap: clamp(16px, 2vw, 28px); margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .nl-enlaces::-webkit-scrollbar { display: none; }
@@ -29,7 +29,7 @@
 .nl-enlaces[data-mas-izq]:focus-within { mask-image: none; }
 .nl-enlaces a[aria-current] { border-color: var(--pc-oro); }
 .nl-enlaces a:hover { color: var(--pc-oro); }
-.nl-accion { display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0; cursor: pointer; font: inherit; font-size: var(--ds-type-sm); font-weight: 600; padding: 12px 20px; border: 1px solid var(--pc-oro); border-radius: var(--ds-radius-pill); background: var(--pc-oro); color: var(--pc-sobre-oro); transition: color 160ms, background 160ms; }
+.nl-accion { min-height: var(--dico-toque); display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0; cursor: pointer; font: inherit; font-size: var(--ds-type-sm); font-weight: 600; padding: 12px 20px; border: 1px solid var(--pc-oro); border-radius: var(--ds-radius-pill); background: var(--pc-oro); color: var(--pc-sobre-oro); transition: color var(--dico-mov-boton), background var(--dico-mov-boton); }
 .nl-accion:hover { color: var(--pc-oro); background: var(--pc-producto); }
 .nl-accion svg { width: 18px; height: 18px; margin-left: 8px; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .nl-accion-corta { display: none; }
@@ -39,13 +39,12 @@
 .pl-root :is(#rubros, #como-empezar, #precios, #preguntas) { scroll-margin-top: 88px; }
 @media (max-width: 1000px) {
   .nl-contenido { gap: 16px; }
-  .nl-marca img { width: 84px; }
+  .nl-marca img { width: 90px; }
   .nl-enlaces { flex: 1; gap: 20px; }
   .nl-enlaces a { font-size: var(--ds-type-sm); }
 }
 @media (max-width: 600px) {
   .nl-contenido { gap: 12px; padding-inline: 12px; min-height: 64px; }
-  .nl-marca img { width: 64px; }
   .nl-accion { padding: 12px; }
   .nl-accion-larga { display: none; }
   .nl-accion-corta { display: inline; }

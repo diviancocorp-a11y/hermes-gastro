@@ -54,7 +54,8 @@ describe('tipografia: fuentes locales y verificables', () => {
 
   it('todas las caras usan font-display: swap', () => {
     const caras = fonts.split('@font-face').slice(1);
-    expect(caras.length).toBeGreaterThanOrEqual(3);
+    expect(caras).toHaveLength(2);
+    expect(fonts).not.toContain('Butler-Free-Med');
     for (const c of caras) expect(c).toContain('font-display: swap');
   });
 

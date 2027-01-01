@@ -14,7 +14,7 @@ function EnlaceRespuesta({ pregunta, onDiagnostico }) {
   if (pregunta.enlace === 'diagnostico') return <button type="button" className="pn-enlace-respuesta" onClick={onDiagnostico}>Empezar mi diagnóstico {flecha}</button>;
   if (pregunta.enlace === 'precios') return <a className="pn-enlace-respuesta" href="#precios">Comparar planes {flecha}</a>;
   if (pregunta.enlace === 'rubros') return <a className="pn-enlace-respuesta" href="#rubros">Ver el alcance por rubro {flecha}</a>;
-  if (pregunta.enlace === 'legales') return <a className="pn-enlace-respuesta" href="mailto:hola@divianco.app?subject=Condiciones%20y%20privacidad%20de%20Dico">Consultar por email {flecha}</a>;
+  if (pregunta.enlace === 'legales') return <a className="pn-enlace-respuesta" href="mailto:hola@grupodivianco.com?subject=Condiciones%20y%20privacidad%20de%20Dico">Consultar por email {flecha}</a>;
   return null;
 }
 

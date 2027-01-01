@@ -229,14 +229,14 @@ export default function InfoPagesAdmin({ embedded = false, onBack }) {
           </svg>
         </button>
         <div style={{ flex: 1 }}>
-          <h1 style={{ fontFamily: "'DM Sans', sans-serif", fontWeight: 800, fontSize: 22, margin: 0, color: "var(--ag-ink)", letterSpacing: "-0.01em" }}>
+          <h1 style={{ font: "var(--dico-letra-titulo-celular)", margin: 0, color: "var(--ag-ink)", letterSpacing: "-0.01em" }}>
             Páginas informativas
           </h1>
-          <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "var(--ag-ink-3)" }}>
+          <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--ag-ink-3)" }}>
             Contenido al que pueden apuntar tus QRs y links
           </p>
         </div>
-        <button type="button" className="ag-cta" onClick={openNew} style={{ padding: "8px 14px", fontSize: 12, flexShrink: 0 }}>
+        <button type="button" className="ag-cta" onClick={openNew} style={{ padding: "8px 14px", fontSize: 13, flexShrink: 0 }}>
           + Nueva
         </button>
       </div>
@@ -256,17 +256,17 @@ export default function InfoPagesAdmin({ embedded = false, onBack }) {
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 3, flexWrap: "wrap" }}>
               <strong style={{ fontSize: 14, color: "var(--ag-ink)" }}>{p.title}</strong>
-              {!p.visible && <span style={{ fontSize: 10, padding: "2px 7px", background: "var(--ag-bg-soft)", color: "var(--ag-ink-3)", borderRadius: 999, fontWeight: 700 }}>oculta</span>}
-              {p.requires_age_gate && <span style={{ fontSize: 10, padding: "2px 7px", background: "rgba(245,158,11,0.14)", color: "var(--ag-c-terra)", borderRadius: 999, fontWeight: 800 }}>+18</span>}
+              {!p.visible && <span style={{ fontSize: 13, padding: "2px 7px", background: "var(--ag-bg-soft)", color: "var(--ag-ink-3)", borderRadius: 999, fontWeight: 700 }}>oculta</span>}
+              {p.requires_age_gate && <span style={{ fontSize: 13, padding: "2px 7px", background: "rgba(245,158,11,0.14)", color: "var(--ag-c-terra)", borderRadius: 999, fontWeight: 800 }}>+18</span>}
             </div>
-            <div style={{ fontSize: 11.5, color: "var(--ag-ink-3)", fontFamily: "monospace" }}>/info/{p.slug}</div>
+            <div style={{ fontSize: 13, color: "var(--ag-ink-3)", fontFamily: "var(--ds-font-ui)" }}>/info/{p.slug}</div>
           </div>
           <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
             <a href={`/info/${p.slug}`} target="_blank" rel="noreferrer" className="ag-btn-ghost"
-              style={{ textDecoration: "none", padding: "7px 11px", fontSize: 12.5 }}>Ver</a>
-            <button type="button" className="ag-btn-ghost" onClick={() => openEdit(p)} style={{ padding: "7px 11px", fontSize: 12.5 }}>Editar</button>
+              style={{ textDecoration: "none", padding: "7px 11px", fontSize: 13 }}>Ver</a>
+            <button type="button" className="ag-btn-ghost" onClick={() => openEdit(p)} style={{ padding: "7px 11px", fontSize: 13 }}>Editar</button>
             <button type="button" className="ag-btn-ghost" onClick={() => remove(p)}
-              style={{ padding: "7px 11px", fontSize: 12.5, color: "var(--ag-c-orders)" }}>Borrar</button>
+              style={{ padding: "7px 11px", fontSize: 13, color: "var(--ag-c-orders)" }}>Borrar</button>
           </div>
         </div>
       ))}
@@ -305,7 +305,7 @@ export default function InfoPagesAdmin({ embedded = false, onBack }) {
               placeholder="crazy-cookie"
               maxLength={60}
             />
-            <div style={{ fontSize: 10.5, color: "var(--ag-ink-3)", marginTop: 3 }}>
+            <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 3 }}>
               Tu página va a vivir en /info/{slugify(draft.slug) || "..."} — es a donde apunta el QR.
             </div>
 
@@ -318,7 +318,7 @@ export default function InfoPagesAdmin({ embedded = false, onBack }) {
               placeholder={"Escribí o pegá acá el texto completo de la página.\n\nTip: podés pedírselo a una IA (ChatGPT, Claude) y pegarlo tal cual — los títulos y las listas se formatean solos."}
               style={{ resize: "vertical", lineHeight: 1.55, fontSize: 13.5 }}
             />
-            <div style={{ fontSize: 10.5, color: "var(--ag-ink-3)", marginTop: 4, lineHeight: 1.5 }}>
+            <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 4, lineHeight: 1.5 }}>
               Se formatea solo: <b>## Texto</b> arma un título, <b>- texto</b> arma una lista, <b>&gt; texto</b> arma una nota destacada.
             </div>
 
@@ -333,7 +333,7 @@ export default function InfoPagesAdmin({ embedded = false, onBack }) {
               </label>
             </div>
 
-            {error && <div style={{ color: "var(--ag-c-orders)", fontSize: 12.5, fontWeight: 700, marginTop: 12 }}>{error}</div>}
+            {error && <div style={{ color: "var(--ag-c-orders)", fontSize: 13, fontWeight: 700, marginTop: 12 }}>{error}</div>}
 
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 18 }}>
               <button type="button" className="ag-btn-ghost" onClick={() => setEditing(null)}>Cancelar</button>

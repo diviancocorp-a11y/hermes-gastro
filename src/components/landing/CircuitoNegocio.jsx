@@ -106,7 +106,7 @@ export default function CircuitoNegocio({ onDiagnostico }) {
         <figure className="cn-escena" id="cn-vista" aria-label={`Interfaz real de Dico: ${paso.pantalla}`}>
           <div className="cn-profundidad"><div className="cn-marco">
             <div className="cn-barra">
-              <img src="/brand/dico/logo/dico-oscuro.png" alt="Dico" width="1368" height="452" />
+              <img src="/brand/dico/logo/dico-principal-oscuro.svg" alt="Dico" width="2613" height="758" />
               <span className="cn-pantalla">{paso.pantalla}</span>
               <span className="cn-muestra">Datos de ejemplo</span>
               <button className="cn-reproduccion" type="button" onClick={() => setPausado(valor => !valor)} aria-pressed={pausado}>

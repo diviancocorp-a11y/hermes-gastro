@@ -1,5 +1,5 @@
 // src/components/DicoMark.jsx
-// Marca Dico reutilizable. Renderiza un PNG de /brand/dico/.
+// Marca Dico reutilizable. Renderiza un recurso de /brand/dico/.
 // Si la imagen no carga (404), cae al placeholder (inicial).
 //
 // Props:
@@ -15,18 +15,18 @@ const MONEDA = "/brand/dico/dico-2d-neutral.png";
 
 const SRC_DARK_BG = {
   logo: MONEDA,
-  wordmark: "/brand/dico/logo/dico-oscuro.png", // letras blancas
+  wordmark: "/brand/dico/logo/dico-principal-oscuro.svg", // letras blancas
 };
 const SRC_LIGHT_BG = {
   logo: MONEDA,
-  wordmark: "/brand/dico/logo/dico-claro.png",  // letras negras
+  wordmark: "/brand/dico/logo/dico-principal-claro.svg",  // letras negras
 };
 
 export default function DicoMark({
   as = "logo",
   size,
   fallback = "D",
-  color = "#E8B947",
+  color = "var(--dico-accion)",
   alt = "Dico",
   style = {},
   theme = "dark", // "dark" = fondo oscuro (default); "light" = fondo claro
@@ -42,11 +42,11 @@ export default function DicoMark({
       <div
         aria-label={alt}
         style={{
-          width: h, height: h, borderRadius: Math.max(8, h * 0.22),
-          background: color, color: "#fff",
+          width: h, height: h, borderRadius: "var(--dico-radio-3)",
+          background: color, color: "var(--dico-sobre-accion)",
           display: "inline-flex", alignItems: "center", justifyContent: "center",
           fontSize: h * 0.5, fontWeight: 800,
-          fontFamily: "system-ui, -apple-system, sans-serif",
+          fontFamily: "var(--ds-font-ui)",
           ...style,
         }}
       >

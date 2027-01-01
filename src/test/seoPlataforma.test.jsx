@@ -64,8 +64,8 @@ describe('SEO de la plataforma sin mezclar tenants', () => {
   });
   it('el HTML de la plataforma no pide fuentes a Google y precarga las propias del primer pantallazo', () => {
     const shell = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
-    // El shell de los tenants (app.html) conserva las suyas: el catalogo y el admin las usan.
-    expect(shell).toMatch(/fonts\.googleapis\.com\/css2\?family=Instrument\+Serif/);
+    // El shell de los tenants (app.html) conserva las suyas: las usa el catálogo.
+    expect(shell).not.toMatch(/Instrument\+Serif|DM\+Sans|JetBrains\+Mono/);
     expect(shell).toMatch(/fonts\.googleapis\.com\/css2\?family=Inter/);
     const html = crearHtmlPlataforma(shell, `<main>Tu tiempo vuelve a ser tuyo.</main>`);
     expect(html).not.toMatch(/fonts\.googleapis|fonts\.gstatic/);

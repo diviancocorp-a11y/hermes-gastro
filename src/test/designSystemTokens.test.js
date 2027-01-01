@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const tokensCss = readFileSync(resolve('src/styles/dico-tokens.css'), 'utf8');
+const biblia = readFileSync(resolve('src/styles/biblia.css'), 'utf8');
 const indexCss = readFileSync(resolve('src/index.css'), 'utf8');
 
 function escapeRegex(value) {
@@ -53,14 +54,19 @@ describe('DICO design system token contract', () => {
   });
 
   it('keeps brand, intelligence and feedback colors semantically distinct', () => {
-    expect(tokenValue(tokensCss, '--ds-color-brand-gold-500')).toBe('#e0ac3c');
-    expect(tokenValue(tokensCss, '--ds-color-status-warning')).toBe('#f0803c');
-    expect(tokenValue(tokensCss, '--ds-color-brand-gold-500'))
-      .not.toBe(tokenValue(tokensCss, '--ds-color-status-warning'));
-    expect(tokenValue(tokensCss, '--ds-color-intelligence-volt')).toBe('#3d6bff');
-    expect(tokenValue(tokensCss, '--ds-color-status-info')).toBe('#3f8bd6');
-    expect(tokenValue(tokensCss, '--ds-color-intelligence-volt'))
-      .not.toBe(tokenValue(tokensCss, '--ds-color-status-info'));
+    const roles = {
+      'brand-gold-500': ['accion', '#E0AC3C'],
+      'intelligence-volt': ['electrico', '#3D6BFF'],
+      'intelligence-noche': ['marino', '#192B6D'],
+      'status-warning': ['estado-mirar', '#A5460D'],
+      'status-info': ['estado-marcha', '#2366A7'],
+      'status-success': ['estado-listo', '#336F52'],
+      'status-error': ['estado-frenado', '#BD2A1E'],
+    };
+    for (const [name, [role, value]] of Object.entries(roles)) {
+      expect(tokenValue(tokensCss, `--ds-color-${name}`)).toBe(`var(--dico-${role})`);
+      expect(tokenValue(biblia, `--dico-${role}`)).toBe(value);
+    }
   });
 
   it('keeps every Hermes token as a ds-backed compatibility alias', () => {
@@ -96,43 +102,30 @@ describe('DICO design system token contract', () => {
     expect(block).not.toMatch(/rgba?\(/i);
   });
 
-  it('preserves every previous Tailwind bridge value for pixel parity', () => {
-    const previousValues = {
-      '--ds-compat-tailwind-font-sans': "'DM Sans', sans-serif",
-      '--ds-compat-tailwind-font-serif': "'DM Serif Display', serif",
-      '--ds-compat-tailwind-bg': '#fbf7f2',
-      '--ds-compat-tailwind-bg-2': '#f3ede4',
-      '--ds-compat-tailwind-bg-3': '#ffffff',
-      '--ds-compat-tailwind-text': '#2d1b0e',
-      '--ds-compat-tailwind-text-2': '#6b5744',
-      '--ds-compat-tailwind-text-3': '#9c8b7a',
-      '--ds-compat-tailwind-accent': '#c45d3e',
-      '--ds-compat-tailwind-accent-light': '#fff0eb',
-      '--ds-compat-tailwind-success': '#3a7d44',
-      '--ds-compat-tailwind-success-light': '#e8f5e9',
-      '--ds-compat-tailwind-warning': '#d4a017',
-      '--ds-compat-tailwind-warning-light': '#fff8e1',
-      '--ds-compat-tailwind-error': '#c62828',
-      '--ds-compat-tailwind-error-light': '#ffebee',
-      '--ds-compat-tailwind-info': '#1565c0',
-      '--ds-compat-tailwind-info-light': '#e3f2fd',
-      '--ds-compat-tailwind-radius-base': '16px',
-      '--ds-compat-tailwind-radius-sm': '10px',
-      '--ds-compat-tailwind-radius-lg': '24px',
-      '--ds-compat-tailwind-shadow-card': '0 2px 12px rgba(45, 27, 14, 0.08)',
-      '--ds-compat-tailwind-shadow-elevated': '0 8px 24px rgba(45, 27, 14, 0.12)',
-      '--ds-compat-tailwind-shadow-accent': '0 4px 15px rgba(196, 93, 62, 0.3)',
-    };
-
-    for (const [token, value] of Object.entries(previousValues)) {
-      expect(tokenValue(tokensCss, token), `${token} changed pixels`).toBe(value);
+  it('shares the Bible across the Tailwind bridge and fixed themes', () => {
+    expect(indexCss.indexOf('biblia.css')).toBeGreaterThan(-1);
+    expect(indexCss.indexOf('biblia.css')).toBeLessThan(indexCss.indexOf('dico-tokens.css'));
+    expect(indexCss).toContain('@theme inline');
+    for (const [, name] of themeBlock(indexCss).matchAll(/var\((--ds-compat-tailwind-[\w-]+)\)/g)) {
+      expect(tokenValue(tokensCss, name), name).toMatch(/^(var|color-mix)\(/);
+    }
+    expect(tokenValue(tokensCss, '--ds-compat-tailwind-font-sans')).toBe('var(--ds-font-ui)');
+    expect(tokenValue(tokensCss, '--ds-compat-tailwind-font-serif')).toBe('var(--ds-font-soul)');
+    const dark = biblia.slice(biblia.indexOf('[data-theme="dark"]'));
+    expect(dark).toContain('.ag-theme-dark');
+    expect(tokenValue(dark, '--dico-texto')).toBe('#E8ECEF');
+    expect(tokenValue(dark, '--dico-fondo')).toBe('#08090B');
+    expect(tokenValue(biblia, '--dico-toque')).toBe('44px');
+    for (const [, name, value] of tokensCss.matchAll(/--ds-((?:space|radius)-[\w-]+): (\d+px);/g)) {
+      const role = name.replace('space-', 'espacio-').replace('radius-', 'radio-');
+      expect(tokenValue(biblia, `--dico-${role}`)).toBe(value);
     }
   });
 
   it('routes global focus through the semantic contract', () => {
     expect(indexCss)
-      .toContain('outline: 2px solid var(--ac, var(--ds-color-focus-ring));');
+      .toContain('outline: 2px solid var(--ds-color-focus-ring);');
     expect(tokenValue(tokensCss, '--ds-color-focus-ring'))
-      .toBe('var(--ds-compat-tailwind-accent)');
+      .toBe('var(--dico-enlace)');
   });
 });

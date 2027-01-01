@@ -155,8 +155,8 @@ function CRM({ orders, showToast, onFetchStats = fetchCustomerStats, permiteCump
     <div style={{ padding: "12px 16px 6px", position: "relative", zIndex: 2 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, marginBottom: 12 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <h1 style={{ fontFamily: "'DM Sans', sans-serif", fontWeight: 800, fontSize: 22, margin: 0, color: "var(--ag-ink)", letterSpacing: "-0.01em", lineHeight: 1.1 }}>CRM · Clientes</h1>
-          <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "var(--ag-ink-3)" }}>Registro automático de cada pedido</p>
+          <h1 style={{ fontFamily: "var(--ag-font)", fontWeight: 800, fontSize: 22, margin: 0, color: "var(--ag-ink)", letterSpacing: "-0.01em", lineHeight: 1.1 }}>CRM · Clientes</h1>
+          <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--ag-ink-3)" }}>Registro automático de cada pedido</p>
         </div>
         {customers.length > 0 && (
           <button type="button" onClick={() => setShowExport(true)} aria-label="Exportar clientes" title="Exportar clientes"
@@ -170,18 +170,18 @@ function CRM({ orders, showToast, onFetchStats = fetchCustomerStats, permiteCump
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 14 }}>
         <div className="ag-card" style={{ padding: "12px 14px", borderTop: "3px solid var(--ag-c-crm)" }}>
-          <div style={{ fontSize: 10.5, color: "var(--ag-ink-3)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>Clientes</div>
+          <div style={{ fontSize: 13, color: "var(--ag-ink-3)", fontWeight: 700, textTransform: 'none', letterSpacing: "0.06em" }}>Clientes</div>
           <div style={{ fontSize: 22, fontWeight: 800, color: "var(--ag-c-crm)", lineHeight: 1.1 }}>{customers.length}</div>
         </div>
         <div className="ag-card" style={{ padding: "12px 14px", borderTop: "3px solid var(--ag-c-sales)" }}>
-          <div style={{ fontSize: 10.5, color: "var(--ag-ink-3)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>Facturado</div>
+          <div style={{ fontSize: 13, color: "var(--ag-ink-3)", fontWeight: 700, textTransform: 'none', letterSpacing: "0.06em" }}>Facturado</div>
           <div style={{ fontSize: 22, fontWeight: 800, color: "var(--ag-c-sales)", lineHeight: 1.1 }}>${formatInt(totalFacturado)}</div>
         </div>
       </div>
 
       {payMethods.length > 0 && (
         <>
-          <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ag-ink-2)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>Métodos de pago</div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink-2)", textTransform: 'none', letterSpacing: "0.06em", marginBottom: 8 }}>Métodos de pago</div>
           <div className="ag-card" style={{ padding: 0, overflow: "hidden", marginBottom: 16 }}>
             {payMethods.map(([method, count], i) => {
               const pct = totalPayCount > 0 ? (count / totalPayCount * 100) : 0;
@@ -196,7 +196,7 @@ function CRM({ orders, showToast, onFetchStats = fetchCustomerStats, permiteCump
                   </div>
                   <div style={{ textAlign: "right", flexShrink: 0 }}>
                     <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink)" }}>{count}</div>
-                    <div style={{ fontSize: 10.5, color: "var(--ag-ink-3)" }}>{pct.toFixed(0)}%</div>
+                    <div style={{ fontSize: 13, color: "var(--ag-ink-3)" }}>{pct.toFixed(0)}%</div>
                   </div>
                 </div>
               );
@@ -214,13 +214,13 @@ function CRM({ orders, showToast, onFetchStats = fetchCustomerStats, permiteCump
         </svg>
         <input className="ag-field-input" placeholder="Buscar cliente..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} style={{ paddingLeft: 36 }} />
       </div>
-      <div style={{ fontSize: 11, color: "var(--ag-ink-3)", marginBottom: 8, fontWeight: 600 }}>
+      <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginBottom: 8, fontWeight: 600 }}>
         {filt.length} cliente{filt.length !== 1 ? "s" : ""}{search && " · filtrado"}
       </div>
 
       {filt.length === 0 ? (
         <div className="ag-card" style={{ padding: 32, textAlign: "center" }}>
-          <div style={{ fontSize: 32, marginBottom: 8 }}>👥</div>
+
           <div style={{ color: "var(--ag-ink-3)", fontSize: 13 }}>
             {search ? `Sin resultados para "${search}"` : "Sin clientes registrados"}
           </div>
@@ -262,7 +262,7 @@ function CRM({ orders, showToast, onFetchStats = fetchCustomerStats, permiteCump
                         width: 16, height: 16, borderRadius: 999,
                         background: trendMeta.bg, color: trendMeta.color,
                         display: "flex", alignItems: "center", justifyContent: "center",
-                        fontSize: 9, fontWeight: 900, lineHeight: 1,
+                        fontSize: 13, fontWeight: 900, lineHeight: 1,
                         border: "1.5px solid var(--ag-bg-card)",
                       }} title={"Tendencia: " + (c._trend === "up" ? "Subiendo" : c._trend === "down" ? "Bajando" : "Estable")}>
                         {trendMeta.icon}
@@ -273,12 +273,12 @@ function CRM({ orders, showToast, onFetchStats = fetchCustomerStats, permiteCump
                     <div style={{ fontSize: 13.5, fontWeight: 700, color: "var(--ag-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {c.name || "Sin nombre"}
                     </div>
-                    <div style={{ fontSize: 11, color: "var(--ag-ink-3)", marginTop: 3, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                    <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 3, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
                       {c.phone && (
                         <>
                           <a href={"tel:" + c.phone} onClick={e => e.stopPropagation()} title="Llamar"
                             style={{ color: "var(--ag-c-prep)", textDecoration: "none", fontWeight: 600 }}>
-                            📱 {c.phone}
+                            {c.phone}
                           </a>
                           {waHref && <a href={waHref} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} title="WhatsApp"
                             style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 20, height: 20, borderRadius: 999, background: "var(--ag-c-sales)", color: "#fff", textDecoration: "none", flexShrink: 0 }}>
@@ -289,19 +289,19 @@ function CRM({ orders, showToast, onFetchStats = fetchCustomerStats, permiteCump
                       {c.email && (
                         <a href={"mailto:" + c.email} onClick={e => e.stopPropagation()} title="Enviar email"
                           style={{ color: "var(--ag-c-prep)", textDecoration: "none", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis" }}>
-                          ✉ {c.email}
+                          {c.email}
                         </a>
                       )}
                     </div>
                     {c.last_order && (
-                      <div style={{ fontSize: 10.5, color: "var(--ag-ink-3)", marginTop: 3 }}>
+                      <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 3 }}>
                         Último: {new Date(c.last_order).toLocaleDateString("es-AR", { day: "2-digit", month: "short", year: "numeric" })}
                       </div>
                     )}
                   </div>
                   <div style={{ textAlign: "right", flexShrink: 0 }}>
                     <div style={{ fontSize: 13.5, fontWeight: 800, color: "var(--ag-c-sales)" }}>${formatInt(c.total)}</div>
-                    <div style={{ fontSize: 10.5, color: "var(--ag-ink-3)" }}>{c.orders} ped.</div>
+                    <div style={{ fontSize: 13, color: "var(--ag-ink-3)" }}>{c.orders} ped.</div>
                   </div>
                 </div>
               );
@@ -337,12 +337,12 @@ function CRM({ orders, showToast, onFetchStats = fetchCustomerStats, permiteCump
             </svg>
           </button>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 12, opacity: 0.85, fontWeight: 600 }}>SELECCIONADOS</div>
+            <div style={{ fontSize: 13, opacity: 0.85, fontWeight: 600 }}>SELECCIONADOS</div>
             <div style={{ fontSize: 15, fontWeight: 800 }}>{selectedIds.size} cliente{selectedIds.size !== 1 ? "s" : ""}</div>
           </div>
           <button type="button" onClick={() => setShowPromo(true)}
             style={{ padding: "10px 14px", background: "#fff", color: "var(--ag-c-terra)", border: 0, borderRadius: 12, fontSize: 13, fontWeight: 800, fontFamily: "inherit", cursor: "pointer", flexShrink: 0, display: "flex", alignItems: "center", gap: 6 }}>
-            🎁 Promo Fidelidad
+            Promo Fidelidad
           </button>
         </div>
       )}
@@ -386,7 +386,7 @@ function BirthdayGiftConfig({ showToast }) {
       setSett(updated);
       setPct(v);
       setDraft(String(v));
-      showToast?.(v > 0 ? `Regalo de cumpleaños: ${v}% activo 🎂` : "Regalo de cumpleaños desactivado");
+      showToast?.(v > 0 ? `Regalo de cumpleaños: ${v}% activo` : "Regalo de cumpleaños desactivado");
     } else {
       showToast?.("No se pudo guardar. Probá de nuevo.");
     }
@@ -398,23 +398,23 @@ function BirthdayGiftConfig({ showToast }) {
     <div className="ag-card" style={{ padding: 0, overflow: "hidden", marginBottom: 16, borderTop: "3px solid var(--ag-c-terra)" }}>
       <button type="button" onClick={() => setOpen(o => !o)}
         style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", background: "transparent", border: 0, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
-        <div style={{ width: 32, height: 32, borderRadius: 10, background: "var(--ag-bg-soft)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, flexShrink: 0 }}>🎂</div>
+
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink)" }}>Regalo de cumpleaños</div>
-          <div style={{ fontSize: 11, color: "var(--ag-ink-3)", marginTop: 1 }}>
+          <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 1 }}>
             {pct === null ? "Cargando…" : active ? `Cupón del ${pct}% el día del cumple del cliente` : "Desactivado"}
           </div>
         </div>
-        <div style={{ fontSize: 11, fontWeight: 800, padding: "3px 10px", borderRadius: 999, flexShrink: 0,
+        <div style={{ fontSize: 13, fontWeight: 800, padding: "3px 10px", borderRadius: 999, flexShrink: 0,
           background: active ? "rgba(94,160,94,0.14)" : "var(--ag-bg-soft)",
           color: active ? "var(--ag-c-sales)" : "var(--ag-ink-3)" }}>
           {pct === null ? "…" : active ? "ACTIVO" : "OFF"}
         </div>
-        <span style={{ color: "var(--ag-ink-3)", fontSize: 11, transform: open ? "rotate(180deg)" : "none", transition: "transform 0.15s" }}>▼</span>
+        <span style={{ color: "var(--ag-ink-3)", fontSize: 13, transform: open ? "rotate(180deg)" : "none", transition: "transform 0.15s" }}>▼</span>
       </button>
       {open && (
         <div style={{ padding: "0 14px 14px", borderTop: "1px solid var(--ag-line)" }}>
-          <p style={{ fontSize: 11.5, color: "var(--ag-ink-3)", lineHeight: 1.5, margin: "10px 0 12px" }}>
+          <p style={{ fontSize: 13, color: "var(--ag-ink-3)", lineHeight: 1.5, margin: "10px 0 12px" }}>
             Los clientes que cargaron su fecha de cumpleaños ven una tarjeta-regalo al entrar al catálogo
             ese día: deslizan para abrirla y reciben un cupón de descuento único que vence esa misma noche.
             Poné 0 para desactivar el regalo.
@@ -543,13 +543,13 @@ function CRMExportModal({ customers, onClose, showToast }) {
         <h2 className="ag-page-over-title">Exportar clientes</h2>
       </div>
       <div className="ag-page-over-body">
-        <label className="ag-field-lbl">💰 Consumo</label>
+        <label className="ag-field-lbl">Consumo</label>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 8 }}>
           {[{key:"all",label:"Todos"},{key:"top10",label:"Top 10%"},{key:"top25",label:"Top 25%"},{key:"top50",label:"Top 50%"},{key:"min",label:"Mínimo $..."}].map(m => {
             const on = consumoMode === m.key;
             return (
               <button key={m.key} type="button" onClick={() => setConsumoMode(m.key)}
-                style={{ padding: "8px 6px", borderRadius: 10, border: on ? "2px solid var(--ag-c-sales)" : "1px solid var(--ag-line)", background: on ? "var(--ag-c-sales-soft)" : "var(--ag-bg)", color: on ? "var(--ag-c-sales)" : "var(--ag-ink-2)", fontSize: 11.5, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+                style={{ padding: "8px 6px", borderRadius: 10, border: on ? "2px solid var(--ag-c-sales)" : "1px solid var(--ag-line)", background: on ? "var(--ag-c-sales-soft)" : "var(--ag-bg)", color: on ? "var(--ag-c-sales)" : "var(--ag-ink-2)", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
                 {m.label}
               </button>
             );
@@ -560,7 +560,7 @@ function CRMExportModal({ customers, onClose, showToast }) {
         )}
         {consumoMode !== "min" && <div style={{ marginBottom: 16 }} />}
 
-        <label className="ag-field-lbl">📍 Ubicación</label>
+        <label className="ag-field-lbl">Ubicación</label>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 8 }}>
           <select className="ag-field-input" value={ciudad} onChange={e => setCiudad(e.target.value)}>
             <option value="">Todas las ciudades</option>
@@ -571,58 +571,58 @@ function CRMExportModal({ customers, onClose, showToast }) {
             {zonasDisponibles.map(z => <option key={z} value={z}>{z}</option>)}
           </select>
         </div>
-        <div style={{ fontSize: 10.5, color: "var(--ag-ink-3)", marginBottom: 16, lineHeight: 1.5 }}>
-          {ciudades.length === 0 ? "⚠ Ninguna dirección con formato 'Calle, Zona, Ciudad' detectada." : ciudades.length + " ciudad" + (ciudades.length !== 1 ? "es" : "") + " detectada" + (ciudades.length !== 1 ? "s" : "") + "."}
+        <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginBottom: 16, lineHeight: 1.5 }}>
+          {ciudades.length === 0 ? "Ninguna dirección con formato 'Calle, Zona, Ciudad' detectada." : ciudades.length + " ciudad" + (ciudades.length !== 1 ? "es" : "") + " detectada" + (ciudades.length !== 1 ? "s" : "") + "."}
         </div>
 
-        <label className="ag-field-lbl">🕐 Actividad</label>
+        <label className="ag-field-lbl">Actividad</label>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 16 }}>
           {[{key:"all",label:"Todos"},{key:"active3",label:"Últimos 3 meses"},{key:"between36",label:"Más de 3 meses"},{key:"inactive6",label:"Inactivos (+6 meses)"}].map(m => {
             const on = actMode === m.key;
             return (
               <button key={m.key} type="button" onClick={() => setActMode(m.key)}
-                style={{ padding: "9px 8px", borderRadius: 10, border: on ? "2px solid var(--ag-c-crm)" : "1px solid var(--ag-line)", background: on ? "var(--ag-c-crm-soft)" : "var(--ag-bg)", color: on ? "var(--ag-c-crm)" : "var(--ag-ink-2)", fontSize: 11.5, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+                style={{ padding: "9px 8px", borderRadius: 10, border: on ? "2px solid var(--ag-c-crm)" : "1px solid var(--ag-line)", background: on ? "var(--ag-c-crm-soft)" : "var(--ag-bg)", color: on ? "var(--ag-c-crm)" : "var(--ag-ink-2)", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
                 {m.label}
               </button>
             );
           })}
         </div>
 
-        <label className="ag-field-lbl">🎂 Rango de edad</label>
+        <label className="ag-field-lbl">Rango de edad</label>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
           <input className="ag-field-input" type="number" min="0" max="120" value={ageMin} onChange={e => setAgeMin(e.target.value)} placeholder="Min" style={{ flex: 1 }} />
           <span style={{ fontSize: 13, color: "var(--ag-ink-3)" }}>a</span>
           <input className="ag-field-input" type="number" min="0" max="120" value={ageMax} onChange={e => setAgeMax(e.target.value)} placeholder="Max" style={{ flex: 1 }} />
           <span style={{ fontSize: 13, color: "var(--ag-ink-3)" }}>años</span>
         </div>
-        <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "var(--ag-ink-2)", cursor: "pointer", marginBottom: 6 }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "var(--ag-ink-2)", cursor: "pointer", marginBottom: 6 }}>
           <input type="checkbox" checked={onlyWithAge} onChange={e => setOnlyWithAge(e.target.checked)} style={{ margin: 0 }} />
           Solo clientes con fecha de nacimiento cargada
         </label>
-        <div style={{ fontSize: 10.5, color: "var(--ag-ink-3)", marginBottom: 16, lineHeight: 1.5 }}>
-          {withAgeCount === 0 ? "⚠ Ningún cliente tiene fecha de nacimiento cargada." : withAgeCount + " de " + customers.length + " clientes tienen fecha cargada."}
+        <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginBottom: 16, lineHeight: 1.5 }}>
+          {withAgeCount === 0 ? "Ningún cliente tiene fecha de nacimiento cargada." : withAgeCount + " de " + customers.length + " clientes tienen fecha cargada."}
         </div>
 
-        <label className="ag-field-lbl">📄 Formato</label>
+        <label className="ag-field-lbl">Formato</label>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6, marginBottom: 14 }}>
-          {[{key:"xlsx",label:"Excel",icon:"📊"},{key:"csv",label:"CSV",icon:"📄"},{key:"pdf",label:"PDF",icon:"🖨"}].map(f => {
+          {[{key:"xlsx",label:"Excel"},{key:"csv",label:"CSV"},{key:"pdf",label:"PDF"}].map(f => {
             const on = format === f.key;
             return (
               <button key={f.key} type="button" onClick={() => setFormat(f.key)}
-                style={{ padding: "10px 6px", borderRadius: 10, border: on ? "2px solid var(--ag-c-terra)" : "1px solid var(--ag-line)", background: on ? "rgba(245,158,11,0.08)" : "var(--ag-bg)", color: on ? "var(--ag-c-terra)" : "var(--ag-ink-2)", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
-                <span style={{ fontSize: 16 }}>{f.icon}</span>{f.label}
+                style={{ padding: "10px 6px", borderRadius: 10, border: on ? "2px solid var(--ag-c-terra)" : "1px solid var(--ag-line)", background: on ? "rgba(245,158,11,0.08)" : "var(--ag-bg)", color: on ? "var(--ag-c-terra)" : "var(--ag-ink-2)", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
+                {f.label}
               </button>
             );
           })}
         </div>
 
         <div className="ag-card" style={{ padding: "12px 14px", background: "var(--ag-bg-card)" }}>
-          <div style={{ fontSize: 11.5, color: "var(--ag-ink-3)", marginBottom: 2 }}>Se van a exportar</div>
+          <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginBottom: 2 }}>Se van a exportar</div>
           <div style={{ fontSize: 18, fontWeight: 800, color: "var(--ag-ink)" }}>
             {filtered.length} cliente{filtered.length !== 1 ? "s" : ""}
           </div>
           {filtered.length > 0 && (
-            <div style={{ fontSize: 11.5, color: "var(--ag-ink-3)", marginTop: 2 }}>
+            <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 2 }}>
               Total facturado: ${formatInt(filtered.reduce((s, c) => s + (c.total || 0), 0))}
             </div>
           )}
@@ -630,7 +630,7 @@ function CRMExportModal({ customers, onClose, showToast }) {
 
         <button type="button" className="ag-btn-primary" disabled={filtered.length === 0} onClick={doExport}
           style={{ marginTop: 18, width: "100%", padding: "14px", fontSize: 15, opacity: filtered.length > 0 ? 1 : 0.5 }}>
-          ⬇ Exportar {filtered.length} cliente{filtered.length !== 1 ? "s" : ""}
+          Exportar {filtered.length} cliente{filtered.length !== 1 ? "s" : ""}
         </button>
       </div>
     </div>
@@ -725,12 +725,12 @@ function PromoFidelidadModal({ selected, onClose, showToast, onSent }) {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
             <span>Cancelar</span>
           </button>
-          <h2 className="ag-page-over-title">⚠ Confirmación requerida</h2>
+          <h2 className="ag-page-over-title">Confirmación requerida</h2>
         </div>
         <div className="ag-page-over-body">
           <div style={{ padding: "14px 16px", marginBottom: 16, background: "var(--ag-c-orders-soft)", border: "1px solid var(--ag-c-orders)", borderRadius: 12 }}>
-            <div style={{ fontSize: 13, fontWeight: 800, color: "var(--ag-c-orders)", marginBottom: 6 }}>⚠ Descuento alto: {currentPct}%</div>
-            <div style={{ fontSize: 12.5, color: "var(--ag-ink-2)", lineHeight: 1.5 }}>
+            <div style={{ fontSize: 13, fontWeight: 800, color: "var(--ag-c-orders)", marginBottom: 6 }}>Descuento alto: {currentPct}%</div>
+            <div style={{ fontSize: 13, color: "var(--ag-ink-2)", lineHeight: 1.5 }}>
               Estás por enviar una promo de <strong>{currentPct}% OFF</strong> a <strong>{selected.length} cliente{selected.length !== 1 ? "s" : ""}</strong>. Puede afectar tu margen. Ingresá el PIN administrativo para continuar.
             </div>
           </div>
@@ -753,22 +753,22 @@ function PromoFidelidadModal({ selected, onClose, showToast, onSent }) {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
           <span>Cancelar</span>
         </button>
-        <h2 className="ag-page-over-title">🎁 Promo Fidelidad</h2>
+        <h2 className="ag-page-over-title">Promo Fidelidad</h2>
       </div>
       <div className="ag-page-over-body">
         <div className="ag-card" style={{ padding: "10px 12px", marginBottom: 14, background: "var(--ag-bg-card)" }}>
-          <div style={{ fontSize: 11, color: "var(--ag-ink-3)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>DESTINATARIOS</div>
+          <div style={{ fontSize: 13, color: "var(--ag-ink-3)", fontWeight: 700, textTransform: 'none', letterSpacing: "0.06em" }}>DESTINATARIOS</div>
           <div style={{ fontSize: 14, fontWeight: 800, color: "var(--ag-ink)", marginTop: 2 }}>
             {selected.length} cliente{selected.length !== 1 ? "s" : ""}
           </div>
-          <div style={{ fontSize: 11, color: "var(--ag-ink-3)", marginTop: 4 }}>
+          <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 4 }}>
             {selected.filter(c => c.email).length} con email · {selected.filter(c => c.phone).length} con WhatsApp
           </div>
         </div>
 
-        <label className="ag-field-lbl">🎟 Cupón a enviar</label>
+        <label className="ag-field-lbl">Cupón a enviar</label>
         {loadingCoupons ? (
-          <div style={{ padding: 16, textAlign: "center", color: "var(--ag-ink-3)", fontSize: 12 }}>Cargando cupones…</div>
+          <div style={{ padding: 16, textAlign: "center", color: "var(--ag-ink-3)", fontSize: 13 }}>Cargando cupones…</div>
         ) : !creatingNew ? (
           <>
             {coupons.length > 0 ? (
@@ -781,18 +781,18 @@ function PromoFidelidadModal({ selected, onClose, showToast, onSent }) {
                 ))}
               </select>
             ) : (
-              <div style={{ padding: "10px 12px", marginBottom: 8, background: "var(--ag-bg-card)", border: "1px dashed var(--ag-line)", borderRadius: 10, fontSize: 12, color: "var(--ag-ink-3)", textAlign: "center" }}>
+              <div style={{ padding: "10px 12px", marginBottom: 8, background: "var(--ag-bg-card)", border: "1px dashed var(--ag-line)", borderRadius: 10, fontSize: 13, color: "var(--ag-ink-3)", textAlign: "center" }}>
                 No hay cupones cargados. Creá el primero abajo ↓
               </div>
             )}
             <button type="button" onClick={() => setCreatingNew(true)} className="ag-btn-ghost"
-              style={{ width: "100%", padding: "10px", fontSize: 12, marginBottom: 16 }}>
+              style={{ width: "100%", padding: "10px", fontSize: 13, marginBottom: 16 }}>
               + Crear cupón nuevo
             </button>
           </>
         ) : (
           <div className="ag-card" style={{ padding: 12, marginBottom: 16, background: "var(--ag-bg-card)", border: "1.5px solid var(--ag-c-prep)" }}>
-            <div style={{ fontSize: 11, fontWeight: 800, color: "var(--ag-c-prep)", marginBottom: 10, textTransform: "uppercase", letterSpacing: "0.04em" }}>Nuevo cupón</div>
+            <div style={{ fontSize: 13, fontWeight: 800, color: "var(--ag-c-prep)", marginBottom: 10, textTransform: 'none', letterSpacing: "0.04em" }}>Nuevo cupón</div>
 
             <label className="ag-field-lbl">Tipo</label>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6, marginBottom: 10 }}>
@@ -800,7 +800,7 @@ function PromoFidelidadModal({ selected, onClose, showToast, onSent }) {
                 const on = newKind === k.key;
                 return (
                   <button key={k.key} type="button" onClick={() => setNewKind(k.key)}
-                    style={{ padding: "8px 6px", borderRadius: 10, border: on ? "2px solid var(--ag-c-terra)" : "1px solid var(--ag-line)", background: on ? "rgba(245,158,11,0.08)" : "var(--ag-bg)", color: on ? "var(--ag-c-terra)" : "var(--ag-ink-2)", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+                    style={{ padding: "8px 6px", borderRadius: 10, border: on ? "2px solid var(--ag-c-terra)" : "1px solid var(--ag-line)", background: on ? "rgba(245,158,11,0.08)" : "var(--ag-bg)", color: on ? "var(--ag-c-terra)" : "var(--ag-ink-2)", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
                     {k.label}
                   </button>
                 );
@@ -826,15 +826,15 @@ function PromoFidelidadModal({ selected, onClose, showToast, onSent }) {
             <DecimalInput className="ag-field-input" min={1} max={365} step="1" value={newDays} onChange={(n) => setNewDays(n || 30)} style={{ marginBottom: 10 }} />
 
             {newKind === "percent" && Number(newPct) >= DANGEROUS_PCT && (
-              <div style={{ padding: "8px 10px", marginBottom: 10, background: "var(--ag-c-orders-soft)", color: "var(--ag-c-orders)", border: "1px solid var(--ag-c-orders)", borderRadius: 8, fontSize: 11.5, fontWeight: 600 }}>
-                ⚠ Descuento alto ({newPct}%). Se va a pedir PIN al enviar.
+              <div style={{ padding: "8px 10px", marginBottom: 10, background: "var(--ag-c-orders-soft)", color: "var(--ag-c-orders)", border: "1px solid var(--ag-c-orders)", borderRadius: 8, fontSize: 13, fontWeight: 600 }}>
+                Descuento alto ({newPct}%). Se va a pedir PIN al enviar.
               </div>
             )}
 
-            <button type="button" onClick={() => setCreatingNew(false)} className="ag-btn-ghost" style={{ width: "100%", padding: "8px", fontSize: 12 }}>
+            <button type="button" onClick={() => setCreatingNew(false)} className="ag-btn-ghost" style={{ width: "100%", padding: "8px", fontSize: 13 }}>
               Volver a cupones existentes
             </button>
-            <div style={{ fontSize: 10.5, color: "var(--ag-ink-3)", marginTop: 8, lineHeight: 1.5 }}>
+            <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 8, lineHeight: 1.5 }}>
               Se genera un código único por cliente (requiere email).
             </div>
           </div>
@@ -842,7 +842,7 @@ function PromoFidelidadModal({ selected, onClose, showToast, onSent }) {
 
         <label className="ag-field-lbl">Medio de envío</label>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 14 }}>
-          {[{key:"whatsapp",label:"WhatsApp",icon:"📱",color:"#2A9D6E"},{key:"email",label:"Email",icon:"✉️",color:"#3A8B9F"}].map(m => {
+          {[{key:"whatsapp",label:"WhatsApp",color:"#2A9D6E"},{key:"email",label:"Email",color:"#3A8B9F"}].map(m => {
             const on = medios.has(m.key);
             return (
               <button key={m.key} type="button" onClick={() => toggleMedio(m.key)}
@@ -856,15 +856,15 @@ function PromoFidelidadModal({ selected, onClose, showToast, onSent }) {
                   transition: "all 0.15s",
                   boxShadow: on ? "var(--ag-sh-sm)" : "none",
                 }}>
-                <span style={{ fontSize: 22 }}>{m.icon}</span>
+
                 {m.label}
               </button>
             );
           })}
         </div>
 
-        <div style={{ padding: "10px 12px", marginBottom: 14, background: "var(--ag-bg-soft)", borderRadius: 10, fontSize: 11.5, color: "var(--ag-ink-3)", lineHeight: 1.5 }}>
-          💡 El bot toma los cupones generados y los envía automáticamente vía el/los medios elegidos.
+        <div style={{ padding: "10px 12px", marginBottom: 14, background: "var(--ag-bg-soft)", borderRadius: 10, fontSize: 13, color: "var(--ag-ink-3)", lineHeight: 1.5 }}>
+          El bot toma los cupones generados y los envía automáticamente vía el/los medios elegidos.
         </div>
 
         <button type="button" onClick={send} disabled={!canSend || busy || selected.length === 0}
@@ -877,7 +877,7 @@ function PromoFidelidadModal({ selected, onClose, showToast, onSent }) {
             opacity: (!canSend || busy || selected.length === 0) ? 0.5 : 1,
             display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
           }}>
-          {busy ? "Procesando…" : "🤖 Enviar a " + selected.length + " cliente" + (selected.length !== 1 ? "s" : "") + " vía bot"}
+          {busy ? "Procesando…" : "Enviar a " + selected.length + " cliente" + (selected.length !== 1 ? "s" : "") + " vía bot"}
         </button>
       </div>
     </div>

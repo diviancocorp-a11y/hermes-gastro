@@ -25,8 +25,8 @@ import { GOLD, VOLT, ZINC } from "./loginEstilos";
 export default function LoginShell({
   pastilla, titulo, subtitulo, children,
   logoUrl = null, bizColor = GOLD,
-  fontFamily = "system-ui,-apple-system,sans-serif",
-  colorPie = "rgba(255,255,255,0.3)",
+  fontFamily = "var(--ds-font-ui)",
+  colorPie = "var(--dico-suave)",
 }) {
   const stage = "form";
   const [logoLoaded, setLogoLoaded] = useState(false);
@@ -46,7 +46,7 @@ export default function LoginShell({
   const nombre = titulo || "";
 
   return (
-    <div style={{ position:"fixed", inset:0, fontFamily, color:"#fff", overflow:"hidden" }}>
+    <div className="dico-dark" style={{ position:"fixed", inset:0, background:"var(--dico-fondo)", fontFamily, color:"var(--dico-texto)", overflow:"hidden" }}>
       {/* Las venas del sistema, todas volt; y cada tanto un pulso dorado que
           las recorre en bloque. Ver la cabecera de `FlowFieldBackground`. */}
       <FlowFieldBackground
@@ -58,7 +58,7 @@ export default function LoginShell({
         trailOpacity={0.08}
         particleCount={500}
         speed={0.7}
-        bgColor="10,10,10"
+        bgColor="8,9,11"
       />
       <div style={{ position:"absolute", inset:0, background:"radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.45) 100%)", pointerEvents:"none" }} />
 
@@ -72,7 +72,7 @@ export default function LoginShell({
             display:"inline-block", padding:"5px 14px",
             background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)",
             borderRadius:999, color:"rgba(255,255,255,0.65)",
-            fontSize:11, fontWeight:600, letterSpacing:"0.08em", textTransform:"uppercase",
+            font:"var(--dico-letra-nota-panel)",
             marginBottom:24, backdropFilter:"blur(4px)",
           }}>
             {pastilla}
@@ -109,14 +109,14 @@ export default function LoginShell({
                 position:"relative",
                 width:96, height:96, borderRadius:28,
                 background: logoUrl ? "rgba(255,255,255,0.06)" : ZINC,
-                color:"#fff",
+                color:"var(--dico-texto)",
                 display:"flex", alignItems:"center", justifyContent:"center",
                 boxShadow: logoUrl
                   ? `0 14px 38px ${bizColor}66, 0 0 0 1px rgba(255,255,255,0.08)`
                   : `0 14px 38px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.10)`,
                 overflow:"hidden",
                 opacity:0, transform:"scale(0.85)",
-                animation:"hg-login-logo-in 0.7s cubic-bezier(0.22,1,0.36,1) 0.1s forwards",
+                animation:"hg-login-logo-in var(--dico-mov-personaje) var(--dico-mov-entrada) forwards",
               }}
             >
               {logoUrl ? (
@@ -129,11 +129,11 @@ export default function LoginShell({
                     style={{
                       width:"100%", height:"100%", objectFit:"cover",
                       opacity: logoLoaded ? 1 : 0,
-                      transition:"opacity 0.4s ease",
+                      transition:"opacity var(--dico-mov-panel) var(--dico-mov-salida)",
                     }}
                   />
                   {!logoLoaded && (
-                    <span style={{ position:"absolute", color:"#fff", opacity:0.55, fontSize:46, fontWeight:800 }}>
+                    <span style={{ position:"absolute", color:"var(--dico-texto)", opacity:0.55, fontSize:46, fontWeight:800 }}>
                       {nombre.charAt(0).toUpperCase()}
                     </span>
                   )}
@@ -164,21 +164,20 @@ export default function LoginShell({
 
           <h1 style={{
             margin:"20px 0 4px",
-            fontSize:22, fontWeight:700, letterSpacing:"-0.02em", color:"#fff",
+            font:"var(--dico-letra-titulo-celular)", color:"var(--dico-texto)",
             opacity:0, transform:"translateY(8px)",
-            animation:"hg-login-title-in 0.7s cubic-bezier(0.22,1,0.36,1) 0.35s forwards",
+            animation:"hg-login-title-in var(--dico-mov-panel) var(--dico-mov-entrada) forwards",
           }}>{titulo}</h1>
 
           <p style={{
-            margin:0, fontSize:11.5, color:"rgba(255,255,255,0.55)",
-            letterSpacing:"0.1em", textTransform:"uppercase",
-            opacity:0, animation:"hg-login-sub-in 0.7s ease 0.55s forwards",
+            margin:0, font:"var(--dico-letra-nota-celular)", color:"var(--dico-suave)",
+            opacity:0, animation:"hg-login-sub-in var(--dico-mov-panel) var(--dico-mov-salida) forwards",
           }}>{subtitulo}</p>
 
           {children(stage)}
 
           <div style={{
-            marginTop:28, fontSize:10, color:colorPie, letterSpacing:"0.05em",
+            marginTop:28, fontSize:13, color:colorPie, letterSpacing:"0.05em",
           }}>
             {business.legal?.copyrightYear ? `© ${business.legal.copyrightYear}` : ""} Divianco
           </div>

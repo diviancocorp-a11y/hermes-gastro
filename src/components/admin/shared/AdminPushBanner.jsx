@@ -52,7 +52,7 @@ export default function AdminPushBanner({ onShowToast }) {
       if (sub) {
         try { localStorage.setItem(DONE_KEY, "1"); } catch { /* ok */ }
         setShow(false);
-        onShowToast?.("🔔 Esta tablet va a sonar con cada pedido nuevo ✓");
+        onShowToast?.("Esta tablet va a sonar con cada pedido nuevo ✓");
       } else {
         onShowToast?.("No se pudo activar — revisá los permisos de notificaciones del navegador");
       }
@@ -90,18 +90,18 @@ export default function AdminPushBanner({ onShowToast }) {
         <div style={{ fontSize: 13, fontWeight: 800, color: "var(--ag-ink)" }}>
           Activá los avisos de pedidos nuevos
         </div>
-        <div style={{ fontSize: 11.5, color: "var(--ag-ink-3)", marginTop: 1, lineHeight: 1.4 }}>
+        <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 1, lineHeight: 1.4 }}>
           Esta tablet recibe una notificación cada vez que entra un pedido, aunque la app esté cerrada.
         </div>
       </div>
       <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
         <button type="button" onClick={dismiss} disabled={busy} style={{
-          padding: "8px 10px", fontSize: 12, background: "transparent",
+          padding: "8px 10px", fontSize: 13, background: "transparent",
           color: "var(--ag-ink-3)", border: 0, borderRadius: 8,
           cursor: "pointer", fontFamily: "inherit",
         }}>Ahora no</button>
         <button type="button" onClick={activate} disabled={busy} style={{
-          padding: "8px 14px", fontSize: 12, fontWeight: 800,
+          padding: "8px 14px", fontSize: 13, fontWeight: 800,
           background: "var(--ag-c-terra)", color: "#fff",
           border: 0, borderRadius: 999, cursor: busy ? "wait" : "pointer",
           fontFamily: "inherit",

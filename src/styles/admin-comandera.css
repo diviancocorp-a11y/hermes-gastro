@@ -34,10 +34,10 @@
 .ag-comandera-sector span {
   margin-left: 9px;
   font-family: var(--ag-font-mono);
-  font-size: 10px;
+  font-size: var(--ag-note-size);
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ag-ink-3);
   vertical-align: middle;
 }
@@ -70,10 +70,10 @@
   float: left;
   margin-right: 9px;
   padding: 0;
-  font-size: 10px;
+  font-size: var(--ag-note-size);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ag-ink-3);
 }
 
@@ -146,15 +146,15 @@
   gap: 9px;
   flex-wrap: wrap;
   margin: 0 0 4px;
-  font-size: 11px;
+  font-size: var(--ag-note-size);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ag-ink-3);
 }
 
 .ag-comandera-titulo small {
-  font-size: 11px;
+  font-size: var(--ag-note-size);
   font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
@@ -189,16 +189,16 @@
 
 .ag-comandera-item-datos span {
   font-family: var(--ag-font-mono);
-  font-size: 11.5px;
+  font-size: var(--ag-note-size);
   color: var(--ag-ink-3);
 }
 
-.ag-comandera-fallo { font-size: 11.5px; font-style: normal; color: var(--ag-bad); }
+.ag-comandera-fallo { font-size: var(--ag-note-size); font-style: normal; color: var(--ag-bad); }
 .ag-comandera-item-acciones { display: flex; gap: 5px; flex-wrap: wrap; }
 
 .ag-comandera-vacio {
   margin: 0;
-  font-size: 12.5px;
+  font-size: var(--ag-note-size);
   line-height: 1.55;
   color: var(--ag-ink-3);
 }
@@ -225,15 +225,15 @@
 
 .ag-comandera-ayuda code {
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: var(--dico-radio-1);
   background: var(--ag-surface-2);
   font-family: var(--ag-font-mono);
-  font-size: 12px;
+  font-size: var(--ag-note-size);
 }
 
 .ag-comandera-pie {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--ag-note-size);
   line-height: 1.5;
   color: var(--ag-ink-3);
 }

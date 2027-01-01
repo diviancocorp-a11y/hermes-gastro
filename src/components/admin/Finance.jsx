@@ -78,13 +78,13 @@ function PaymentMethodChips({ value, accountId, onChange, settings }) {
     border: on ? "2px solid var(--ag-c-terra)" : "1px solid var(--ag-line)",
     background: on ? "rgba(245,158,11,0.08)" : "var(--ag-bg)",
     color: on ? "var(--ag-c-terra)" : "var(--ag-ink-2)",
-    fontFamily: "inherit", fontSize: 12, fontWeight: 700, cursor: "pointer",
+    fontFamily: "inherit", fontSize: 13, fontWeight: 700, cursor: "pointer",
   });
   const cashOn = !accountId && value === "efectivo";
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
       <button type="button" onClick={() => onChange("efectivo", null)} style={chipStyle(cashOn)}>
-        💵 Efectivo
+        Efectivo
       </button>
       {accounts.map(acc => {
         const on = accountId === acc.id;
@@ -95,7 +95,7 @@ function PaymentMethodChips({ value, accountId, onChange, settings }) {
             onClick={() => onChange("transferencia", acc.id)}
             style={chipStyle(on)}
           >
-            <span style={{ fontSize: 14 }}>🏦</span>
+
             {acc.banco || acc.label || "Cuenta"}{acc.label && acc.banco ? ` · ${acc.label}` : ""}
           </button>
         );
@@ -140,10 +140,10 @@ function BackButton({ onClick, label = "Atrás" }) {
   );
 }
 
-function EmptyState({ icon = "📦", text }) {
+function EmptyState({ text }) {
   return (
     <div className="ag-card" style={{ padding: 32, textAlign: "center" }}>
-      <div style={{ fontSize: 32, marginBottom: 8 }}>{icon}</div>
+
       <div style={{ color: "var(--ag-ink-3)", fontSize: 13 }}>{text}</div>
     </div>
   );
@@ -293,7 +293,7 @@ function Expenses({
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 0 14px", gap: 8 }}>
         <div>
           <h1 style={{
-            fontFamily: "'DM Sans', sans-serif", fontWeight: 800, fontSize: 22, margin: 0,
+            fontFamily: "var(--ag-font)", fontWeight: 800, fontSize: 22, margin: 0,
             color: "var(--ag-ink)", letterSpacing: "-0.01em",
           }}>Gastos</h1>
         </div>
@@ -342,13 +342,13 @@ function Expenses({
           }}
           title={filterCat ? "Tocar para ver todas las categorías" : ""}
         >
-          <div style={{ fontSize: 11, fontWeight: 700, opacity: 0.85, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+          <div style={{ fontSize: 13, fontWeight: 700, opacity: 0.85, letterSpacing: "0.08em", textTransform: 'none' }}>
             {filterCat ? `Filtro: ${filterCat} · tocar para limpiar` : "Total del mes"}
           </div>
-          <div style={{ fontSize: 26, fontWeight: 800, fontFamily: "'DM Sans', sans-serif", letterSpacing: "-0.02em" }}>
+          <div style={{ fontSize: 26, fontWeight: 800, fontFamily: "var(--ag-font)", letterSpacing: "-0.02em" }}>
             ${formatInt(tM)}
           </div>
-          <div style={{ fontSize: 11, opacity: 0.85, marginTop: 2 }}>
+          <div style={{ fontSize: 13, opacity: 0.85, marginTop: 2 }}>
             {monthFilteredCount} gasto{monthFilteredCount !== 1 ? "s" : ""}
           </div>
         </button>
@@ -380,7 +380,7 @@ function Expenses({
                   }}
                   title="Filtrar por movimientos de anulación (originales + reversiones)"
                 >
-                  <div style={{ fontSize: 10, color: "var(--ag-c-orders)", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                  <div style={{ fontSize: 13, color: "var(--ag-c-orders)", fontWeight: 800, textTransform: 'none', letterSpacing: "0.04em" }}>
                     Anulados{on && " ✓"}
                   </div>
                   <div style={{ fontSize: 15, fontWeight: 800, color: "var(--ag-c-orders)" }}>
@@ -410,7 +410,7 @@ function Expenses({
                     textAlign: "left",
                   }}
                 >
-                  <div style={{ fontSize: 10, color: cc.fg, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em", opacity: active ? 1 : 0.95 }}>
+                  <div style={{ fontSize: 13, color: cc.fg, fontWeight: 800, textTransform: 'none', letterSpacing: "0.04em", opacity: active ? 1 : 0.95 }}>
                     {c}{active && " ✓"}
                   </div>
                   <div style={{ fontSize: 15, fontWeight: 800, color: cc.fg }}>
@@ -475,7 +475,7 @@ function Expenses({
         {/* Lista agrupada por fecha · marco rojo arriba en la card global */}
         {filteredSorted.length === 0 ? (
           <EmptyState
-            icon="💰"
+
             text={filterCat ? `Sin gastos en "${filterCat}"` : "Sin gastos registrados"}
           />
         ) : (
@@ -493,8 +493,8 @@ function Expenses({
                 {/* Separador de fecha · total del día en gris (mismo color que la fecha) */}
                 <div style={{
                   display: "flex", justifyContent: "space-between", alignItems: "center",
-                  padding: "0 4px 6px", fontSize: 11, fontWeight: 700,
-                  color: "var(--ag-ink-3)", textTransform: "uppercase", letterSpacing: "0.06em",
+                  padding: "0 4px 6px", fontSize: 13, fontWeight: 700,
+                  color: "var(--ag-ink-3)", textTransform: 'none', letterSpacing: "0.06em",
                 }}>
                   <span>{dayLabel}</span>
                   <span>−${formatInt(dayTotal)}</span>
@@ -531,15 +531,15 @@ function Expenses({
                         >
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <div style={{ fontWeight: 600, fontSize: 13, color: "var(--ag-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textDecoration: isVoided ? "line-through" : "none" }}>
-                              {isReversal && <span style={{ fontSize: 9.5, fontWeight: 800, color: "#fff", background: "var(--ag-c-sales)", padding: "1px 6px", borderRadius: 6, letterSpacing: "0.04em", marginRight: 6 }}>ANULACIÓN</span>}
-                              {isVoided && <span style={{ fontSize: 9.5, fontWeight: 800, color: "#fff", background: "var(--ag-c-orders)", padding: "1px 6px", borderRadius: 6, letterSpacing: "0.04em", marginRight: 6 }}>ANULADO</span>}
-                              {(isVoided || isReversal) && <span title="Código del asiento de anulación" style={{ fontSize: 9.5, fontWeight: 800, color: "var(--ag-ink-2)", background: "var(--ag-bg-soft)", padding: "1px 6px", borderRadius: 6, letterSpacing: "0.06em", marginRight: 6, fontFamily: "ui-monospace, monospace" }}>{voidCode(e)}</span>}
+                              {isReversal && <span style={{ fontSize: 13, fontWeight: 800, color: "#fff", background: "var(--ag-c-sales)", padding: "1px 6px", borderRadius: 6, letterSpacing: "0.04em", marginRight: 6 }}>ANULACIÓN</span>}
+                              {isVoided && <span style={{ fontSize: 13, fontWeight: 800, color: "#fff", background: "var(--ag-c-orders)", padding: "1px 6px", borderRadius: 6, letterSpacing: "0.04em", marginRight: 6 }}>ANULADO</span>}
+                              {(isVoided || isReversal) && <span title="Código del asiento de anulación" style={{ fontSize: 13, fontWeight: 800, color: "var(--ag-ink-2)", background: "var(--ag-bg-soft)", padding: "1px 6px", borderRadius: 6, letterSpacing: "0.06em", marginRight: 6, fontFamily: 'var(--ag-font)' }}>{voidCode(e)}</span>}
                               {displayDesc(e)}
                             </div>
-                            <div style={{ fontSize: 11, color: "var(--ag-ink-3)", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginTop: 2 }}>
+                            <div style={{ fontSize: 13, color: "var(--ag-ink-3)", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginTop: 2 }}>
                               {typeLabel && (
                                 <span style={{
-                                  fontSize: 9.5, fontWeight: 800, color: typeColor,
+                                  fontSize: 13, fontWeight: 800, color: typeColor,
                                   background: e.expense_type === "fixed" ? "rgba(245,158,11,0.12)" : "rgba(58,139,159,0.14)",
                                   padding: "1px 6px", borderRadius: 6, letterSpacing: "0.04em",
                                 }}>{typeLabel}</span>
@@ -548,7 +548,7 @@ function Expenses({
                               {e.payment_method && (
                                 <span>· {paymentIcon(e.payment_method)} {accountLabel(settings, e.payment_account_id) || paymentLabel(e.payment_method)}</span>
                               )}
-                              {e.receipt_url && <span title="Con comprobante">📎</span>}
+                              {e.receipt_url && <span>Con comprobante</span>}
                               {e.no_receipt && <span title="Sin recibo" style={{ color: "var(--ag-c-stock)", fontWeight: 700 }}>SIN REC.</span>}
                             </div>
                           </div>
@@ -564,13 +564,13 @@ function Expenses({
                             borderTop: "1px solid var(--ag-line)",
                             background: "var(--ag-bg-soft)",
                           }}>
-                            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, fontSize: 12 }}>
+                            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, fontSize: 13 }}>
                               <div>
-                                <div style={{ fontSize: 10, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: "uppercase", letterSpacing: "0.04em" }}>Categoría</div>
+                                <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: 'none', letterSpacing: "0.04em" }}>Categoría</div>
                                 <div style={{ color: cc.fg, fontWeight: 700, marginTop: 2 }}>{e.category || "—"}</div>
                               </div>
                               <div>
-                                <div style={{ fontSize: 10, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: "uppercase", letterSpacing: "0.04em" }}>Tipo</div>
+                                <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: 'none', letterSpacing: "0.04em" }}>Tipo</div>
                                 <div style={{ color: "var(--ag-ink)", marginTop: 2 }}>
                                   {e.expense_type === "fixed" ? "Fijo"
                                     : e.expense_type === "installment" ? `Cuota ${e.installment_current || "?"} de ${e.installment_total || "?"}`
@@ -579,13 +579,13 @@ function Expenses({
                               </div>
                               {e.supplier && (
                                 <div>
-                                  <div style={{ fontSize: 10, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: "uppercase", letterSpacing: "0.04em" }}>Proveedor</div>
+                                  <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: 'none', letterSpacing: "0.04em" }}>Proveedor</div>
                                   <div style={{ color: "var(--ag-ink)", marginTop: 2 }}>{e.supplier}</div>
                                 </div>
                               )}
                               {e.payment_method && (
                                 <div>
-                                  <div style={{ fontSize: 10, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: "uppercase", letterSpacing: "0.04em" }}>Medio de pago</div>
+                                  <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: 'none', letterSpacing: "0.04em" }}>Medio de pago</div>
                                   <div style={{ color: "var(--ag-ink)", marginTop: 2 }}>{paymentIcon(e.payment_method)} {accountLabel(settings, e.payment_account_id) || paymentLabel(e.payment_method)}</div>
                                 </div>
                               )}
@@ -594,7 +594,7 @@ function Expenses({
                             {/* Items (jsonb) — formato tabla con cantidad y unidad */}
                             {Array.isArray(e.items) && e.items.length > 0 && (
                               <div style={{ marginTop: 14 }}>
-                                <div style={{ fontSize: 10, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 6 }}>
+                                <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: 'none', letterSpacing: "0.04em", marginBottom: 6 }}>
                                   Items comprados ({e.items.length})
                                 </div>
                                 <div style={{ background: "var(--ag-bg-card)", borderRadius: 8, padding: 4 }}>
@@ -603,7 +603,7 @@ function Expenses({
                                       display: "flex", justifyContent: "space-between", alignItems: "center",
                                       padding: "6px 10px",
                                       borderTop: j === 0 ? "none" : "1px solid var(--ag-line)",
-                                      fontSize: 12,
+                                      fontSize: 13,
                                     }}>
                                       <span style={{ flex: 1, color: "var(--ag-ink)", fontWeight: 600 }}>{it.name}</span>
                                       <span style={{ color: "var(--ag-ink-2)", marginRight: 12 }}>
@@ -621,10 +621,10 @@ function Expenses({
                             {/* Items legacy (compras viejas guardadas como string en notes) */}
                             {(!e.items || e.items.length === 0) && e.notes && (
                               <div style={{ marginTop: 12 }}>
-                                <div style={{ fontSize: 10, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 4 }}>
+                                <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: 'none', letterSpacing: "0.04em", marginBottom: 4 }}>
                                   Detalle
                                 </div>
-                                <div style={{ fontSize: 12.5, color: "var(--ag-ink)", lineHeight: 1.4 }}>
+                                <div style={{ fontSize: 13, color: "var(--ag-ink)", lineHeight: 1.4 }}>
                                   {e.notes}
                                 </div>
                               </div>
@@ -632,7 +632,7 @@ function Expenses({
 
                             {/* Quién lo registró */}
                             {e.created_by && (
-                              <div style={{ marginTop: 12, paddingTop: 10, borderTop: "1px solid var(--ag-line)", fontSize: 11, color: "var(--ag-ink-3)" }}>
+                              <div style={{ marginTop: 12, paddingTop: 10, borderTop: "1px solid var(--ag-line)", fontSize: 13, color: "var(--ag-ink-3)" }}>
                                 Registrado por: <span style={{ color: "var(--ag-ink-2)", fontWeight: 600 }}>
                                   {user?.id === e.created_by ? (user.user_metadata?.full_name || user.email || "vos") : (e.created_by.slice(0, 8) + "...")}
                                 </span>
@@ -641,7 +641,7 @@ function Expenses({
 
                             {/* Comprobante */}
                             <div style={{ marginTop: 12 }}>
-                              <div style={{ fontSize: 10, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 6 }}>
+                              <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: 'none', letterSpacing: "0.04em", marginBottom: 6 }}>
                                 Comprobante
                               </div>
                               {e.receipt_url ? (
@@ -654,23 +654,23 @@ function Expenses({
                                   />
                                 </a>
                               ) : e.no_receipt ? (
-                                <span style={{ display: "inline-block", padding: "4px 10px", background: "var(--ag-c-stock-soft)", color: "var(--ag-c-stock)", borderRadius: 999, fontSize: 11, fontWeight: 700, border: "1px dashed var(--ag-c-stock)" }}>
+                                <span style={{ display: "inline-block", padding: "4px 10px", background: "var(--ag-c-stock-soft)", color: "var(--ag-c-stock)", borderRadius: 999, fontSize: 13, fontWeight: 700, border: "1px dashed var(--ag-c-stock)" }}>
                                   Sin recibo (compra en negro)
                                 </span>
                               ) : (
-                                <span style={{ fontSize: 11.5, color: "var(--ag-ink-3)", fontStyle: "italic" }}>
+                                <span style={{ fontSize: 13, color: "var(--ag-ink-3)", fontStyle: "italic" }}>
                                   No registrado
                                 </span>
                               )}
                             </div>
 
                             {isVoided && (
-                              <div style={{ marginTop: 12, padding: "10px 12px", background: "rgba(232,90,74,0.08)", border: "1px solid var(--ag-c-orders)", borderRadius: 10, fontSize: 11.5 }}>
+                              <div style={{ marginTop: 12, padding: "10px 12px", background: "rgba(232,90,74,0.08)", border: "1px solid var(--ag-c-orders)", borderRadius: 10, fontSize: 13 }}>
                                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 4 }}>
                                   <div style={{ fontWeight: 700, color: "var(--ag-c-orders)" }}>Gasto anulado · {voidCode(e)}</div>
                                   {linkedId(e) && (
                                     <button type="button" onClick={(ev) => { ev.stopPropagation(); jumpToLinked(e); }}
-                                      style={{ padding: "4px 10px", borderRadius: 999, border: "1px solid var(--ag-c-orders)", background: "transparent", color: "var(--ag-c-orders)", fontSize: 10.5, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
+                                      style={{ padding: "4px 10px", borderRadius: 999, border: "1px solid var(--ag-c-orders)", background: "transparent", color: "var(--ag-c-orders)", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
                                       Ver reversión ↗
                                     </button>
                                   )}
@@ -686,12 +686,12 @@ function Expenses({
                               </div>
                             )}
                             {isReversal && (
-                              <div style={{ marginTop: 12, padding: "10px 12px", background: "rgba(42,157,110,0.08)", border: "1px solid var(--ag-c-sales)", borderRadius: 10, fontSize: 11.5 }}>
+                              <div style={{ marginTop: 12, padding: "10px 12px", background: "rgba(42,157,110,0.08)", border: "1px solid var(--ag-c-sales)", borderRadius: 10, fontSize: 13 }}>
                                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 4 }}>
                                   <div style={{ fontWeight: 700, color: "var(--ag-c-sales)" }}>Reversión · {voidCode(e)}</div>
                                   {linkedId(e) && (
                                     <button type="button" onClick={(ev) => { ev.stopPropagation(); jumpToLinked(e); }}
-                                      style={{ padding: "4px 10px", borderRadius: 999, border: "1px solid var(--ag-c-sales)", background: "transparent", color: "var(--ag-c-sales)", fontSize: 10.5, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
+                                      style={{ padding: "4px 10px", borderRadius: 999, border: "1px solid var(--ag-c-sales)", background: "transparent", color: "var(--ag-c-sales)", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
                                       Ver original ↗
                                     </button>
                                   )}
@@ -711,10 +711,10 @@ function Expenses({
                                     padding: "8px 14px", borderRadius: 999,
                                     background: "transparent", color: "var(--ag-c-orders)",
                                     border: "1px solid var(--ag-c-orders)",
-                                    fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
+                                    fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
                                   }}
                                 >↺ Anular este gasto</button>
-                                <div style={{ fontSize: 10.5, color: "var(--ag-ink-3)", marginTop: 6 }}>
+                                <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 6 }}>
                                   Crea un movimiento de reversion. El original queda con marca de anulacion.
                                 </div>
                               </div>
@@ -737,10 +737,10 @@ function Expenses({
         <div onClick={closeVoid} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
           <div onClick={ev => ev.stopPropagation()} style={{ width: "100%", maxWidth: 420, background: "var(--ag-bg-card)", borderRadius: 16, padding: "20px 18px", boxShadow: "var(--ag-sh-lg)" }}>
             <div style={{ fontSize: 16, fontWeight: 800, color: "var(--ag-ink)", marginBottom: 4 }}>Anular gasto</div>
-            <div style={{ fontSize: 12.5, color: "var(--ag-ink-2)", marginBottom: 14, lineHeight: 1.4 }}>
+            <div style={{ fontSize: 13, color: "var(--ag-ink-2)", marginBottom: 14, lineHeight: 1.4 }}>
               Se va a crear un movimiento de reversion por <strong style={{ color: "var(--ag-c-sales)" }}>+${formatInt(Math.abs(Number(voidTarget.amount) || 0))}</strong> que cancela este gasto. El original no se borra: queda marcado como ANULADO con tu email y la fecha.
             </div>
-            <div style={{ padding: "10px 12px", background: "var(--ag-bg-soft)", borderRadius: 10, marginBottom: 14, fontSize: 12 }}>
+            <div style={{ padding: "10px 12px", background: "var(--ag-bg-soft)", borderRadius: 10, marginBottom: 14, fontSize: 13 }}>
               <div style={{ fontWeight: 700, color: "var(--ag-ink)" }}>{voidTarget.description || "(sin descripcion)"}</div>
               <div style={{ color: "var(--ag-ink-3)", marginTop: 2 }}>
                 {voidTarget.date} · {voidTarget.category || "Otros"} · −${formatInt(Number(voidTarget.amount) || 0)}
@@ -765,7 +765,7 @@ function Expenses({
               onConfirm={submitVoid}
             />
             <button type="button" className="ag-btn-ghost" onClick={closeVoid} disabled={voiding}
-              style={{ marginTop: 10, width: "100%", padding: "10px", fontSize: 12.5, color: "var(--ag-ink-3)" }}>
+              style={{ marginTop: 10, width: "100%", padding: "10px", fontSize: 13, color: "var(--ag-ink-3)" }}>
               Cancelar
             </button>
           </div>
@@ -908,7 +908,7 @@ function ExpensesExportModal({ expenses, settings, onClose, showToast }) {
                   border: on ? "2px solid var(--ag-c-terra)" : "1px solid var(--ag-line)",
                   background: on ? "rgba(245,158,11,0.08)" : "var(--ag-bg)",
                   color: on ? "var(--ag-c-terra)" : "var(--ag-ink-2)",
-                  fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
+                  fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
                 }}
               >{m.label}</button>
             );
@@ -971,7 +971,7 @@ function ExpensesExportModal({ expenses, settings, onClose, showToast }) {
                       border: on ? `2px solid ${cc.fg}` : "1px solid var(--ag-line)",
                       background: on ? cc.bg : "var(--ag-bg)",
                       color: on ? cc.fg : "var(--ag-ink-2)",
-                      fontFamily: "inherit", fontSize: 11.5, fontWeight: 700,
+                      fontFamily: "inherit", fontSize: 13, fontWeight: 700,
                       cursor: "pointer",
                     }}
                   >{on && "✓ "}{c}</button>
@@ -983,7 +983,7 @@ function ExpensesExportModal({ expenses, settings, onClose, showToast }) {
                 padding: "8px 12px", marginBottom: 12,
                 background: "var(--ag-c-stock-soft)",
                 color: "var(--ag-c-stock)",
-                borderRadius: 8, fontSize: 11.5, fontWeight: 600,
+                borderRadius: 8, fontSize: 13, fontWeight: 600,
               }}>
                 Seleccioná al menos una categoría
               </div>
@@ -995,9 +995,9 @@ function ExpensesExportModal({ expenses, settings, onClose, showToast }) {
         <label className="ag-field-lbl">Formato</label>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6, marginBottom: 14 }}>
           {[
-            { key: "xlsx", label: "Excel", icon: "📊" },
-            { key: "csv",  label: "CSV",   icon: "📄" },
-            { key: "pdf",  label: "PDF",   icon: "🖨" },
+            { key: "xlsx", label: "Excel" },
+            { key: "csv",  label: "CSV" },
+            { key: "pdf",  label: "PDF" },
           ].map(f => {
             const on = format === f.key;
             return (
@@ -1010,11 +1010,11 @@ function ExpensesExportModal({ expenses, settings, onClose, showToast }) {
                   border: on ? "2px solid var(--ag-c-terra)" : "1px solid var(--ag-line)",
                   background: on ? "rgba(245,158,11,0.08)" : "var(--ag-bg)",
                   color: on ? "var(--ag-c-terra)" : "var(--ag-ink-2)",
-                  fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
+                  fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
                   display: "flex", flexDirection: "column", alignItems: "center", gap: 2,
                 }}
               >
-                <span style={{ fontSize: 16 }}>{f.icon}</span>
+
                 {f.label}
               </button>
             );
@@ -1025,7 +1025,7 @@ function ExpensesExportModal({ expenses, settings, onClose, showToast }) {
         <div className="ag-card" style={{
           padding: "12px 14px", background: "var(--ag-bg-card)",
         }}>
-          <div style={{ fontSize: 11.5, color: "var(--ag-ink-3)", marginBottom: 2 }}>Se van a exportar</div>
+          <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginBottom: 2 }}>Se van a exportar</div>
           <div style={{ fontSize: 18, fontWeight: 800, color: "var(--ag-ink)" }}>
             {filtered.length} gastos · ${formatInt(total)}
           </div>
@@ -1037,7 +1037,7 @@ function ExpensesExportModal({ expenses, settings, onClose, showToast }) {
           style={{ marginTop: 18, width: "100%", padding: "14px", fontSize: 15, opacity: filtered.length > 0 ? 1 : 0.5 }}
           disabled={filtered.length === 0}
           onClick={doExport}
-        >⬇ Exportar {filtered.length} gastos</button>
+        >Exportar {filtered.length} gastos</button>
 
         {/* Volver al pie · evita scrollear arriba para cerrar */}
         <div style={{ display: "flex", justifyContent: "center", marginTop: 14 }}>
@@ -1113,7 +1113,7 @@ function ExpForm({
           style={{ marginBottom: 4 }}
         />
         {f.description && !descOk && (
-          <p style={{ fontSize: 11, color: "var(--ag-c-orders)", margin: "2px 0 8px 2px" }}>
+          <p style={{ fontSize: 13, color: "var(--ag-c-orders)", margin: "2px 0 8px 2px" }}>
             Mínimo 4 caracteres · ({f.description.trim().length}/4)
           </p>
         )}
@@ -1129,7 +1129,7 @@ function ExpForm({
               placeholder="0"
             />
             {f.amount !== 0 && !amtOk && (
-              <p style={{ fontSize: 11, color: "var(--ag-c-orders)", margin: "3px 0 0 2px" }}>Debe ser &gt; 0</p>
+              <p style={{ fontSize: 13, color: "var(--ag-c-orders)", margin: "3px 0 0 2px" }}>Debe ser &gt; 0</p>
             )}
           </div>
           <div>
@@ -1165,7 +1165,7 @@ function ExpForm({
                 </optgroup>
               ))}
             </select>
-            <p style={{ fontSize: 11, color: "var(--ag-ink-3)", margin: "4px 0 12px 2px" }}>
+            <p style={{ fontSize: 13, color: "var(--ag-ink-3)", margin: "4px 0 12px 2px" }}>
               Comida y packaging se registran en <strong>Compras</strong> (alimentan stock).
             </p>
           </>
@@ -1174,9 +1174,9 @@ function ExpForm({
         <label className="ag-field-lbl" style={{ marginTop: 14 }}>Tipo de gasto</label>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6 }}>
           {[
-            { key: "variable",    label: "Variable",     icon: "📦" },
-            { key: "fixed",       label: "Fijo",         icon: "🏠" },
-            { key: "installment", label: "Cuota",        icon: "🧩" },
+            { key: "variable",    label: "Variable" },
+            { key: "fixed",       label: "Fijo" },
+            { key: "installment", label: "Cuota" },
           ].map(t => {
             const on = f.expense_type === t.key;
             return (
@@ -1189,17 +1189,17 @@ function ExpForm({
                   border: on ? "2px solid var(--ag-c-terra)" : "1px solid var(--ag-line)",
                   background: on ? "rgba(245,158,11,0.08)" : "var(--ag-bg)",
                   color: on ? "var(--ag-c-terra)" : "var(--ag-ink-2)",
-                  fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
+                  fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
                   display: "flex", flexDirection: "column", alignItems: "center", gap: 2,
                 }}
               >
-                <span style={{ fontSize: 16 }}>{t.icon}</span>
+
                 {t.label}
               </button>
             );
           })}
         </div>
-        <p style={{ fontSize: 11, color: "var(--ag-ink-3)", margin: "4px 0 12px 2px" }}>
+        <p style={{ fontSize: 13, color: "var(--ag-ink-3)", margin: "4px 0 12px 2px" }}>
           Fijo = alquiler, sueldos, servicios. Variable = materia prima, packaging. Cuota = parte de pago a plazos.
         </p>
 
@@ -1228,7 +1228,7 @@ function ExpForm({
                 onChange={(n) => s("installment_total", n || 1)}
                 style={{ width: 80, textAlign: "center" }}
               />
-              <span style={{ fontSize: 11.5, color: "var(--ag-ink-3)", flex: 1 }}>
+              <span style={{ fontSize: 13, color: "var(--ag-ink-3)", flex: 1 }}>
                 Ej: cuota {f.installment_current} de {f.installment_total}
               </span>
             </div>
@@ -1257,7 +1257,7 @@ function ExpForm({
               {sp.name}{sp.category ? ` · ${sp.category}` : ""}
             </option>
           ))}
-          <option value="__new__">➕ Cargar nuevo proveedor…</option>
+          <option value="__new__">Cargar nuevo proveedor…</option>
         </select>
 
         <label className="ag-field-lbl" style={{ marginTop: 14 }}>Medio de pago</label>
@@ -1268,9 +1268,9 @@ function ExpForm({
           <div style={{
             background: "var(--ag-c-orders-soft)",
             color: "var(--ag-c-orders)",
-            fontSize: 12.5, padding: "8px 12px",
+            fontSize: 13, padding: "8px 12px",
             borderRadius: 10, marginTop: 14,
-          }}>⚠ {err}</div>
+          }}>{err}</div>
         )}
 
         <button
@@ -1477,7 +1477,7 @@ function Purchase({
     <div style={{ padding: "12px 16px 100px", position: "relative", zIndex: 2 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 0 14px" }}>
         <h1 style={{
-          fontFamily: "'DM Sans', sans-serif", fontWeight: 800, fontSize: 22, margin: 0,
+          fontFamily: "var(--ag-font)", fontWeight: 800, fontSize: 22, margin: 0,
           color: "var(--ag-ink)", letterSpacing: "-0.01em",
         }}>Registrar compra</h1>
       </div>
@@ -1504,12 +1504,12 @@ function Purchase({
                   {s.name}{s.category ? ` · ${s.category}` : ""}
                 </option>
               ))}
-              <option value="__new__">➕ Cargar nuevo proveedor…</option>
+              <option value="__new__">Cargar nuevo proveedor…</option>
             </select>
-            <div style={{ fontSize: 10.5, color: "var(--ag-ink-3)", marginTop: 3 }}>
+            <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 3 }}>
               {suppliers.length === 0
-                ? "Tu primer proveedor se crea acá mismo con ➕."
-                : `${suppliers.length} en catálogo · gestionar en menú ☰ → Proveedores`}
+                ? "Elegí «Cargar nuevo proveedor» para crear el primero."
+                : `${suppliers.length} en catálogo · gestionar en menú Proveedores`}
             </div>
           </div>
           <div>
@@ -1594,7 +1594,7 @@ function Purchase({
               </div>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 700, fontSize: 13, color: "var(--ag-c-stock)" }}>Sin recibo</div>
-                <div style={{ fontSize: 11, color: "var(--ag-ink-3)" }}>Tocá para cambiar</div>
+                <div style={{ fontSize: 13, color: "var(--ag-ink-3)" }}>Tocá para cambiar</div>
               </div>
             </div>
           )}
@@ -1652,14 +1652,14 @@ function Purchase({
 
         {/* Items header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--ag-ink-2)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink-2)", textTransform: 'none', letterSpacing: "0.06em" }}>
             Items ({items.length})
           </div>
           <div style={{ display: "flex", gap: 6 }}>
-            <button type="button" className="ag-btn-ghost" onClick={() => setSn(true)} style={{ padding: "6px 10px", fontSize: 12 }}>
+            <button type="button" className="ag-btn-ghost" onClick={() => setSn(true)} style={{ padding: "6px 10px", fontSize: 13 }}>
               + Crear
             </button>
-            <button type="button" className="ag-btn-primary" onClick={add} style={{ padding: "6px 12px", fontSize: 12 }}>
+            <button type="button" className="ag-btn-primary" onClick={add} style={{ padding: "6px 12px", fontSize: 13 }}>
               + Item
             </button>
           </div>
@@ -1672,7 +1672,7 @@ function Purchase({
             border: "2px solid var(--ag-c-prep)",
             background: "var(--ag-bg-card)",
           }}>
-            <div style={{ fontSize: 11, fontWeight: 800, color: "var(--ag-c-prep)", marginBottom: 10, letterSpacing: "0.06em", textTransform: "uppercase" }}>
+            <div style={{ fontSize: 13, fontWeight: 800, color: "var(--ag-c-prep)", marginBottom: 10, letterSpacing: "0.06em", textTransform: 'none' }}>
               Crear insumo
             </div>
             <label className="ag-field-lbl">Nombre</label>
@@ -1722,7 +1722,7 @@ function Purchase({
             <div key={i} className="ag-card" style={{ padding: 12, marginBottom: 8 }}>
               {/* Header del item: nº + botón quitar a la derecha */}
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--ag-ink-3)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ag-ink-3)', textTransform: 'none', letterSpacing: '0.06em' }}>
                   Item {i + 1}
                 </span>
                 <button
@@ -1772,7 +1772,7 @@ function Purchase({
                 </div>
               </div>
               {ig && (
-                <div style={{ fontSize: 10.5, color: "var(--ag-ink-3)", marginTop: 6 }}>
+                <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 6 }}>
                   Stock actual: {ig.stock || 0} {ig.unit} · pasará a {(ig.stock || 0) + (it.qty || 0)} {ig.unit}
                 </div>
               )}
@@ -1781,7 +1781,7 @@ function Purchase({
         })}
 
         {items.length === 0 && !sn && (
-          <EmptyState icon="📦" text='Tocá "+ Item" para empezar' />
+          <EmptyState text='Tocá "+ Item" para empezar' />
         )}
 
         {/* Total */}
@@ -1793,8 +1793,8 @@ function Purchase({
               background: "var(--ag-c-terra)", color: "#fff",
             }}
           >
-            <div style={{ fontSize: 11, fontWeight: 700, opacity: 0.85, letterSpacing: "0.08em" }}>TOTAL</div>
-            <div style={{ fontSize: 28, fontWeight: 800, fontFamily: "'DM Sans', sans-serif", letterSpacing: "-0.02em" }}>
+            <div style={{ fontSize: 13, fontWeight: 700, opacity: 0.85, letterSpacing: "0.08em" }}>TOTAL</div>
+            <div style={{ fontSize: 28, fontWeight: 800, fontFamily: "var(--ag-font)", letterSpacing: "-0.02em" }}>
               ${formatInt(tot)}
             </div>
           </div>
@@ -1909,16 +1909,16 @@ function SalesView({ sales, setSales, orders, recipes, overlay, setOverlay, show
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 14 }}>
         <div>
-          <h1 style={{ fontFamily: "'DM Sans', sans-serif", fontWeight: 800, fontSize: 22, margin: 0, color: "var(--ag-ink)", letterSpacing: "-0.01em" }}>
+          <h1 style={{ fontFamily: "var(--ag-font)", fontWeight: 800, fontSize: 22, margin: 0, color: "var(--ag-ink)", letterSpacing: "-0.01em" }}>
             Ventas
           </h1>
-          <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "var(--ag-ink-3)" }}>
+          <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--ag-ink-3)" }}>
             Historial de ventas e ingresos
           </p>
         </div>
         <div style={{ textAlign: "right" }}>
           <div style={{ fontSize: 18, fontWeight: 800, color: "var(--ag-c-sales)" }}>${formatInt(tM)}</div>
-          <div style={{ fontSize: 10.5, color: "var(--ag-ink-3)" }}>{countM} este mes</div>
+          <div style={{ fontSize: 13, color: "var(--ag-ink-3)" }}>{countM} este mes</div>
         </div>
       </div>
 
@@ -1950,13 +1950,13 @@ function SalesView({ sales, setSales, orders, recipes, overlay, setOverlay, show
 
       {/* Lista agrupada por día */}
       {sortedDates.length === 0 ? (
-        <EmptyState icon="🛒" text={search ? "Sin resultados" : "Sin ventas registradas"} />
+        <EmptyState text={search ? "Sin resultados" : "Sin ventas registradas"} />
       ) : sortedDates.map(d => {
         const daySales = grouped[d];
         const dayTotal = daySales.reduce((a, s) => a + s.total, 0);
         return (
           <div key={d} style={{ marginBottom: 14 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", padding: "0 4px 8px", fontSize: 11.5, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", padding: "0 4px 8px", fontSize: 13, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: 'none', letterSpacing: "0.06em" }}>
               <span>{new Date(d + "T12:00:00").toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short" })}</span>
               <span>{daySales.length} ventas · ${formatInt(dayTotal)}</span>
             </div>
@@ -1976,21 +1976,21 @@ function SalesView({ sales, setSales, orders, recipes, overlay, setOverlay, show
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                           <span style={{ fontWeight: 700, fontSize: 13.5, color: "var(--ag-ink)" }}>{s.customer}</span>
-                          <span style={{ fontSize: 9.5, fontWeight: 800, color: "var(--ag-ink-3)", background: "var(--ag-bg-soft)", padding: "1px 6px", borderRadius: 6, letterSpacing: "0.04em" }}>{s.code}</span>
+                          <span style={{ fontSize: 13, fontWeight: 800, color: "var(--ag-ink-3)", background: "var(--ag-bg-soft)", padding: "1px 6px", borderRadius: 6, letterSpacing: "0.04em" }}>{s.code}</span>
                         </div>
-                        <div style={{ fontSize: 11, color: "var(--ag-ink-3)", marginTop: 2 }}>
+                        <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 2 }}>
                           {s.itemCount} {s.itemCount === 1 ? "item" : "items"}{s.payment !== "—" ? ` · ${s.payment}` : ""}
                         </div>
                       </div>
                       <div style={{ textAlign: "right", flexShrink: 0 }}>
                         <div style={{ fontWeight: 800, fontSize: 15, color: "var(--ag-c-sales)" }}>${formatInt(s.total)}</div>
-                        <div style={{ fontSize: 10, color: "var(--ag-ink-3)" }}>{isExp ? "▲" : "▼"}</div>
+                        <div style={{ fontSize: 13, color: "var(--ag-ink-3)" }}>{isExp ? "▲" : "▼"}</div>
                       </div>
                     </div>
                     {isExp && (
                       <div style={{ borderTop: "1px solid var(--ag-line)", padding: "10px 0 2px", marginTop: 8 }}>
                         {s.items.map((it, j) => (
-                          <div key={j} style={{ display: "flex", justifyContent: "space-between", padding: "4px 0", fontSize: 12.5, color: "var(--ag-ink-2)" }}>
+                          <div key={j} style={{ display: "flex", justifyContent: "space-between", padding: "4px 0", fontSize: 13, color: "var(--ag-ink-2)" }}>
                             <span>{it.name} × {it.qty}</span>
                             <span style={{ fontWeight: 700 }}>${formatInt(it.qty * it.price)}</span>
                           </div>
@@ -1998,13 +1998,13 @@ function SalesView({ sales, setSales, orders, recipes, overlay, setOverlay, show
                         <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0 0", borderTop: "1px solid var(--ag-line)", marginTop: 6, fontWeight: 800, fontSize: 13 }}>
                           <span>Total</span><span>${formatInt(s.total)}</span>
                         </div>
-                        {s.phone && <div style={{ fontSize: 11, color: "var(--ag-ink-3)", marginTop: 6 }}>📞 {s.phone}</div>}
+                        {s.phone && <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 6 }}>{s.phone}</div>}
                         <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-                          <button type="button" className="ag-btn-ghost" style={{ flex: 1, fontSize: 12 }} onClick={e => { e.stopPropagation(); showToast("Impresión de recibo próximamente"); }}>
-                            🖨 Recibo
+                          <button type="button" className="ag-btn-ghost" style={{ flex: 1, fontSize: 13 }} onClick={e => { e.stopPropagation(); showToast("Impresión de recibo próximamente"); }}>
+                            Recibo
                           </button>
-                          <button type="button" className="ag-btn-ghost" style={{ flex: 1, fontSize: 12 }} onClick={e => { e.stopPropagation(); showToast("Impresión de factura próximamente"); }}>
-                            🧾 Factura
+                          <button type="button" className="ag-btn-ghost" style={{ flex: 1, fontSize: 13 }} onClick={e => { e.stopPropagation(); showToast("Impresión de factura próximamente"); }}>
+                            Factura
                           </button>
                         </div>
                       </div>
@@ -2096,8 +2096,8 @@ function SaleForm({ recipes, onClose, onSave }) {
               textAlign: "center", padding: "14px 12px",
             }}
           >
-            <div style={{ fontSize: 11, fontWeight: 700, opacity: 0.85, letterSpacing: "0.08em" }}>TOTAL</div>
-            <div style={{ fontSize: 28, fontWeight: 800, fontFamily: "'DM Sans', sans-serif", letterSpacing: "-0.02em" }}>
+            <div style={{ fontSize: 13, fontWeight: 700, opacity: 0.85, letterSpacing: "0.08em" }}>TOTAL</div>
+            <div style={{ fontSize: 28, fontWeight: 800, fontFamily: "var(--ag-font)", letterSpacing: "-0.02em" }}>
               ${formatInt(q * p)}
             </div>
           </div>
