@@ -42,14 +42,14 @@ import {
 } from '../../../modules/documentacionPorPais';
 
 const C = {
-  bg: '#0f0f10', card: '#1a1a1c', line: '#2a2a2e',
-  tx: '#f5f5f4', t2: '#a1a1aa', t3: '#71717a', ac: '#e8b947',
-  ok: '#4ade80', warn: '#fbbf24', bad: '#f87171',
+  bg: 'var(--dico-fondo)', card: 'var(--dico-placa)', line: 'var(--dico-linea)',
+  tx: 'var(--dico-texto)', t2: 'var(--dico-suave)', t3: 'var(--dico-suave)', ac: 'var(--dico-oro-texto)',
+  ok: 'var(--dico-estado-listo)', warn: 'var(--dico-estado-mirar)', bad: 'var(--dico-estado-frenado)',
 };
 
 const input = {
   width: '100%', padding: '9px 11px', borderRadius: 8, fontSize: 14,
-  background: '#111113', border: `1px solid ${C.line}`, color: C.tx,
+  background: 'var(--dico-fondo)', border: `1px solid ${C.line}`, color: C.tx,
   font: 'inherit', boxSizing: 'border-box',
 };
 
@@ -65,12 +65,12 @@ function Campo({ etiqueta, ayuda, obligatorio, error, children }) {
     <label style={{
       display: 'grid', gap: 5, alignContent: 'end', gridTemplateRows: 'auto auto auto',
     }}>
-      <span style={{ fontSize: 12.5, color: C.t2 }}>
+      <span style={{ fontSize: 13, color: C.t2 }}>
         {etiqueta}
         {obligatorio && <span style={{ color: C.ac }}> *</span>}
       </span>
       {children}
-      <span style={{ fontSize: 11.5, color: error ? C.bad : C.t3, lineHeight: 1.4, minHeight: 1 }}>
+      <span style={{ fontSize: 13, color: error ? C.bad : C.t3, lineHeight: 1.4, minHeight: 1 }}>
         {error || ayuda || ''}
       </span>
     </label>
@@ -86,7 +86,7 @@ function Seccion({ titulo, descripcion, children }) {
       <div>
         <h2 style={{ fontSize: 14, margin: 0, letterSpacing: '-0.01em' }}>{titulo}</h2>
         {descripcion && (
-          <p style={{ fontSize: 12, color: C.t3, margin: '4px 0 0', lineHeight: 1.45 }}>
+          <p style={{ fontSize: 13, color: C.t3, margin: '4px 0 0', lineHeight: 1.45 }}>
             {descripcion}
           </p>
         )}
@@ -134,18 +134,18 @@ function Burbuja({ path, onSubir }) {
         width: 76, height: 76, borderRadius: '50%', overflow: 'hidden',
         border: `1px solid ${vista ? C.line : 'transparent'}`,
         outline: vista ? 'none' : `1px dashed ${C.line}`,
-        background: '#111113', display: 'flex',
+        background: 'var(--dico-fondo)', display: 'flex',
         alignItems: 'center', justifyContent: 'center',
       }}>
         {vista
           ? <img src={vista} alt="Foto de perfil" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           : <span style={{ fontSize: 22, color: C.t3 }}>+</span>}
       </span>
-      <span style={{ fontSize: 11.5, color: C.t3, textAlign: 'center' }}>
+      <span style={{ fontSize: 13, color: C.t3, textAlign: 'center' }}>
         {subiendo ? 'Subiendo…' : vista ? 'Cambiar foto' : 'Foto (opcional)'}
       </span>
       {error && (
-        <span style={{ fontSize: 11, color: C.bad, maxWidth: 130, textAlign: 'center' }}>
+        <span style={{ fontSize: 13, color: C.bad, maxWidth: 130, textAlign: 'center' }}>
           {error}
         </span>
       )}
@@ -194,7 +194,7 @@ function Documento({ etiqueta, path, obligatorio, onSubir }) {
 
   return (
     <div style={{ display: 'grid', gap: 6, alignContent: 'start' }}>
-      <span style={{ fontSize: 12.5, color: C.t2 }}>
+      <span style={{ fontSize: 13, color: C.t2 }}>
         {etiqueta}{obligatorio && <span style={{ color: C.ac }}> *</span>}
       </span>
 
@@ -205,13 +205,13 @@ function Documento({ etiqueta, path, obligatorio, onSubir }) {
         {vista
           ? <img src={vista} alt={etiqueta} style={{ maxWidth: '100%', maxHeight: 130, borderRadius: 6 }} />
           : (
-            <span style={{ fontSize: 12, color: path ? C.ok : C.t3, padding: '14px 0' }}>
+            <span style={{ fontSize: 13, color: path ? C.ok : C.t3, padding: '14px 0' }}>
               {path ? 'Cargado' : 'Sin cargar'}
             </span>
           )}
 
         <label style={{
-          fontSize: 12, color: C.t2, cursor: subiendo ? 'wait' : 'pointer',
+          fontSize: 13, color: C.t2, cursor: subiendo ? 'wait' : 'pointer',
           border: `1px solid ${C.line}`, borderRadius: 7, padding: '5px 11px',
         }}>
           {subiendo ? 'Subiendo…' : path ? 'Tomar otra foto' : 'Tomar foto'}
@@ -238,7 +238,7 @@ function Documento({ etiqueta, path, obligatorio, onSubir }) {
         </label>
       </div>
 
-      {error && <span style={{ fontSize: 11.5, color: C.bad, lineHeight: 1.4 }}>{error}</span>}
+      {error && <span style={{ fontSize: 13, color: C.bad, lineHeight: 1.4 }}>{error}</span>}
     </div>
   );
 }
@@ -283,7 +283,7 @@ export default function LegajoDeStaff({
   return (
     <main style={{
       minHeight: '100vh', background: C.bg, color: C.tx,
-      fontFamily: "'DM Sans', system-ui, sans-serif", padding: '24px 16px 60px',
+      fontFamily: "inherit", padding: '24px 16px 60px',
     }}>
       <div style={{ maxWidth: 820, margin: '0 auto', display: 'grid', gap: 14 }}>
         <header style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
@@ -310,8 +310,8 @@ export default function LegajoDeStaff({
 
         {!completo && (
           <div style={{
-            fontSize: 12.5, padding: '10px 12px', borderRadius: 8, lineHeight: 1.5,
-            background: 'rgba(251,191,36,0.10)', color: C.warn,
+            fontSize: 13, padding: '10px 12px', borderRadius: 8, lineHeight: 1.5,
+            background: 'color-mix(in srgb, var(--dico-estado-mirar) 10%, transparent)', color: C.warn,
           }}>
             {faltan.length > 0
               ? <>Pendiente de completar: {faltan.join(', ')}.</>
@@ -322,7 +322,7 @@ export default function LegajoDeStaff({
         {aviso && (
           <div style={{
             fontSize: 13, padding: '9px 12px', borderRadius: 8,
-            background: 'rgba(232,185,71,0.10)', color: C.ac,
+            background: 'color-mix(in srgb, var(--dico-accion) 10%, transparent)', color: C.ac,
           }}>
             {aviso}
           </div>
@@ -475,7 +475,7 @@ export default function LegajoDeStaff({
           </Campo>
 
           <label style={{
-            display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5,
+            display: 'flex', alignItems: 'center', gap: 8, fontSize: 13,
             color: C.t2, alignSelf: 'center',
           }}>
             <input
@@ -512,7 +512,7 @@ export default function LegajoDeStaff({
               fontSize: 14, fontWeight: 700,
               cursor: guardando ? 'wait' : completo ? 'pointer' : 'not-allowed',
               opacity: completo ? 1 : 0.45,
-              background: C.ac, color: '#111',
+              background: 'var(--dico-accion)', color: 'var(--dico-sobre-accion)',
             }}
           >
             {guardando ? 'Enviando…' : 'Finalizar incorporación'}
@@ -524,7 +524,7 @@ export default function LegajoDeStaff({
               style={{
                 marginLeft: 'auto', border: `1px solid ${C.line}`, background: 'transparent',
                 color: C.t3, borderRadius: 8, padding: '8px 14px',
-                font: 'inherit', fontSize: 12.5, cursor: 'pointer',
+                font: 'inherit', fontSize: 13, cursor: 'pointer',
               }}
             >
               Cerrar sesión

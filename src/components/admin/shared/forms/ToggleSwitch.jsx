@@ -39,7 +39,7 @@ function ToggleSwitch({ checked = false, onChange, label, hint }) {
         {label && (
           <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ag-ink)' }}>{label}</div>
         )}
-        <div style={{ fontSize: 11.5, color: 'var(--ag-ink-3)', marginTop: 2, lineHeight: 1.35 }}>{hint}</div>
+        <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginTop: 2, lineHeight: 1.35 }}>{hint}</div>
       </div>
       {control}
     </div>

@@ -37,10 +37,10 @@ export default function Legales({ ruta }) {
   }, [documento]);
 
   return (
-    <div className="pl-root lg-pagina">
+    <div className="pl-root dico-light lg-pagina">
       <header className="pl-cabecera lg-cabecera">
         <a className="pl-marca" href="/">
-          <img src="/brand/dico/logo/dico-claro.png" alt="Dico" width="1368" height="452" />
+          <img src="/brand/dico/logo/dico-principal-claro.svg" alt="Dico" width="2613" height="758" />
         </a>
         <a className="pl-enlace pl-cabecera-link" href="/#precios">Planes</a>
       </header>

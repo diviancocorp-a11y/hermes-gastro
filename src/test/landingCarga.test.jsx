@@ -112,13 +112,13 @@ describe('imagenes del primer pantallazo', () => {
     expect(html).not.toContain('loading="lazy"');
   });
 
-  it('cabecera, navegacion y cortina usan el logo liviano; el PNG original sigue para los demas', () => {
-    expect(readFileSync('src/pages/PlatformLanding.jsx', 'utf8')).toContain('/brand/dico/logo/dico-oscuro-400.webp');
-    expect(readFileSync('src/components/landing/NavegacionLanding.jsx', 'utf8')).toContain('/brand/dico/logo/dico-oscuro-400.webp');
+  it('cabecera y navegacion usan el logo principal y la cortina conserva la imagen de carga', () => {
+    expect(readFileSync('src/pages/PlatformLanding.jsx', 'utf8')).toContain('/brand/dico/logo/dico-principal-oscuro.svg');
+    expect(readFileSync('src/components/landing/NavegacionLanding.jsx', 'utf8')).toContain('/brand/dico/logo/dico-principal-oscuro.svg');
     const cortina = readFileSync('index.html', 'utf8').match(/<div id="dico-entrada"[\s\S]*?<\/div>\s*<\/div>/)[0];
     expect(cortina).not.toContain('dico-oscuro.png');
     expect(cortina.match(/dico-oscuro\.webp/g)).toHaveLength(2);
-    for (const archivo of ['dico-oscuro.png', 'dico-oscuro.webp', 'dico-oscuro-400.webp']) {
+    for (const archivo of ['dico-principal-oscuro.svg', 'dico-principal-claro.svg', 'dico-oscuro.png', 'dico-oscuro.webp', 'dico-oscuro-400.webp']) {
       expect(existsSync(`public/brand/dico/logo/${archivo}`)).toBe(true);
     }
   });

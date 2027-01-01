@@ -47,7 +47,7 @@ export default function RecipeEditor({ lineas, ingredientes, precio, settings, o
   if (!ingredientes.length) {
     return (
       <div style={{
-        padding: '12px 14px', borderRadius: 10, fontSize: 12,
+        padding: '12px 14px', borderRadius: 10, fontSize: 13,
         background: 'var(--ag-bg-soft)', color: 'var(--ag-ink-3)',
       }}>
         Todavía no cargaste insumos. Cargalos en <strong>Stock</strong> y después volvé
@@ -111,14 +111,14 @@ export default function RecipeEditor({ lineas, ingredientes, precio, settings, o
       {lineas.length > 0 && (
         <div style={{
           marginTop: 14, padding: '10px 12px', borderRadius: 10,
-          background: 'var(--ag-bg-soft)', fontSize: 12, color: 'var(--ag-ink-2)',
+          background: 'var(--ag-bg-soft)', fontSize: 13, color: 'var(--ag-ink-2)',
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
             <span>Costo de insumos</span>
             <span>{money(costo)}</span>
           </div>
           {factor > 1 && (
-            <div style={{ fontSize: 11, color: 'var(--ag-ink-3)', marginBottom: 6 }}>
+            <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginBottom: 6 }}>
               Incluye el colchón de merma y gastos ({Math.round((factor - 1) * 100)}%) que
               cargaste en configuración.
             </div>
@@ -134,7 +134,7 @@ export default function RecipeEditor({ lineas, ingredientes, precio, settings, o
               <span>{money(ganancia)}{pct != null ? ` · ${pct.toFixed(0)}%` : ''}</span>
             </div>
           ) : (
-            <div style={{ fontSize: 11, color: 'var(--ag-ink-3)', paddingTop: 6, borderTop: '1px solid var(--ag-line)' }}>
+            <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', paddingTop: 6, borderTop: '1px solid var(--ag-line)' }}>
               Poné un precio arriba para ver la ganancia.
             </div>
           )}

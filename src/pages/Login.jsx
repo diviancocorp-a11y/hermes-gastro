@@ -2,7 +2,7 @@
 // Entrada unica a la plataforma (divianco.app/entrar).
 //
 // ES LA MISMA PUERTA QUE EL LOGIN DEL ADMIN (`LoginShell`,
-// particulas Volt, placa de Dico, caja translucida, boton oro) pero general
+// particulas Volt, placa de Dico, placa oscura, boton oro) pero general
 // para todos los negocios: la marca es Dico y no se consulta ninguna marca de
 // tenant, porque aca todavia no se sabe a cual negocio va la persona.
 //
@@ -26,9 +26,8 @@ import {
 // Los tokens del sistema (dico-tokens.css, cargado desde index.css): no se
 // escriben las familias a mano.
 const FUENTE = 'var(--ds-font-ui)';
-const MONO = 'var(--ds-font-technical)';
 
-const estiloEtiqueta = { display: 'block', textAlign: 'left', fontSize: 12, color: 'rgba(255,255,255,0.7)' };
+const estiloEtiqueta = { display: 'block', textAlign: 'left', fontSize: 13, color: 'var(--dico-suave)' };
 const estiloCampo = { ...estiloInput, minHeight: 44, width: '100%', boxSizing: 'border-box', marginTop: 6 };
 
 // El aro va por dentro (outline con offset negativo): una sombra hacia afuera se
@@ -176,7 +175,7 @@ export default function Login() {
   );
 
   const botonOro = (texto) => (
-    <button type="submit" disabled={enviando} style={estiloBotonOro(enviando, true)}>
+    <button type="submit" disabled={enviando} style={estiloBotonOro(enviando)}>
       {enviando ? 'Un momento…' : texto}
     </button>
   );
@@ -187,13 +186,13 @@ export default function Login() {
       titulo="Dico"
       subtitulo={subtitulo}
       fontFamily={FUENTE}
-      colorPie="rgba(255,255,255,0.55)"
+      colorPie="var(--dico-suave)"
     >
       {(stage) => {
         if (vista === 'entrando') {
           return (
             <div style={{ ...estiloCaja(stage), alignItems: 'center', textAlign: 'center' }}>
-              <p role="status" style={{ margin: 0, fontSize: 14, color: '#fff' }}>
+              <p role="status" style={{ margin: 0, fontSize: 14, color: 'var(--dico-texto)' }}>
                 Entrando a <strong>{entrandoA}</strong>…
               </p>
             </div>
@@ -221,12 +220,12 @@ export default function Login() {
                       style={{
                         width: '100%', minHeight: 56, padding: '10px 16px', borderRadius: 12, textAlign: 'left',
                         border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.04)',
-                        color: '#fff', cursor: 'pointer', fontFamily: 'inherit', outline: 'none',
+                        color: 'var(--dico-texto)', cursor: 'pointer', fontFamily: 'inherit', outline: 'none',
                         display: 'flex', flexDirection: 'column', gap: 2,
                       }}
                     >
                       <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.01em' }}>{n.name || n.slug}</span>
-                      <span style={{ fontFamily: MONO, fontSize: 11.5, color: 'rgba(255,255,255,0.6)' }}>
+                      <span style={{ fontSize: 13, color: 'var(--dico-suave)' }}>
                         {n.slug}.divianco.app
                       </span>
                     </button>
@@ -240,19 +239,19 @@ export default function Login() {
                       style={{
                         width: '100%', minHeight: 56, padding: '10px 16px', borderRadius: 12, textAlign: 'left',
                         border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.04)',
-                        color: '#fff', cursor: 'pointer', fontFamily: 'inherit', outline: 'none',
+                        color: 'var(--dico-texto)', cursor: 'pointer', fontFamily: 'inherit', outline: 'none',
                         display: 'flex', flexDirection: 'column', gap: 2,
                       }}
                     >
                       <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.01em' }}>Consola de Divianco</span>
-                      <span style={{ fontFamily: MONO, fontSize: 11.5, color: 'rgba(255,255,255,0.6)' }}>
+                      <span style={{ fontSize: 13, color: 'var(--dico-suave)' }}>
                         Equipo Divianco
                       </span>
                     </button>
                   </li>
                 )}
               </ul>
-              <button type="button" onClick={otraCuenta} style={estiloEnlace(true)}>
+              <button type="button" onClick={otraCuenta} style={estiloEnlace()}>
                 Entrar con otra cuenta
               </button>
             </div>
@@ -281,7 +280,7 @@ export default function Login() {
               </label>
               {mensajes}
               {botonOro('Guardar y entrar')}
-              <button type="button" onClick={volverAEntrar} style={estiloEnlace(true)}>Volver a entrar</button>
+              <button type="button" onClick={volverAEntrar} style={estiloEnlace()}>Volver a entrar</button>
             </form>
           );
         }
@@ -310,7 +309,7 @@ export default function Login() {
               )}
 
               {modoReset && (
-                <p style={{ margin: '2px 4px 0', fontSize: 12, lineHeight: 1.5, color: 'rgba(255,255,255,0.7)', textAlign: 'left' }}>
+                <p style={{ margin: '2px 4px 0', fontSize: 13, lineHeight: 1.5, color: 'var(--dico-suave)', textAlign: 'left' }}>
                   Te mandamos un link para elegir una contraseña nueva.
                 </p>
               )}
@@ -321,15 +320,15 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => { setModoReset(!modoReset); setError(null); setAviso(null); }}
-                style={estiloEnlace(true)}
+                style={estiloEnlace()}
               >
                 {modoReset ? 'Volver a entrar' : 'Olvidé mi contraseña'}
               </button>
             </form>
 
-            <p style={{ margin: '20px 0 0', fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>
+            <p style={{ margin: '20px 0 0', fontSize: 13, color: 'var(--dico-suave)' }}>
               ¿Todavía no tenés negocio?{' '}
-              <a href="/registro" style={{ color: GOLD, display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 4px' }}>Creá el tuyo</a>
+              <a href="/registro" style={{ color: 'var(--dico-enlace)', display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 4px' }}>Creá el tuyo</a>
             </p>
           </>
         );

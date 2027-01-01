@@ -11,6 +11,7 @@ describe('theme service', () => {
 
   it('applyTheme sin argumento aplica el default en :root', () => {
     applyTheme();
+    expect(document.getElementById('theme-font-link')).toBeNull();
     const s = document.documentElement.style;
     expect(s.getPropertyValue('--bg')).toBe(DEFAULT_THEME.color_bg);
     expect(s.getPropertyValue('--ac')).toBe(DEFAULT_THEME.color_accent);
@@ -18,7 +19,7 @@ describe('theme service', () => {
   });
 
   it('clearAppliedTheme releases root variables and font link', () => {
-    applyTheme(DEFAULT_THEME);
+    applyTheme({ ...DEFAULT_THEME, font_url: 'https://example.org/tenant.css' });
     expect(document.documentElement.style.getPropertyValue('--bg')).toBeTruthy();
     expect(document.getElementById('theme-font-link')).not.toBeNull();
 

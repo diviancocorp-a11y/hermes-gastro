@@ -42,6 +42,7 @@ const CSS_BASE = [
   // Las escalas del nucleo (--ds-radius-*, --ds-type-*, alto de control). En
   // la app llegan globales por index.css; sin esta linea una pantalla que las
   // use sale sin radios ni tamanos y parece rota.
+  'src/styles/biblia.css',
   'src/styles/dico-tokens.css',
   'src/styles/machine-soul.css',
   'src/styles/admin-tokens.css',

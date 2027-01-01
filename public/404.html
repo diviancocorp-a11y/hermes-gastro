@@ -13,18 +13,45 @@
 -->
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;background:#fff;color:#000}
-body{font-family:Georgia,"Times New Roman",serif}
-main{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:24px 16px;text-align:center}
-.box{width:100%;max-width:760px}
+/* La 404 se sirve sin el bundle. Valores de src/styles/biblia.css. */
+:root {
+  --dico-espacio-6: 24px;
+  --dico-espacio-4: 16px;
+  --dico-placa: #FFFFFF;
+  --dico-texto: #08090B;
+  --dico-letra-texto-celular: 400 16px/1.5 "Overused Grotesk", system-ui, sans-serif;
+  --dico-letra-portada-celular: 400 44px/1.02 Butler, Georgia, serif;
+  --dico-letra-subtitulo-celular: 600 20px/1.2 "Overused Grotesk", system-ui, sans-serif;
+  --dico-suave: #6B5D4F;
+  --dico-toque: 44px;
+  --dico-espacio-3: 12px;
+  --dico-radio-2: 6px;
+  --dico-accion: #E0AC3C;
+  --dico-sobre-accion: #08090B;
+  --dico-letra-boton-celular: 600 16px/1.3 "Overused Grotesk", system-ui, sans-serif;
+  --dico-enlace: #2D53F0;
+  --dico-espacio-8: 32px;
+  --dico-letra-texto-escritorio: 400 17px/1.5 "Overused Grotesk", system-ui, sans-serif;
+  --dico-letra-portada-escritorio: 400 84px/1.02 Butler, Georgia, serif;
+  --dico-letra-subtitulo-escritorio: 600 24px/1.2 "Overused Grotesk", system-ui, sans-serif;
+  --dico-letra-boton-escritorio: 600 17px/1.3 "Overused Grotesk", system-ui, sans-serif;
+}
+@font-face{font-family:Butler;src:url("/fonts/dico/butler/Butler-Free-Rmn.woff2") format("woff2");font-weight:400;font-display:swap}
+html,body{margin:0;background:var(--dico-placa);color:var(--dico-texto)}
+main{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:var(--dico-espacio-6) var(--dico-espacio-4);box-sizing:border-box;text-align:center;background:var(--dico-placa);color:var(--dico-texto);font:var(--dico-letra-texto-celular)}
+.box{position:relative;width:100%;max-width:760px}
 .gif{height:250px;background:url("https://cdn.21st.dev/assets/mirror/35/354f63f88b57aceea4536df0c0cff0c3592aa46fe887ff910751fefc12f3e76c.gif") center/contain no-repeat}
-h1{margin:0;padding-top:24px;font-size:60px;font-weight:400;line-height:1}
-.txt{margin-top:-50px}
-h2{margin:0 0 16px;font-size:24px;font-weight:700}
-p{margin:0 0 24px;font-size:17px}
-.btn{display:inline-block;margin:20px 0;padding:11px 22px;border-radius:6px;background:#16a34a;color:#fff;text-decoration:none;font:600 15px system-ui,-apple-system,"Segoe UI",sans-serif}
-.btn:hover{background:#15803d}
-.btn:focus-visible{outline:3px solid #000;outline-offset:3px}
+main h1{position:relative;margin:0;padding-top:var(--dico-espacio-6);font:var(--dico-letra-portada-celular)}
+.txt{position:relative;margin-top:-50px}
+main h2{margin:0 0 var(--dico-espacio-4);font:var(--dico-letra-subtitulo-celular)}
+main p{margin:0 0 var(--dico-espacio-6);color:var(--dico-suave)}
+.btn{display:inline-flex;align-items:center;min-height:var(--dico-toque);padding:var(--dico-espacio-3) var(--dico-espacio-6);border-radius:var(--dico-radio-2);background:var(--dico-accion);color:var(--dico-sobre-accion);text-decoration:none;font:var(--dico-letra-boton-celular)}
+.btn:hover{background:var(--dico-texto);color:var(--dico-accion)}
+.btn:focus-visible{outline:3px solid var(--dico-enlace);outline-offset:3px}
+.nogif .gif{height:auto;background:none}
+.nogif .txt{margin-top:var(--dico-espacio-6)}
+@media(min-width:640px){.gif{height:350px}main h1{padding-top:var(--dico-espacio-8)}}
+@media(min-width:768px){.gif{height:400px}main{font:var(--dico-letra-texto-escritorio)}main h1{font:var(--dico-letra-portada-escritorio)}main h2{font:var(--dico-letra-subtitulo-escritorio)}.btn{font:var(--dico-letra-boton-escritorio)}}
 .cdm-404{display:none}
 .cdm body{background:#632bff;color:#fff;font-family:"Overused Grotesk",system-ui,sans-serif;line-height:1.5}
 .cdm main{display:none}
@@ -41,10 +68,6 @@ p{margin:0 0 24px;font-size:17px}
 .cdm-404 a:focus-visible{outline:3px solid #fff;outline-offset:6px}
 @font-face{font-family:"Overused Grotesk";src:url("/fonts/dico/overused-grotesk/OverusedGrotesk-VF.woff2") format("woff2");font-weight:300 900;font-display:swap}
 @font-face{font-family:"CDM Rubik";src:url("/brand/cdm/rubik.woff2") format("woff2");font-weight:300 900;font-display:swap}
-.nogif .gif{height:auto;background:none}
-.nogif .txt{margin-top:20px}
-@media(min-width:640px){.gif{height:350px}h1{font-size:72px;padding-top:32px}h2{font-size:30px}}
-@media(min-width:768px){.gif{height:400px}h1{font-size:96px}}
 </style>
 <script>
 (function(){

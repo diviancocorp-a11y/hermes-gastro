@@ -40,7 +40,7 @@ function Solapas({ valor, onChange, opciones }) {
               border: on ? '2px solid var(--ag-c-terra)' : '1px solid var(--ag-line)',
               background: on ? 'rgba(245,158,11,0.08)' : 'var(--ag-bg-card)',
               color: on ? 'var(--ag-c-terra)' : 'var(--ag-ink-2)',
-              fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700, cursor: 'pointer',
+              fontFamily: 'inherit', fontSize: 13, fontWeight: 700, cursor: 'pointer',
             }}
           >{o.label}</button>
         );

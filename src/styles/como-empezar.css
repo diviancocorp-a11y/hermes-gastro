@@ -32,7 +32,7 @@
 /* Texto secundario sobre el azul noche: zinc-50 con 18% de noche. */
 /* Fondo del circulo: el negro con 25% del azul, un pozo oscuro donde el oro da 7.95:1. */
 .ce-dentro { --ce-circulo-fondo: color-mix(in srgb, var(--pl-suelo-continuo) 55%, var(--ds-color-intelligence-noche)); --ce-texto-2: color-mix(in srgb, var(--ds-color-zinc-50) 82%, var(--ds-color-intelligence-noche)); --ce-circulo: clamp(56px, 4.5vw, 76px); max-width: var(--pl-ancho); margin-inline: auto; text-align: center; }
-.ce-root h2 { margin: 0; font-size: clamp(36px, 4.2vw, 64px); font-weight: 500; line-height: 1.08; letter-spacing: -.035em; }
+.ce-root h2 { margin: 0; font: var(--pc-titulo); letter-spacing: -.035em; }
 .ce-root h2 span { display: block; }
 .ce-root h2 .ce-intro { margin-bottom: 12px; color: var(--ce-texto-2); font-size: clamp(18px, 1.6vw, 24px); font-weight: 400; line-height: 1.4; letter-spacing: -.015em; }
 .ce-recorrido { position: relative; margin-top: clamp(48px, 5vw, 80px); }
@@ -43,7 +43,7 @@
 .ce-pasos { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; }
 .ce-pasos li { display: flex; flex-direction: column; align-items: center; gap: var(--ds-space-8); padding-inline: var(--ds-space-3); min-width: 0; }
 .ce-numero { position: relative; z-index: 1; display: grid; place-items: center; flex: none; width: var(--ce-circulo); height: var(--ce-circulo); border: 2px solid color-mix(in srgb, var(--pc-oro), var(--ds-color-zinc-50) calc(var(--ce-encendido, 0) * 35%)); border-radius: var(--ds-radius-pill); background: color-mix(in srgb, var(--ce-circulo-fondo), var(--pc-oro) calc(var(--ce-encendido, 0) * 26%)); color: color-mix(in srgb, var(--pc-oro), var(--ds-color-zinc-50) calc(var(--ce-encendido, 0) * 35%)); box-shadow: 0 0 16px color-mix(in srgb, var(--pc-oro) calc(var(--ce-encendido, 0) * 55%), transparent), inset 0 0 12px color-mix(in srgb, var(--pc-oro) calc(var(--ce-encendido, 0) * 35%), transparent); font-size: clamp(22px, 1.7vw, 28px); font-weight: 500; font-variant-numeric: tabular-nums; }
-.ce-pasos h3 { margin: 0; font-size: clamp(22px, 1.85vw, 30px); font-weight: 500; line-height: 1.25; letter-spacing: -.025em; }
+.ce-pasos h3 { margin: 0; font: var(--pc-subtitulo); letter-spacing: -.025em; }
 .ce-pasos h3 { transition: color 480ms ease, text-shadow 480ms ease; }
 /* La promesa cumplida: el paso 3 se pone dorado (oro sobre noche: 7.25:1). */
 .ce-recorrido[data-promesa="true"] .ce-pasos li:last-child h3 { color: var(--pc-oro); text-shadow: 0 0 16px color-mix(in srgb, var(--pc-oro) 25%, transparent); }
@@ -59,7 +59,6 @@
 .ce-boton:is(:hover, :focus-visible)::before { transform: translateY(-50%) scale(18); }
 .ce-boton:is(:hover, :focus-visible) .pl-hero-burbuja { background: transparent; }
 .ce-root :focus-visible { outline: 2px solid var(--ds-color-zinc-50); outline-offset: var(--ds-space-1); }
-@media (max-width: 999px) { .ce-pasos h3 { font-size: 21px; } }
 @media (max-width: 599px) {
   .ce-root { --gp-content-padding: 64px var(--pl-m); }
   .ce-dentro { --ce-circulo: 56px; }

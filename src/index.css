@@ -2,6 +2,7 @@
 @import "./styles/dico-fonts.css";
 
 /* Dico Sistema Visual (tokens editoriales + tipografia + clases base) */
+@import "./styles/biblia.css";
 @import "./styles/dico-tokens.css";
 
 @import "tailwindcss";
@@ -9,7 +10,7 @@
 
 /* ─── Accessibility: Focus Visible ──────────────────── */
 *:focus-visible {
-  outline: 2px solid var(--ac, var(--ds-color-focus-ring));
+  outline: 2px solid var(--ds-color-focus-ring);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -56,7 +57,7 @@
  * Maps existing CSS custom properties to Tailwind theme tokens.
  * Usage: bg-bg, text-tx, bg-accent, text-accent, etc.
  */
-@theme {
+@theme inline {
   /* Compatibility bridge. New UI consumes --ds-* directly. */
   --font-sans: var(--ds-compat-tailwind-font-sans);
   --font-serif: var(--ds-compat-tailwind-font-serif);
@@ -71,7 +72,7 @@
   --color-t2: var(--ds-compat-tailwind-text-2);
   --color-t3: var(--ds-compat-tailwind-text-3);
 
-  /* ── Colors: Accent (terracotta) ── */
+  /* ── Colors: Accent ── */
   --color-accent: var(--ds-compat-tailwind-accent);
   --color-accent-light: var(--ds-compat-tailwind-accent-light);
 

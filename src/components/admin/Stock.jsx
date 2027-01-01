@@ -26,11 +26,11 @@ import DecimalInput from "../ui/DecimalInput";
 const DEFAULT_SETTINGS = { ing_cats: ["Secos", "Frescos", "Packaging", "Otros"] };
 
 const WASTE_REASONS = [
-  { key: "vencimiento", label: "Vencimiento", icon: "🗓️" },
-  { key: "rotura",      label: "Rotura",      icon: "💥" },
-  { key: "prueba",      label: "Prueba",      icon: "🧪" },
-  { key: "derrame",     label: "Derrame",     icon: "💧" },
-  { key: "otro",        label: "Otro",        icon: "❓" },
+  { key: "vencimiento", label: "Vencimiento" },
+  { key: "rotura",      label: "Rotura" },
+  { key: "prueba",      label: "Prueba" },
+  { key: "derrame",     label: "Derrame" },
+  { key: "otro",        label: "Otro" },
 ];
 
 import { FOOD_CATEGORIES, getFoodCategory } from "../../constants/usar";
@@ -104,7 +104,7 @@ function Stock({
   const tabs = [
     { id: "all", label: "Todos", count: counts.all },
     { id: "low", label: "Bajo",  count: counts.low, color: "var(--ag-c-stock)" },
-    ...cats.map(c => { const fc = getFoodCategory(c); return { id: c, label: `${fc.icon} ${fc.short}`, count: counts[c] }; }),
+    ...cats.map(c => { const fc = getFoodCategory(c); return { id: c, label: fc.short, count: counts[c] }; }),
   ];
 
   return (
@@ -114,10 +114,10 @@ function Stock({
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, marginBottom: 12 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <h1 style={{
-              fontFamily: "'DM Sans', sans-serif", fontWeight: 800, fontSize: 22,
+              fontFamily: "var(--ag-font)", fontWeight: 800, fontSize: 22,
               margin: 0, color: "var(--ag-ink)", letterSpacing: "-0.01em", lineHeight: 1.1,
             }}>Inventario</h1>
-            <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "var(--ag-ink-3)" }}>
+            <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--ag-ink-3)" }}>
               {ingredients.length} insumo{ingredients.length !== 1 ? "s" : ""} · {counts.low} bajo stock
             </p>
           </div>
@@ -129,7 +129,7 @@ function Stock({
             borderTop: "3px solid var(--ag-c-recipes)",
             textAlign: "right", flexShrink: 0,
           }}>
-            <div style={{ fontSize: 9.5, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink-3)", textTransform: 'none', letterSpacing: "0.06em" }}>
               Invertido
             </div>
             <div style={{ fontSize: 15, fontWeight: 800, color: "var(--ag-c-recipes)", lineHeight: 1.1 }}>
@@ -175,7 +175,7 @@ function Stock({
                   border: on ? `2px solid ${c}` : "1px solid var(--ag-line)",
                   background: on ? c : "var(--ag-bg-card)",
                   color: on ? "#fff" : "var(--ag-ink-2)",
-                  fontFamily: "inherit", fontSize: 12, fontWeight: 700,
+                  fontFamily: "inherit", fontSize: 13, fontWeight: 700,
                   cursor: "pointer", flexShrink: 0,
                   whiteSpace: "nowrap",
                 }}
@@ -183,7 +183,7 @@ function Stock({
                 {t.label}
                 {t.count > 0 && (
                   <span style={{
-                    fontSize: 10, fontWeight: 800,
+                    fontSize: 13, fontWeight: 800,
                     padding: "1px 6px",
                     borderRadius: 999,
                     background: on ? "rgba(255,255,255,0.25)" : "var(--ag-bg-soft)",
@@ -235,10 +235,10 @@ function Stock({
         {/* Lista de ingredientes agrupada en un card */}
         {filt.length === 0 ? (
           <div className="ag-card" style={{ padding: 32, textAlign: "center" }}>
-            <div style={{ fontSize: 32, marginBottom: 8 }}>📦</div>
+
             <div style={{ color: "var(--ag-ink-3)", fontSize: 13 }}>
               {search ? `Sin resultados para "${search}"` :
-               fil === "low" ? "Ningún insumo en bajo stock 🎉" :
+               fil === "low" ? "Ningún insumo en bajo stock" :
                "Sin insumos registrados"}
             </div>
           </div>
@@ -289,8 +289,8 @@ function Stock({
                     <div style={{ fontSize: 13.5, fontWeight: 700, color: "var(--ag-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {it.name}
                     </div>
-                    <div style={{ fontSize: 11, color: "var(--ag-ink-3)", marginTop: 1 }}>
-                      {getFoodCategory(it.food_category).icon} {getFoodCategory(it.food_category).label} · ${formatMoney(it.cost || 0)}/{it.unit}
+                    <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 1 }}>
+                      {getFoodCategory(it.food_category).label} · ${formatMoney(it.cost || 0)}/{it.unit}
                     </div>
                   </div>
 
@@ -299,7 +299,7 @@ function Stock({
                     <div style={{ fontSize: 13.5, fontWeight: 700, color: st.color }}>
                       {it.stock || 0} {it.unit}
                     </div>
-                    <div style={{ fontSize: 10.5, color: "var(--ag-ink-3)" }}>
+                    <div style={{ fontSize: 13, color: "var(--ag-ink-3)" }}>
                       mín: {it.min_stock || 0}
                     </div>
                   </div>
@@ -418,7 +418,7 @@ export function IngForm({ data, onClose, onSave, onDel, settings }) {
           <div>
             <label className="ag-field-lbl">Categoría USAR</label>
             <select className="ag-field-input" value={f.food_category || "dry"} onChange={e => s("food_category", e.target.value)}>
-              {FOOD_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.icon} {c.label}</option>)}
+              {FOOD_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
             </select>
           </div>
         </div>
@@ -462,9 +462,9 @@ export function IngForm({ data, onClose, onSave, onDel, settings }) {
             color: "var(--ag-c-orders)",
             border: "1px solid var(--ag-c-orders)",
             padding: "10px 12px", borderRadius: 10,
-            fontSize: 12.5, fontWeight: 600,
+            fontSize: 13, fontWeight: 600,
             marginBottom: 12,
-          }}>⚠ {err}</div>
+          }}>{err}</div>
         )}
 
         <button
@@ -559,9 +559,9 @@ function WasteForm({ ingredients, setIngredients, showToast, onClose, onRegistra
           border: "1px solid var(--ag-c-stock)",
           borderRadius: 10,
           marginBottom: 16,
-          fontSize: 12, color: "var(--ag-ink-2)", lineHeight: 1.5,
+          fontSize: 13, color: "var(--ag-ink-2)", lineHeight: 1.5,
         }}>
-          <strong style={{ color: "var(--ag-c-stock)" }}>⚠ Ajuste sin venta.</strong> Esto descuenta stock por vencimientos, roturas o pruebas. No genera ingreso.
+          <strong style={{ color: "var(--ag-c-stock)" }}>Ajuste sin venta.</strong> Esto descuenta stock por vencimientos, roturas o pruebas. No genera ingreso.
         </div>
 
         <label className="ag-field-lbl">Insumo *</label>
@@ -598,7 +598,7 @@ function WasteForm({ ingredients, setIngredients, showToast, onClose, onRegistra
             background: "var(--ag-bg-card)",
             borderRadius: 10,
             marginBottom: 16,
-            fontSize: 12.5,
+            fontSize: 13,
             display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap",
           }}>
             <span style={{ color: "var(--ag-ink-3)" }}>Stock actual:</span>
@@ -627,11 +627,11 @@ function WasteForm({ ingredients, setIngredients, showToast, onClose, onRegistra
                   border: on ? "2px solid var(--ag-c-terra)" : "1px solid var(--ag-line)",
                   background: on ? "rgba(245,158,11,0.08)" : "var(--ag-bg)",
                   color: on ? "var(--ag-c-terra)" : "var(--ag-ink-2)",
-                  fontFamily: "inherit", fontSize: 12, fontWeight: 700,
+                  fontFamily: "inherit", fontSize: 13, fontWeight: 700,
                   cursor: "pointer",
                 }}
               >
-                <span style={{ fontSize: 14 }}>{r.icon}</span>
+
                 {r.label}
               </button>
             );
@@ -654,7 +654,7 @@ function WasteForm({ ingredients, setIngredients, showToast, onClose, onRegistra
           disabled={!canSave || saving}
           onClick={save}
         >
-          {saving ? "Guardando…" : "⚠ Confirmar merma"}
+          {saving ? "Guardando…" : "Confirmar merma"}
         </button>
 
         <button

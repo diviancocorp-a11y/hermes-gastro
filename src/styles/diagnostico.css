@@ -15,6 +15,7 @@
  * cuenta gratis". Las opciones se separan del fondo por un paso de tono.
  * ──────────────────────────────────────────────────────── */
 
+.dg-pagina > .pl-cabecera { position: relative; inset: auto; max-width: 1040px; margin-inline: auto; padding-block: var(--dico-espacio-4) 0; background: var(--dico-fondo); }
 .dg-pagina .pl-split { min-height: 100svh; }
 
 /* /diagnostico: debajo del embudo, quienes ya usan Dico. */
@@ -592,7 +593,7 @@
   .dg-modal .dg-fase-resultado .dg-res-cab { padding-bottom: var(--ds-space-6); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .dg-modal-card[data-visible="true"] { animation: dg-card-aparece 180ms var(--pc-curva) both; }
+  .dg-modal-card[data-visible="true"] { animation: dg-card-aparece var(--dico-mov-panel) var(--dico-mov-entrada) both; }
 }
 @keyframes dg-card-aparece { from { opacity: 0; } to { opacity: 1; } }
 
@@ -639,7 +640,7 @@
 .dg-avance-completo .dg-porcentaje { color: var(--pc-oro); }
 .dg-avance-completo .dg-progreso-continuo::after { content: none; }
 @keyframes dg-pulso-continuo { from { transform: translateX(-100%); } to { transform: translateX(460%); } }
-.dg-unificado .dg-titulo { font-size: clamp(24px, 2.8vw, 36px); max-width: 34ch; text-wrap: pretty; }
+.dg-unificado .dg-titulo { font: var(--pc-titulo); max-width: 34ch; text-wrap: pretty; }
 .dg-unificado .dg-grupo { margin-top: var(--ds-space-4); }
 .dg-unificado .dg-opcion { border: 1px solid var(--ds-color-zinc-800); background: transparent; padding: var(--ds-space-3) var(--ds-space-4); min-height: 52px; }
 .dg-unificado .dg-opcion:has(input:checked) { border-color: var(--pc-volt); background: color-mix(in srgb, var(--ds-color-intelligence-volt) 12%, var(--pc-suelo)); }
@@ -778,7 +779,7 @@
 .dg-plan-distincion p { padding: var(--ds-space-2) var(--ds-space-3); border-radius: var(--ds-radius-2); color: var(--ds-color-neutral-950); background: var(--ds-color-brand-gold-500); font-size: var(--ds-type-xs); font-weight: 700; line-height: 1.3; }
 .dg-plan-recomendado > h2 { font-family: var(--ds-font-soul); font-size: 42px; font-weight: 400; line-height: 1.1; }
 .dg-plan-descripcion { margin-top: var(--ds-space-2); font-size: var(--ds-type-md); line-height: 1.4; }
-.dg-plan-importe { margin-top: var(--ds-space-6); font-size: clamp(38px, 3.8vw, 54px); font-weight: 600; line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.dg-plan-importe { margin-top: var(--ds-space-6); font: var(--pc-cifra); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .dg-plan-importe span { display: block; margin-top: var(--ds-space-1); font-size: var(--ds-type-lg); font-weight: 400; letter-spacing: 0; }
 .dg-plan-condiciones { margin-top: var(--ds-space-3); font-size: var(--ds-type-sm); color: var(--ds-color-zinc-400); }
 .dg-plan-beneficios { display: grid; gap: var(--ds-space-3); padding-block: var(--ds-space-4); margin-block: var(--ds-space-4); border-block: 1px solid var(--ds-color-zinc-800); list-style: none; }

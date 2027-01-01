@@ -175,7 +175,7 @@ export default function PantallaDeCobro({
             <div id={tituloId} style={{ fontSize: 16, fontWeight: 700 }}>
               Cobrar {pedido.code ? `#${pedido.code}` : ''}
             </div>
-            <div style={{ fontSize: 12.5, color: 'var(--ag-ink-3, #666)' }}>
+            <div style={{ fontSize: 13, color: 'var(--ag-ink-3, #666)' }}>
               {pedido.customer_name || 'Sin nombre'}
             </div>
           </div>
@@ -194,7 +194,7 @@ export default function PantallaDeCobro({
             aparece como faltante al cerrar. Se avisa antes, no despues. */}
         {!hayTurnoAbierto && (
           <div style={{
-            fontSize: 12.5, padding: '9px 11px', borderRadius: 8,
+            fontSize: 13, padding: '9px 11px', borderRadius: 8,
             background: 'var(--ag-warn-bg, #FFF3E0)', color: 'var(--ag-warn, #B15A00)',
           }}>
             La caja está cerrada. Podés cobrar igual, pero este pago no va a
@@ -244,7 +244,7 @@ export default function PantallaDeCobro({
               const m = medios.find(x => x.id === p.method_id);
               return (
                 <div key={p.id} style={{
-                  display: 'flex', justifyContent: 'space-between', fontSize: 12.5,
+                  display: 'flex', justifyContent: 'space-between', fontSize: 13,
                   color: 'var(--ag-ink-3, #666)',
                 }}>
                   <span>
@@ -266,12 +266,12 @@ export default function PantallaDeCobro({
                 ¿Con qué paga?
               </span>
               {medios.length === 0 && cargandoMedios ? (
-                <p role="status" aria-live="polite" style={{ fontSize: 12.5, margin: 0, color: 'var(--ag-ink-3)' }}>
+                <p role="status" aria-live="polite" style={{ fontSize: 13, margin: 0, color: 'var(--ag-ink-3)' }}>
                   Cargando medios de pago…
                 </p>
               ) : medios.length === 0 ? (
                 <div style={{
-                  fontSize: 12.5, padding: '9px 11px', borderRadius: 8,
+                  fontSize: 13, padding: '9px 11px', borderRadius: 8,
                   background: 'var(--ag-warn-bg, #FFF3E0)', color: 'var(--ag-warn, #B15A00)',
                 }}>
                   Este negocio no tiene medios de pago cargados, así que no se
@@ -324,7 +324,7 @@ export default function PantallaDeCobro({
               />
               <AyudaDeMonto id="cobro-monto-ayuda" invalido={montoError}>
                 <span style={{
-                  display: 'block', marginTop: 5, fontSize: 12.5,
+                  display: 'block', marginTop: 5, fontSize: 13,
                   color: excedeSaldo ? 'var(--ag-bad, #c62828)' : 'var(--ag-ink-3, #666)',
                 }}>
                   {excedeSaldo
@@ -434,7 +434,7 @@ export default function PantallaDeCobro({
                 fontWeight: 700, border: 'none',
                 cursor: puedeCobrar ? 'pointer' : 'not-allowed',
                 opacity: puedeCobrar ? 1 : 0.5,
-                background: 'var(--ag-accent, #e8b947)', color: '#1a1a1a',
+                background: 'var(--ag-accent)', color: 'var(--dico-sobre-accion)',
               }}
             >
               {enviando ? 'Cobrando…' : montoValido ? `Cobrar ${money(montoNum)}` : 'Cobrar'}

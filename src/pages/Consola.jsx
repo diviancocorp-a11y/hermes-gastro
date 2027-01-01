@@ -42,20 +42,20 @@ import FichaDeStaff from '../components/admin/platform/FichaDeStaff';
 import PanelDeHoy from '../components/admin/platform/PanelDeHoy';
 
 const C = {
-  bg: '#0f0f10', card: '#1a1a1c', line: '#2a2a2e',
-  tx: '#f5f5f4', t2: '#a1a1aa', t3: '#71717a', ac: '#e8b947',
-  ok: '#4ade80', warn: '#fbbf24', bad: '#f87171',
+  bg: 'var(--dico-fondo)', card: 'var(--dico-placa)', line: 'var(--dico-linea)',
+  tx: 'var(--dico-texto)', t2: 'var(--dico-suave)', t3: 'var(--dico-suave)', ac: 'var(--dico-accion)',
+  ok: 'var(--dico-estado-listo)', warn: 'var(--dico-estado-mirar)', bad: 'var(--dico-estado-frenado)',
 };
 
 const money = (n) => `$${Math.round(Number(n) || 0).toLocaleString('es-AR')}`;
 
 const input = {
-  width: '100%', padding: '9px 11px', borderRadius: 8, fontSize: 14,
-  background: '#0f0f10', border: `1px solid ${C.line}`, color: C.tx,
+  width: '100%', padding: '8px 12px', borderRadius: 'var(--dico-radio-3)', minHeight: 'var(--dico-toque)',
+  background: C.bg, border: `1px solid ${C.line}`, color: C.tx,
   boxSizing: 'border-box', font: 'inherit',
 };
 
-const label = { display: 'block', fontSize: 12, color: C.t2, marginBottom: 5 };
+const label = { display: 'block', fontSize: 13, color: C.t2, marginBottom: 5 };
 
 function Campo({ etiqueta, ayuda, children }) {
   return (
@@ -63,7 +63,7 @@ function Campo({ etiqueta, ayuda, children }) {
       <span style={label}>{etiqueta}</span>
       {children}
       {ayuda && (
-        <span style={{ display: 'block', marginTop: 4, fontSize: 11.5, color: C.t3 }}>
+        <span style={{ display: 'block', marginTop: 4, fontSize: 13, color: C.t3 }}>
           {ayuda}
         </span>
       )}
@@ -94,13 +94,13 @@ function PlanCard({ plan, onGuardar, guardando, soloLectura = false }) {
 
   return (
     <div style={{
-      background: C.card, border: `1px solid ${C.line}`, borderRadius: 12,
+      background: C.card, border: `1px solid ${C.line}`, borderRadius: 'var(--dico-radio-4)',
       padding: 16, display: 'grid', gap: 13,
       opacity: b.disponible ? 1 : 0.72,
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <strong style={{ fontSize: 16, color: C.tx, flex: 1 }}>{b.nombre}</strong>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: C.t2 }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: C.t2 }}>
           <input
             type="checkbox" checked={!!b.disponible}
             onChange={(e) => set('disponible', e.target.checked)}
@@ -111,7 +111,7 @@ function PlanCard({ plan, onGuardar, guardando, soloLectura = false }) {
 
       {def?.pendiente?.length > 0 && (
         <div style={{
-          fontSize: 12, padding: '8px 10px', borderRadius: 8,
+          fontSize: 13, padding: '8px 10px', borderRadius: 8,
           background: 'rgba(251,191,36,0.10)', color: C.warn,
         }}>
           Falta construir: {def.pendiente.join(', ')}. Ponerlo a la venta antes
@@ -156,10 +156,10 @@ function PlanCard({ plan, onGuardar, guardando, soloLectura = false }) {
       {/* Lo que de verdad va a pasar con esos numeros, mes a mes. Sin esto una
           promo se define a ciegas y se descubre lo que costo recien al cobrar. */}
       <div style={{
-        background: '#0f0f10', border: `1px solid ${C.line}`, borderRadius: 9,
+        background: C.bg, border: `1px solid ${C.line}`, borderRadius: 'var(--dico-radio-4)',
         padding: '10px 12px',
       }}>
-        <div style={{ fontSize: 11.5, color: C.t3, marginBottom: 7 }}>
+        <div style={{ fontSize: 13, color: C.t3, marginBottom: 7 }}>
           Los primeros 12 meses con esta promo
         </div>
         <div style={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
@@ -170,10 +170,10 @@ function PlanCard({ plan, onGuardar, guardando, soloLectura = false }) {
               style={{
                 flex: '1 1 22px', minWidth: 22, height: 30, borderRadius: 4,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 9.5, fontWeight: 700,
+                fontSize: 13, fontWeight: 700,
                 background: f.importe === 0
                   ? 'rgba(74,222,128,0.16)'
-                  : f.nota ? 'rgba(232,185,71,0.16)' : C.line,
+                  : f.nota ? 'color-mix(in srgb, var(--dico-accion) 16%, transparent)' : C.line,
                 color: f.importe === 0 ? C.ok : f.nota ? C.ac : C.t2,
               }}
             >
@@ -183,7 +183,7 @@ function PlanCard({ plan, onGuardar, guardando, soloLectura = false }) {
         </div>
         <div style={{
           marginTop: 9, display: 'flex', justifyContent: 'space-between',
-          fontSize: 12.5, color: C.t2,
+          fontSize: 13, color: C.t2,
         }}>
           <span>Primer año</span>
           <span style={{ color: C.tx, fontWeight: 700 }}>
@@ -202,7 +202,7 @@ function PlanCard({ plan, onGuardar, guardando, soloLectura = false }) {
           filtra el update y no devuelve error, asi que "guardar" no fallaria
           — simplemente no pasaria nada. */}
       {soloLectura ? (
-        <span style={{ fontSize: 12, color: C.t3, textAlign: 'center', padding: '10px 0' }}>
+        <span style={{ fontSize: 13, color: C.t3, textAlign: 'center', padding: '10px 0' }}>
           Los precios los edita un administrador.
         </span>
       ) : (
@@ -211,11 +211,11 @@ function PlanCard({ plan, onGuardar, guardando, soloLectura = false }) {
         disabled={!sucio || guardando}
         onClick={() => onGuardar(b)}
         style={{
-          padding: '10px', borderRadius: 9, border: 'none', font: 'inherit',
+          padding: '10px', borderRadius: 'var(--dico-radio-4)', border: 'none', font: 'inherit',
           fontSize: 14, fontWeight: 700,
           cursor: sucio ? 'pointer' : 'not-allowed',
           opacity: sucio ? 1 : 0.4,
-          background: C.ac, color: '#111',
+          background: C.ac, color: 'var(--dico-sobre-accion)',
         }}
       >
         {guardando ? 'Guardando…' : sucio ? 'Guardar cambios' : 'Sin cambios'}
@@ -245,7 +245,7 @@ function FilaNegocio({ n, planes, onGuardar, soloLectura = false }) {
     ? Math.ceil((vence - new Date()) / 86400000) : null;
 
   return (
-    <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 10 }}>
+    <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 'var(--dico-radio-4)' }}>
       <button
         type="button" onClick={() => setAbierto(v => !v)}
         style={{
@@ -256,15 +256,15 @@ function FilaNegocio({ n, planes, onGuardar, soloLectura = false }) {
       >
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 14 }}>{b.name}</div>
-          <div style={{ fontSize: 11.5, color: C.t3, marginTop: 2 }}>
+          <div style={{ fontSize: 13, color: C.t3, marginTop: 2 }}>
             {b.slug}.divianco.app · {b.vertical}
           </div>
         </div>
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: 12.5, color: C.t2 }}>
+          <div style={{ fontSize: 13, color: C.t2 }}>
             {planes.find(p => p.id === b.plan_id)?.nombre || 'sin plan'}
           </div>
-          <div style={{ fontSize: 11.5, color: e.color, marginTop: 2 }}>
+          <div style={{ fontSize: 13, color: e.color, marginTop: 2 }}>
             {e.txt}
             {diasRestantes !== null && b.status !== 'suspendido' && (
               <> · {diasRestantes >= 0 ? `${diasRestantes}d` : `${-diasRestantes}d vencido`}</>
@@ -318,7 +318,7 @@ function FilaNegocio({ n, planes, onGuardar, soloLectura = false }) {
           </div>
 
           {soloLectura ? (
-            <span style={{ fontSize: 12, color: C.t3 }}>
+            <span style={{ fontSize: 13, color: C.t3 }}>
               La suscripción la mueve ventas o un administrador.
             </span>
           ) : (
@@ -368,10 +368,10 @@ function ElegirClave({ onListo }) {
   };
 
   return (
-    <main style={{
+    <main className="dico-dark" style={{
       minHeight: '100vh', background: C.bg, color: C.tx,
       display: 'grid', placeItems: 'center', padding: 24,
-      fontFamily: "'DM Sans', system-ui, sans-serif",
+      fontFamily: 'var(--ds-font-ui)',
     }}>
       <form onSubmit={guardar} style={{ width: '100%', maxWidth: 340, display: 'grid', gap: 14 }}>
         <div style={{ textAlign: 'center' }}>
@@ -391,9 +391,9 @@ function ElegirClave({ onListo }) {
         {error && <div style={{ fontSize: 13, color: C.bad }}>{error}</div>}
         <button type="submit" disabled={enviando}
           style={{
-            padding: '11px', borderRadius: 9, border: 'none', font: 'inherit',
+            padding: '11px', borderRadius: 'var(--dico-radio-4)', border: 'none', font: 'inherit',
             fontSize: 15, fontWeight: 700, cursor: 'pointer',
-            background: C.ac, color: '#111',
+            background: C.ac, color: 'var(--dico-sobre-accion)',
           }}>
           {enviando ? 'Guardando…' : 'Guardar y entrar'}
         </button>
@@ -417,10 +417,10 @@ function SinAcceso({ conSesion, onOtraCuenta }) {
   }, [conSesion]);
 
   return (
-    <main style={{
+    <main className="dico-dark" style={{
       minHeight: '100vh', background: C.bg, color: C.tx,
       display: 'grid', placeItems: 'center', padding: 24,
-      fontFamily: "'DM Sans', system-ui, sans-serif",
+      fontFamily: 'var(--ds-font-ui)',
     }}>
       <div style={{ width: '100%', maxWidth: 340, display: 'grid', gap: 14, textAlign: 'center' }}>
         <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: '-0.01em' }}>
@@ -434,8 +434,8 @@ function SinAcceso({ conSesion, onOtraCuenta }) {
             <button
               type="button" onClick={onOtraCuenta}
               style={{
-                padding: '11px', borderRadius: 9, border: 'none', font: 'inherit',
-                fontSize: 15, fontWeight: 700, cursor: 'pointer', background: C.ac, color: '#111',
+                padding: '11px', borderRadius: 'var(--dico-radio-4)', border: 'none', font: 'inherit',
+                fontSize: 15, fontWeight: 700, cursor: 'pointer', background: C.ac, color: 'var(--dico-sobre-accion)',
               }}
             >
               Entrar con otra cuenta
@@ -456,7 +456,7 @@ function SinAcceso({ conSesion, onOtraCuenta }) {
 const botonChico = {
   border: `1px solid ${C.line}`, background: 'transparent',
   color: C.t2, borderRadius: 7, padding: '4px 10px',
-  font: 'inherit', fontSize: 12, cursor: 'pointer',
+  font: 'inherit', fontSize: 13, cursor: 'pointer',
 };
 
 /**
@@ -483,7 +483,7 @@ function AltaDeEmpleado({ onSumar }) {
   return (
     <div style={{
       background: C.card, border: `1px solid ${C.line}`,
-      borderRadius: 10, padding: 13, display: 'grid', gap: 11,
+      borderRadius: 'var(--dico-radio-4)', padding: 13, display: 'grid', gap: 11,
     }}>
       <strong style={{ fontSize: 13.5 }}>Dar acceso a alguien</strong>
 
@@ -528,7 +528,7 @@ function AltaDeEmpleado({ onSumar }) {
           fontSize: 13.5, fontWeight: 700,
           cursor: puede && !enviando ? 'pointer' : 'not-allowed',
           opacity: puede && !enviando ? 1 : 0.45,
-          background: C.ac, color: '#111',
+          background: C.ac, color: 'var(--dico-sobre-accion)',
         }}
       >
         {enviando ? 'Enviando…' : 'Enviar invitación'}
@@ -553,7 +553,7 @@ function Equipo({
 
       {!esDuenio && (
         <div style={{
-          fontSize: 12.5, padding: '9px 11px', borderRadius: 8,
+          fontSize: 13, padding: '9px 11px', borderRadius: 8,
           background: 'rgba(251,191,36,0.10)', color: C.warn,
         }}>
           Sólo el dueño de la plataforma puede dar o quitar accesos.
@@ -566,12 +566,12 @@ function Equipo({
             <div style={{
               display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
               background: C.card, border: `1px solid ${C.line}`,
-              borderRadius: 10, padding: '11px 13px',
+              borderRadius: 'var(--dico-radio-4)', padding: '11px 13px',
             }}>
               <span style={{ flex: 1, fontSize: 13.5, minWidth: 180 }}>
                 {s.email || s.user_id}
                 {s.rol === 'owner' && (
-                  <span style={{ color: C.ac, fontSize: 11.5 }}> · dueño</span>
+                  <span style={{ color: C.ac, fontSize: 13 }}> · dueño</span>
                 )}
               </span>
 
@@ -581,14 +581,14 @@ function Equipo({
                 <select
                   value={s.puesto || PUESTO_POR_DEFECTO}
                   onChange={(e) => onCambiarPuesto(s, e.target.value)}
-                  style={{ ...input, width: 'auto', fontSize: 12, padding: '5px 8px' }}
+                  style={{ ...input, width: 'auto', fontSize: 13, padding: '5px 8px' }}
                 >
                   {Object.values(PUESTOS).map((p) => (
                     <option key={p.id} value={p.id}>{p.label}</option>
                   ))}
                 </select>
               ) : (
-                <span style={{ fontSize: 12, color: C.t3 }}>
+                <span style={{ fontSize: 13, color: C.t3 }}>
                   {etiquetaDePuesto(s.puesto)}
                 </span>
               )}
@@ -760,7 +760,7 @@ export default function Consola() {
 
   if (staff === null) {
     return (
-      <main style={{ minHeight: '100vh', background: C.bg, color: C.t2, padding: 40 }}>
+      <main className="dico-dark" style={{ minHeight: '100vh', background: C.bg, color: C.t2, padding: 40 }}>
         Cargando…
       </main>
     );
@@ -809,9 +809,9 @@ export default function Consola() {
   }).length;
 
   return (
-    <main style={{
+    <main className="dico-dark" style={{
       minHeight: '100vh', background: C.bg, color: C.tx,
-      fontFamily: "'DM Sans', system-ui, sans-serif", padding: '20px 16px 60px',
+      fontFamily: 'var(--ds-font-ui)', padding: '20px 16px 60px',
     }}>
       <div style={{ maxWidth: 980, margin: '0 auto' }}>
         <header style={{ marginBottom: 18 }}>
@@ -834,7 +834,7 @@ export default function Consola() {
                 font: 'inherit', fontSize: 13,
                 border: `1px solid ${tab === id ? C.ac : C.line}`,
                 background: tab === id ? C.ac : 'transparent',
-                color: tab === id ? '#111' : C.t2,
+                color: tab === id ? 'var(--dico-sobre-accion)' : C.t2,
                 fontWeight: tab === id ? 700 : 400,
               }}
             >
@@ -846,7 +846,7 @@ export default function Consola() {
             style={{
               marginLeft: 'auto', padding: '7px 12px', borderRadius: 999,
               border: `1px solid ${C.line}`, background: 'transparent',
-              color: C.t3, font: 'inherit', fontSize: 12.5, cursor: 'pointer',
+              color: C.t3, font: 'inherit', fontSize: 13, cursor: 'pointer',
             }}
           >
             Mis datos
@@ -857,7 +857,7 @@ export default function Consola() {
             style={{
               padding: '7px 12px', borderRadius: 999,
               border: `1px solid ${C.line}`, background: 'transparent',
-              color: C.t3, font: 'inherit', fontSize: 12.5, cursor: 'pointer',
+              color: C.t3, font: 'inherit', fontSize: 13, cursor: 'pointer',
             }}
           >
             Salir
@@ -867,7 +867,7 @@ export default function Consola() {
         {aviso && (
           <div style={{
             padding: '9px 12px', borderRadius: 8, marginBottom: 14, fontSize: 13,
-            background: 'rgba(232,185,71,0.10)', color: C.ac,
+            background: 'var(--ds-compat-tailwind-accent-light)', color: C.ac,
           }}>
             {aviso}
           </div>

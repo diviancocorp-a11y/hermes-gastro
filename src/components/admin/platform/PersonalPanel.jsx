@@ -76,7 +76,7 @@ export default function PersonalPanel({
             <div style={{ fontSize: 22, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
               {pct == null ? '—' : `${pct}%`}
             </div>
-            <div style={{ fontSize: 12, color: 'var(--ag-ink-3, #666)' }}>
+            <div style={{ fontSize: 13, color: 'var(--ag-ink-3, #666)' }}>
               del día en personal
             </div>
           </div>
@@ -125,7 +125,7 @@ export default function PersonalPanel({
                   }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontWeight: 600, fontSize: 14.5 }}>{p.name}</div>
-                    <div style={{ fontSize: 12, color: 'var(--ag-ink-3, #666)' }}>
+                    <div style={{ fontSize: 13, color: 'var(--ag-ink-3, #666)' }}>
                       {p.job ? `${p.job} · ` : ''}entró {haceCuanto(f.clock_in_at)}
                       {' · '}
                       <span style={{ color: m.tono }}>{m.label}</span>
@@ -170,7 +170,7 @@ export default function PersonalPanel({
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontWeight: 600, fontSize: 14.5 }}>{p.name}</div>
                   {p.job && (
-                    <div style={{ fontSize: 12, color: 'var(--ag-ink-3, #666)' }}>{p.job}</div>
+                    <div style={{ fontSize: 13, color: 'var(--ag-ink-3, #666)' }}>{p.job}</div>
                   )}
                 </div>
                 <button
@@ -179,7 +179,7 @@ export default function PersonalPanel({
                   style={{
                     padding: '9px 16px', borderRadius: 9, cursor: 'pointer',
                     font: 'inherit', fontSize: 13.5, fontWeight: 650, border: 'none',
-                    background: 'var(--ag-accent, #e8b947)', color: '#1a1a1a',
+                    background: 'var(--ag-accent)', color: 'var(--dico-sobre-accion)',
                   }}
                 >
                   Marcar entrada

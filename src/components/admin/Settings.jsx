@@ -140,14 +140,14 @@ function Settings({
             )}
             <div>
               <h2 style={{
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "var(--ag-font)",
                 fontWeight: 800,
                 fontSize: 20,
                 margin: 0,
                 color: section === "riesgo" ? "var(--ag-c-orders)" : "var(--ag-ink)",
                 letterSpacing: "-0.01em",
               }}>{SECTION_TITLES[section] || "Configuración"}</h2>
-              <p style={{ margin: "2px 0 0", fontSize: 12, color: "var(--ag-ink-3)" }}>Cambios se guardan automáticamente</p>
+              <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--ag-ink-3)" }}>Cambios se guardan automáticamente</p>
             </div>
           </div>
 
@@ -234,7 +234,7 @@ function Settings({
               hint={`Cuántos ${moneda.monedaSecundaria} vale 1 ${moneda.monedaPrincipal}: la tasa vigente y su historial`}
               onClick={() => goTo('tasa')}
             />}
-            {/* "Medios de pago" se mudo a Finanzas → Gastos → 🏦 Cuentas
+            {/* "Medios de pago" se mudo a Finanzas → Gastos → Cuentas
                 (unica verdad de cuentas para checkout y proveedores) */}
             <SettingsRow
               state="orders"
@@ -296,7 +296,7 @@ function Settings({
           </>
           )}
 
-          <p style={{ textAlign: "center", color: "var(--ag-ink-3)", fontSize: 11, margin: "18px 0 0" }}>
+          <p style={{ textAlign: "center", color: "var(--ag-ink-3)", fontSize: 13, margin: "18px 0 0" }}>
             Dico
           </p>
         </div>
@@ -315,7 +315,6 @@ function Settings({
         intro="Estas categorías se usan al registrar gastos. Cambios afectan al selector en todos los módulos."
         field="exp_cats"
         label="Categorías de gastos"
-        icon="💰"
         settings={settings}
         setSettings={setSettings}
         showToast={showToast}
@@ -328,7 +327,6 @@ function Settings({
         intro="Se usan para agrupar ingredientes en el módulo Stock."
         field="ing_cats"
         label="Categorías de stock"
-        icon="📦"
         settings={settings}
         setSettings={setSettings}
         showToast={showToast}
@@ -403,7 +401,7 @@ function Settings({
       )}
 
       {/* Overlay de Cuentas de pago: misma unica verdad que Finanzas → Gastos
-          → 🏦 Cuentas, accesible tambien desde la pagina de configuracion */}
+          → Cuentas, accesible tambien desde la pagina de configuracion */}
       {accountsOpen && (
         <div className="ag-page-over">
           <div className="ag-page-over-head">
@@ -425,7 +423,7 @@ function Settings({
   );
 }
 
-function CatsSubPage({ open, title, intro, field, label, icon, settings, setSettings, showToast, onBack, onSave }) {
+function CatsSubPage({ open, title, intro, field, label, settings, setSettings, showToast, onBack, onSave }) {
   return (
     <SubPage open={open} title={title} onBack={onBack}>
       <p className="ag-subpage-intro">{intro}</p>
@@ -434,7 +432,6 @@ function CatsSubPage({ open, title, intro, field, label, icon, settings, setSett
         setSettings={setSettings}
         field={field}
         label={label}
-        icon={icon}
         showToast={showToast}
         onSave={onSave}
       />
@@ -443,7 +440,7 @@ function CatsSubPage({ open, title, intro, field, label, icon, settings, setSett
 }
 
 // PaymentsSubPage ELIMINADA: el editor de cuentas vive en Finanzas → Gastos
-// → 🏦 Cuentas (unica verdad para checkout y pago a proveedores).
+// → Cuentas (unica verdad para checkout y pago a proveedores).
 
 /* ─── CostsSubPage: % merma + % gastos proyectados ─────────
  * Ambos se SUMAN al costo del producto al calcular rentabilidad.
@@ -469,8 +466,8 @@ function CostsSubPage({ open, settings, setS, onBack }) {
       <div className="ag-card" style={{ padding: "14px 16px", marginBottom: 12, borderTop: "3px solid var(--ag-c-stock)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <div style={{ flex: 1, minWidth: 180 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink)", marginBottom: 2 }}>⚠ % Merma proyectada</div>
-            <div style={{ fontSize: 11.5, color: "var(--ag-ink-3)", lineHeight: 1.45 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink)", marginBottom: 2 }}>% Merma proyectada</div>
+            <div style={{ fontSize: 13, color: "var(--ag-ink-3)", lineHeight: 1.45 }}>
               Pérdida normal por vencimientos, roturas y mal manejo. Sugerido: 3-8%.
             </div>
           </div>
@@ -496,8 +493,8 @@ function CostsSubPage({ open, settings, setS, onBack }) {
       <div className="ag-card" style={{ padding: "14px 16px", marginBottom: 14, borderTop: "3px solid var(--ag-c-orders)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <div style={{ flex: 1, minWidth: 180 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink)", marginBottom: 2 }}>💸 % Gastos operativos</div>
-            <div style={{ fontSize: 11.5, color: "var(--ag-ink-3)", lineHeight: 1.45 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink)", marginBottom: 2 }}>% Gastos operativos</div>
+            <div style={{ fontSize: 13, color: "var(--ag-ink-3)", lineHeight: 1.45 }}>
               Costos indirectos prorrateados: alquiler, servicios, sueldos, packaging. Sugerido: 10-20%.
             </div>
           </div>
@@ -524,7 +521,7 @@ function CostsSubPage({ open, settings, setS, onBack }) {
         padding: "14px 16px", background: "var(--ag-bg-card)",
         borderTop: "3px solid var(--ag-c-terra)",
       }}>
-        <div style={{ fontSize: 11, fontWeight: 800, color: "var(--ag-c-terra)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>
+        <div style={{ fontSize: 13, fontWeight: 800, color: "var(--ag-c-terra)", textTransform: 'none', letterSpacing: "0.06em", marginBottom: 8 }}>
           Cómo se aplica
         </div>
         <div style={{ fontSize: 13, color: "var(--ag-ink-2)", lineHeight: 1.5 }}>
@@ -532,7 +529,7 @@ function CostsSubPage({ open, settings, setS, onBack }) {
           con <strong>{wastePct}% + {expensePct}% = {totalPct}%</strong> ajuste,<br />
           el costo real proyectado es <strong style={{ color: "var(--ag-c-terra)", fontSize: 15 }}>${exampleReal}</strong>.
         </div>
-        <div style={{ fontSize: 11, color: "var(--ag-ink-3)", marginTop: 8, lineHeight: 1.5 }}>
+        <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 8, lineHeight: 1.5 }}>
           La rentabilidad mostrada en Recetas se calcula con este costo ajustado.
         </div>
       </div>
@@ -575,24 +572,24 @@ function HoursPage({ open, hours, onChange, onBack }) {
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <div style={{ width: 84, fontSize: 13, fontWeight: 600, color: d.closed ? "var(--ag-ink-3)" : "var(--ag-ink)" }}>{day}</div>
               {d.closed
-                ? <div style={{ flex: 1, fontSize: 12, color: "var(--ag-ink-3)", fontStyle: "italic" }}>Cerrado</div>
+                ? <div style={{ flex: 1, fontSize: 13, color: "var(--ag-ink-3)", fontStyle: "italic" }}>Cerrado</div>
                 : d.h24
-                  ? <div style={{ flex: 1, fontSize: 12, color: "var(--ag-c-sales)", fontWeight: 600 }}>● 24 horas</div>
+                  ? <div style={{ flex: 1, fontSize: 13, color: "var(--ag-c-sales)", fontWeight: 600 }}>● 24 horas</div>
                   : <>
                       {/* Desplegable de hora/minuto (12/jun) — antes input type=time
                           que en desktop selecciona el texto para escribir */}
                       <TimePicker value={d.open || ""} onChange={v => set(i, "open", v)} ariaLabel={`Apertura del ${day}`} />
-                      <span style={{ fontSize: 11, color: "var(--ag-ink-3)" }}>a</span>
+                      <span style={{ fontSize: 13, color: "var(--ag-ink-3)" }}>a</span>
                       <TimePicker value={d.close || ""} onChange={v => set(i, "close", v)} ariaLabel={`Cierre del ${day}`} />
                     </>
               }
               <button type="button" onClick={() => set(i, "closed", !d.closed)}
-                style={{ background: "none", border: 0, fontSize: 11.5, color: d.closed ? "var(--ag-c-sales)" : "var(--ag-c-orders)", cursor: "pointer", fontWeight: 600, whiteSpace: "nowrap", fontFamily: "inherit" }}>
+                style={{ background: "none", border: 0, fontSize: 13, color: d.closed ? "var(--ag-c-sales)" : "var(--ag-c-orders)", cursor: "pointer", fontWeight: 600, whiteSpace: "nowrap", fontFamily: "inherit" }}>
                 {d.closed ? "Abrir" : "Cerrar"}
               </button>
             </div>
             {!d.closed && (
-              <label style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 4, marginLeft: 92, fontSize: 11, color: "var(--ag-ink-3)", cursor: "pointer" }}>
+              <label style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 4, marginLeft: 92, fontSize: 13, color: "var(--ag-ink-3)", cursor: "pointer" }}>
                 <input type="checkbox" checked={!!d.h24} onChange={e => set24h(i, e.target.checked)} style={{ margin: 0, cursor: "pointer" }} />
                 Abierto 24 horas
               </label>
@@ -643,9 +640,9 @@ function UsarTargetsSubPage({ open, settings, setS, showToast, onBack }) {
       <div style={{
         padding: "10px 12px", borderRadius: 10, marginBottom: 16,
         background: "rgba(245, 158, 11, 0.10)", border: "1px solid rgba(245, 158, 11, 0.25)",
-        fontSize: 11.5, lineHeight: 1.55, color: "var(--ag-ink-2)",
+        fontSize: 13, lineHeight: 1.55, color: "var(--ag-ink-2)",
       }}>
-        💡 <strong>No tienen que sumar 100%</strong> — son límites independientes, no un reparto de la torta.
+        <strong>No tienen que sumar 100%</strong> — son límites independientes, no un reparto de la torta.
         Ejemplo: si vendés $1.000.000 y el objetivo de comida es 30%, gastar más de $300.000 en ingredientes pinta esa línea en rojo.
       </div>
 
@@ -662,7 +659,7 @@ function UsarTargetsSubPage({ open, settings, setS, showToast, onBack }) {
             />
             <span style={{ fontSize: 14, fontWeight: 700, color: "var(--ag-ink-2)" }}>%</span>
           </div>
-          <p style={{ fontSize: 11, color: "var(--ag-ink-3)", margin: "4px 0 0 2px", lineHeight: 1.5 }}>{r.hint}</p>
+          <p style={{ fontSize: 13, color: "var(--ag-ink-3)", margin: "4px 0 0 2px", lineHeight: 1.5 }}>{r.hint}</p>
         </div>
       ))}
     </SubPage>

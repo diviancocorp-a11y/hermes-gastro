@@ -74,7 +74,7 @@ export default function AnimatedStatCard({
             display: "inline-flex", alignItems: "center", gap: 5,
             padding: "3px 9px", borderRadius: 999,
             background: "var(--ag-bg)", border: "1px solid var(--ag-line)",
-            fontSize: 10.5, fontWeight: 800,
+            fontSize: 13, fontWeight: 800,
             color: deltaUp ? "var(--ag-c-sales)" : "var(--ag-c-orders)",
             opacity: hovered ? 0 : 1, transition: `opacity 400ms ${EASE}`,
           }}>
@@ -121,11 +121,11 @@ export default function AnimatedStatCard({
             opacity: hovered ? 1 : 0,
             transition: `transform 500ms ${EASE}, opacity 400ms ${EASE}`,
           }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, color: "var(--ag-ink)" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, color: "var(--ag-ink)" }}>
               <span style={{ width: 7, height: 7, borderRadius: 999, background: secondaryColor }} />
               Mejor día: {best.label}
             </div>
-            <div style={{ fontSize: 10.5, color: "var(--ag-ink-3)", marginTop: 1 }}>
+            <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 1 }}>
               ${formatInt(best.value)} · resaltados = sobre el promedio
             </div>
           </div>
@@ -136,12 +136,12 @@ export default function AnimatedStatCard({
       <div style={{ borderTop: "1px solid var(--ag-line)", padding: "12px 14px" }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
           <div style={{ fontSize: 13, fontWeight: 800, color: "var(--ag-ink)" }}>{title}</div>
-          <div style={{ fontSize: 17, fontWeight: 800, color: mainColor, fontVariantNumeric: "tabular-nums", fontFamily: "'DM Sans', sans-serif" }}>
+          <div style={{ fontSize: 17, fontWeight: 800, color: mainColor, fontVariantNumeric: "tabular-nums", fontFamily: "var(--ag-font)" }}>
             {value}
           </div>
         </div>
         {description && (
-          <div style={{ fontSize: 11, color: "var(--ag-ink-3)", marginTop: 2 }}>{description}</div>
+          <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 2 }}>{description}</div>
         )}
       </div>
     </div>

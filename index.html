@@ -27,20 +27,12 @@
     <link rel="preconnect" href="<!-- __BIZ_SUPABASE_URL__ -->" crossorigin />
     <link rel="dns-prefetch" href="<!-- __BIZ_SUPABASE_URL__ -->" />
 
-    <!-- Google Fonts: preconnect + preload de la CSS para evitar FOUT -->
+    <!-- Google Fonts: solo las familias del catálogo -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload"
-          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
-          as="style"
-          onload="this.onload=null;this.rel='stylesheet'" />
-    <noscript>
-      <link rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" />
-    </noscript>
     <!-- Las del catalogo (catalog-pro/tokens.css). Antes era un @import en ese
          CSS; aca el HTML de la plataforma lo puede sacar (seo-platform.mjs). -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" />
 
     <!-- Structured Data -->
     <script type="application/ld+json">

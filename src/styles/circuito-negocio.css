@@ -21,7 +21,7 @@
 }
 .cn-relato { display: grid; grid-template-columns: minmax(280px, .8fr) minmax(0, 1.5fr); gap: clamp(32px, 4vw, 72px); max-width: 1600px; margin-inline: auto; align-items: start; }
 .cn-columna { min-width: 0; }
-.cn-cabecera h2 { margin: 0; font-size: clamp(36px, 4.2vw, 68px); font-weight: 600; line-height: 1.06; letter-spacing: -.035em; }
+.cn-cabecera h2 { margin: 0; font: var(--pc-titulo); letter-spacing: -.035em; }
 .cn-intro { max-width: 30ch; margin-top: var(--ds-space-6); font-size: clamp(20px, 1.7vw, 28px); line-height: 1.4; }
 .cn-pasos { display: grid; gap: var(--ds-space-4); margin-top: var(--ds-space-8); }
 .cn-selector { display: flex; align-items: flex-start; gap: var(--ds-space-6); width: 100%; min-height: var(--ds-control-height-touch); padding: var(--ds-space-4) 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }

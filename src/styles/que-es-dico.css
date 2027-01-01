@@ -5,7 +5,7 @@
 .qd-root { position: relative; display: grid; min-height: clamp(560px, 86svh, 860px); background: var(--pl-suelo-continuo); color: var(--ds-color-zinc-400); overflow: hidden; }
 .qd-root > .qd-escena { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
 .qd-texto { position: relative; z-index: 1; align-self: center; justify-self: end; width: min(100%, 540px); margin-right: clamp(var(--ds-space-6), 8vw, 140px); padding: var(--ds-space-8) var(--pl-m); }
-.qd-antetitulo { margin: 0 0 var(--ds-space-4); color: var(--pc-oro); font-size: var(--ds-type-sm); font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+.qd-antetitulo { margin: 0 0 var(--ds-space-4); color: var(--pc-oro); font-size: var(--ds-type-sm); font-weight: 500; }
 /* Flechas a los lados del texto (Ricky, 7/nov): pasan de escena sin esperar
    la barra. Se meten hasta 12 px en el margen lateral; el titulo y las
    pestanas se corren lo mismo que el texto para que los tres arranquen en la
@@ -20,7 +20,7 @@
 .qd-flecha svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .qd-panel { grid-area: 1 / 1; opacity: 0; transform: translateY(10px); visibility: hidden; transition: opacity 520ms ease, transform 640ms cubic-bezier(.22, 1, .36, 1), visibility 0s linear 640ms; }
 .qd-panel.qd-activo { opacity: 1; transform: none; visibility: visible; transition-delay: 120ms, 120ms, 0s; }
-.qd-panel h3 { margin: 0 0 var(--ds-space-4); color: var(--ds-color-zinc-50); font-size: clamp(30px, 3.6vw, 52px); line-height: 1.08; font-weight: 500; letter-spacing: -.035em; text-wrap: balance; }
+.qd-panel h3 { margin: 0 0 var(--ds-space-4); color: var(--ds-color-zinc-50); font: var(--pc-titulo); letter-spacing: -.035em; text-wrap: balance; }
 .qd-panel p { margin: 0; max-width: 42ch; color: var(--ds-color-zinc-400); font-size: var(--ds-type-lg); line-height: 1.55; }
 /* Pestanas: la barra dorada marca cuanto falta para la siguiente escena. */
 .qd-controles { display: flex; align-items: center; gap: var(--ds-space-4); margin-top: var(--ds-space-8); }

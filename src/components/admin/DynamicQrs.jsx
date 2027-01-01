@@ -39,11 +39,11 @@ export default function DynamicQrs({ onClose, showToast }) {
   const onSave = async (qr) => {
     const saved = await upsertQr(qr);
     if (saved?.__error === "duplicate") {
-      showToast?.("⚠ Ese slug ya está en uso");
+      showToast?.("Ese slug ya está en uso");
       return false;
     }
     if (saved?.__error === "validation") {
-      showToast?.("⚠ " + (saved.message || "Datos inválidos"));
+      showToast?.("" + (saved.message || "Datos inválidos"));
       return false;
     }
     if (!saved) {
@@ -81,7 +81,7 @@ export default function DynamicQrs({ onClose, showToast }) {
       </div>
 
       <div className="ag-page-over-body">
-        <p style={{ margin: "0 0 18px", fontSize: 12.5, color: "var(--ag-ink-3)", lineHeight: 1.5 }}>
+        <p style={{ margin: "0 0 18px", fontSize: 13, color: "var(--ag-ink-3)", lineHeight: 1.5 }}>
           Creá un QR con un slug fijo que vas a imprimir. Cuando quieras, cambiás a dónde redirige sin tener que reimprimir nada.
         </p>
 
@@ -95,9 +95,9 @@ export default function DynamicQrs({ onClose, showToast }) {
           <div style={{ padding: 40, textAlign: "center", color: "var(--ag-ink-3)", fontSize: 13 }}>Cargando…</div>
         ) : qrs.length === 0 ? (
           <div className="ag-card" style={{ padding: 32, textAlign: "center" }}>
-            <div style={{ fontSize: 36, marginBottom: 10 }}>🔗</div>
+
             <div style={{ fontSize: 13, color: "var(--ag-ink-2)", fontWeight: 600, marginBottom: 4 }}>Sin QRs todavía</div>
-            <div style={{ fontSize: 12, color: "var(--ag-ink-3)" }}>Creá tu primer QR dinámico arriba.</div>
+            <div style={{ fontSize: 13, color: "var(--ag-ink-3)" }}>Creá tu primer QR dinámico arriba.</div>
           </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -159,24 +159,24 @@ function QrRow({ qr, onEdit, onDelete, showToast }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 2 }}>
           <span style={{ fontSize: 14, fontWeight: 700, color: "var(--ag-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{qr.name}</span>
-          {!qr.is_active && <span style={{ fontSize: 10, padding: "2px 6px", borderRadius: 999, background: "var(--ag-c-orders-soft)", color: "var(--ag-c-orders)", fontWeight: 700 }}>Inactivo</span>}
+          {!qr.is_active && <span style={{ fontSize: 13, padding: "2px 6px", borderRadius: 999, background: "var(--ag-c-orders-soft)", color: "var(--ag-c-orders)", fontWeight: 700 }}>Inactivo</span>}
         </div>
-        <div style={{ fontSize: 11.5, color: "var(--ag-ink-3)", fontFamily: "monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+        <div style={{ fontSize: 13, color: "var(--ag-ink-3)", fontFamily: 'var(--ag-font)', overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           /q/{qr.slug}
         </div>
-        <div style={{ fontSize: 11.5, color: "var(--ag-ink-2)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={qr.target_url}>
+        <div style={{ fontSize: 13, color: "var(--ag-ink-2)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={qr.target_url}>
           → {qr.target_url}
         </div>
-        <div style={{ fontSize: 10.5, color: "var(--ag-ink-3)", marginTop: 4 }}>
+        <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 4 }}>
           {qr.visits || 0} {qr.visits === 1 ? "visita" : "visitas"}
         </div>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 4, flexShrink: 0 }}>
-        <button type="button" onClick={onCopy} className="ag-btn-ghost" style={{ padding: "5px 8px", fontSize: 11 }}>Copiar</button>
-        <button type="button" onClick={onDownload} className="ag-btn-ghost" style={{ padding: "5px 8px", fontSize: 11 }}>PNG</button>
-        <button type="button" onClick={onEdit} className="ag-btn-ghost" style={{ padding: "5px 8px", fontSize: 11 }}>Editar</button>
-        <button type="button" onClick={onDelete} style={{ padding: "5px 8px", fontSize: 11, background: "transparent", border: "1px solid var(--ag-c-orders)", color: "var(--ag-c-orders)", borderRadius: 8, cursor: "pointer", fontFamily: "inherit", fontWeight: 600 }}>×</button>
+        <button type="button" onClick={onCopy} className="ag-btn-ghost" style={{ padding: "5px 8px", fontSize: 13 }}>Copiar</button>
+        <button type="button" onClick={onDownload} className="ag-btn-ghost" style={{ padding: "5px 8px", fontSize: 13 }}>PNG</button>
+        <button type="button" onClick={onEdit} className="ag-btn-ghost" style={{ padding: "5px 8px", fontSize: 13 }}>Editar</button>
+        <button type="button" onClick={onDelete} style={{ padding: "5px 8px", fontSize: 13, background: "transparent", border: "1px solid var(--ag-c-orders)", color: "var(--ag-c-orders)", borderRadius: 8, cursor: "pointer", fontFamily: "inherit", fontWeight: 600 }}>×</button>
       </div>
     </div>
   );
@@ -209,21 +209,21 @@ function QrForm({ data, onClose, onSave }) {
 
         <label className="ag-field-lbl">Slug (lo que va impreso en el QR) *</label>
         <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 4 }}>
-          <span style={{ fontSize: 12, color: "var(--ag-ink-3)", fontFamily: "monospace" }}>/q/</span>
+          <span style={{ fontSize: 13, color: "var(--ag-ink-3)", fontFamily: 'var(--ag-font)' }}>/q/</span>
           <input
             className="ag-field-input"
             value={f.slug}
             onChange={e => set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 50))}
             placeholder="ej: menu, mesa-5, promo2026"
-            style={{ flex: 1, fontFamily: "monospace" }}
+            style={{ flex: 1, fontFamily: 'var(--ag-font)' }}
             disabled={isExisting}
           />
           {!isExisting && (
             <button type="button" onClick={() => set("slug", generateRandomSlug())}
-              className="ag-btn-ghost" style={{ padding: "8px 10px", fontSize: 12 }}>🎲</button>
+              className="ag-btn-ghost" style={{ padding: "8px 10px", fontSize: 13 }}>Generar al azar</button>
           )}
         </div>
-        <p style={{ margin: "0 0 14px", fontSize: 11, color: "var(--ag-ink-3)", lineHeight: 1.5 }}>
+        <p style={{ margin: "0 0 14px", fontSize: 13, color: "var(--ag-ink-3)", lineHeight: 1.5 }}>
           {isExisting
             ? "El slug no se puede cambiar después de imprimir el QR."
             : "Solo letras, números, guión y guión bajo. Una vez creado no podés cambiarlo (los QR físicos ya impresos romperían)."}
@@ -240,7 +240,7 @@ function QrForm({ data, onClose, onSave }) {
         <div className="ag-card" style={{ padding: "10px 14px", marginBottom: 18, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ag-ink)" }}>QR activo</div>
-            <div style={{ fontSize: 11, color: "var(--ag-ink-3)", marginTop: 2 }}>Si lo apagás, el QR físico muestra 404.</div>
+            <div style={{ fontSize: 13, color: "var(--ag-ink-3)", marginTop: 2 }}>Si lo apagás, el QR físico muestra 404.</div>
           </div>
           <button type="button" onClick={() => set("is_active", !f.is_active)} aria-pressed={f.is_active}
             style={{
@@ -264,7 +264,7 @@ function QrForm({ data, onClose, onSave }) {
         </button>
 
         {!canSave && (
-          <div style={{ fontSize: 11.5, color: "var(--ag-ink-3)", margin: "8px 0 0", textAlign: "center" }}>
+          <div style={{ fontSize: 13, color: "var(--ag-ink-3)", margin: "8px 0 0", textAlign: "center" }}>
             {!f.name.trim() ? "Ingresá un nombre" :
              !f.slug.trim() ? "Ingresá un slug" :
              !/^[a-zA-Z0-9_-]+$/.test(f.slug) ? "Slug solo letras/números/guión" :

@@ -65,7 +65,7 @@
 .ag-kds-estacion > b {
   font-family: var(--ag-font-mono);
   font-weight: 600;
-  font-size: 12.5px;
+  font-size: var(--ag-note-size);
   color: var(--ag-ink-3);
   font-variant-numeric: tabular-nums;
 }
@@ -86,10 +86,10 @@
   align-items: center;
   gap: var(--ag-sp-3);
   font-family: var(--ag-font-mono);
-  font-size: 12px;
+  font-size: var(--ag-note-size);
   color: var(--ag-ink-3);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .ag-kds-demorados {
@@ -154,10 +154,10 @@
 .ag-kds-zona {
   grid-column: 1;
   font-family: var(--ag-font-mono);
-  font-size: 10px;
+  font-size: var(--ag-note-size);
   font-weight: 700;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ag-ok);
 }
 
@@ -175,7 +175,7 @@
 
 .ag-kds-sub {
   grid-column: 1;
-  font-size: 12px;
+  font-size: var(--ag-note-size);
   color: var(--ag-ink-3);
 }
 
@@ -200,10 +200,10 @@
 .ag-kds-cronometro small {
   display: block;
   margin-top: 4px;
-  font-size: 9.5px;
+  font-size: var(--ag-note-size);
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   opacity: 0.9;
 }
 
@@ -236,14 +236,14 @@
   padding: 8px 14px;
   background: var(--ag-bad-bg);
   border-left: 3px solid var(--ag-bad);
-  color: var(--ag-bad-ink, var(--ag-bad));
+  color: var(--ag-bad);
   font-size: 13px;
   font-weight: 640;
 }
 
 .ag-kds-alergia::before {
   content: '◆';
-  font-size: 9px;
+  font-size: var(--ag-note-size);
   line-height: 1;
 }
 
@@ -300,17 +300,17 @@
 /* Los modificadores van en oro: es lo que hay que leer SI O SI antes de
    cocinar, y lo que mas facil se pasa por alto cuando va en gris. */
 .ag-kds-plato-mod {
-  font-size: 12.5px;
+  font-size: var(--ag-note-size);
   line-height: 1.3;
   color: var(--ag-accent);
 }
 
 .ag-kds-plato-estacion {
   font-family: var(--ag-font-mono);
-  font-size: 10px;
+  font-size: var(--ag-note-size);
   font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ag-ink-3);
   padding-top: 4px;
   white-space: nowrap;
@@ -371,9 +371,9 @@
   gap: var(--ag-sp-3);
   flex-wrap: wrap;
   font-family: var(--ag-font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--ag-note-size);
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ag-ink-3);
 }
 
@@ -385,7 +385,7 @@
 .ag-kds-leyenda [data-e='atencion']  i { background: var(--ag-warn); }
 .ag-kds-leyenda [data-e='demorado']  i { background: var(--ag-bad); }
 
-.ag-kds-ayuda { color: var(--ag-accent); text-transform: none; letter-spacing: 0; font-size: 11.5px; }
+.ag-kds-ayuda { color: var(--ag-accent); text-transform: none; letter-spacing: 0; font-size: var(--ag-note-size); }
 
 .ag-kds-vacio {
   grid-column: 1 / -1;
@@ -444,10 +444,10 @@
 
 .ag-kds-riel-demorados > span:first-child {
   font-family: var(--ag-font-mono);
-  font-size: 9.5px;
+  font-size: var(--ag-note-size);
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ag-ink-3);
 }
 
@@ -462,7 +462,7 @@
 
 .ag-kds-riel-demorados[data-hay='false'] > strong { color: var(--ag-ink-3); }
 
-.ag-kds-riel-demorados > small { font-size: 10.5px; color: var(--ag-ink-3); }
+.ag-kds-riel-demorados > small { font-size: var(--ag-note-size); color: var(--ag-ink-3); }
 
 /* Tres columnas y platos mas compactos: menos tickets a la vez, cada uno mas
    grande, que es lo que sirve cuando se toca en vez de mirar. */
@@ -536,9 +536,9 @@
 .ag-kds-sector em {
   font-style: normal;
   font-family: var(--ag-font-mono);
-  font-size: 9.5px;
+  font-size: var(--ag-note-size);
   font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ag-ink-3);
 }

@@ -31,11 +31,11 @@ const isFoodExpense = esCompraDeInsumos;
 const MONTH_NAMES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
 const PAYMENT_LABELS = {
-  efectivo:      { label: 'Efectivo',     color: 'var(--ag-c-sales)',   icon: '💵' },
-  transferencia: { label: 'Transferencia',color: 'var(--ag-c-prep)',    icon: '🏦' },
-  mercadopago:   { label: 'MercadoPago',  color: 'var(--ag-c-crm)',     icon: '💳' },
-  tarjeta:       { label: 'Tarjeta',      color: 'var(--ag-c-stock)',   icon: '💳' },
-  otro:          { label: 'Sin especificar', color: 'var(--ag-ink-3)',  icon: '❓' },
+  efectivo:      { label: 'Efectivo',     color: 'var(--ag-c-sales)' },
+  transferencia: { label: 'Transferencia',color: 'var(--ag-c-prep)' },
+  mercadopago:   { label: 'MercadoPago',  color: 'var(--ag-c-crm)' },
+  tarjeta:       { label: 'Tarjeta',      color: 'var(--ag-c-stock)' },
+  otro:          { label: 'Sin especificar', color: 'var(--ag-ink-3)' },
 };
 
 function pad(n) { return n < 10 ? '0' + n : '' + n; }
@@ -269,7 +269,7 @@ export default function MonthSummary({
           className="ag-cta"
           onClick={handleExport}
           aria-label="Exportar informe del mes"
-          style={{ padding: '7px 14px', fontSize: 12, gap: 6 }}
+          style={{ padding: '7px 14px', fontSize: 13, gap: 6 }}
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -287,8 +287,8 @@ export default function MonthSummary({
           </svg>
         </button>
         <div style={{ flex: 1, textAlign: 'center' }}>
-          <h1 style={{ fontFamily: "'DM Sans', sans-serif", fontWeight: 800, fontSize: 22, margin: 0, color: 'var(--ag-ink)', letterSpacing: '-0.01em' }}>{monthLabel}</h1>
-          <p style={{ margin: '2px 0 0', fontSize: 11.5, color: 'var(--ag-ink-3)' }}>
+          <h1 style={{ fontFamily: "var(--ag-font)", fontWeight: 800, fontSize: 22, margin: 0, color: 'var(--ag-ink)', letterSpacing: '-0.01em' }}>{monthLabel}</h1>
+          <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--ag-ink-3)' }}>
             {isCurrentMonth ? 'Mes en curso · datos en vivo' : 'Cerrado'}
           </p>
         </div>
@@ -372,14 +372,14 @@ export default function MonthSummary({
                   borderLeft: `3px solid ${palette.bar}`,
                 }}>
                   <div style={{ fontSize: 13, fontWeight: 700, color: palette.text, marginBottom: 4 }}>
-                    {r.icon} {r.title}
+                    {r.title}
                   </div>
-                  <div style={{ fontSize: 11.5, color: 'var(--ag-ink-2)', lineHeight: 1.45 }}>{r.body}</div>
+                  <div style={{ fontSize: 13, color: 'var(--ag-ink-2)', lineHeight: 1.45 }}>{r.body}</div>
                 </div>
               );
             })}
           </div>
-          <p style={{ fontSize: 10.5, color: 'var(--ag-ink-3)', fontStyle: 'italic', margin: '12px 0 0' }}>
+          <p style={{ fontSize: 13, color: 'var(--ag-ink-3)', fontStyle: 'italic', margin: '12px 0 0' }}>
             Generado localmente con reglas determinísticas. Cuando integremos un proveedor de IA, este análisis se hace más profundo.
           </p>
         </AnaCard>
@@ -437,14 +437,14 @@ export default function MonthSummary({
           meta={`${ms.length} ventas`}
           onClick={() => setDetail('income')}
         >
-          <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--ag-ink)', fontFamily: "'DM Sans', sans-serif", letterSpacing: '-0.01em', marginTop: 6, marginBottom: 12 }}>
+          <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--ag-ink)', fontFamily: "var(--ag-font)", letterSpacing: '-0.01em', marginTop: 6, marginBottom: 12 }}>
             ${formatInt(totalIngresos)}
           </div>
           {byPayment.length === 0 ? (
-            <p style={{ fontSize: 12, color: 'var(--ag-ink-3)', margin: 0, fontStyle: 'italic' }}>Sin ventas en este mes</p>
+            <p style={{ fontSize: 13, color: 'var(--ag-ink-3)', margin: 0, fontStyle: 'italic' }}>Sin ventas en este mes</p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
-              <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--ag-ink-3)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ag-ink-3)', textTransform: 'none', letterSpacing: '0.06em' }}>
                 Por medio de pago · ticket prom ${formatInt(ticketAvg)}
               </div>
               {byPayment.map(([m, v]) => {
@@ -453,10 +453,10 @@ export default function MonthSummary({
                 const sharePct = totalIngresos > 0 ? (v / totalIngresos) * 100 : 0;
                 return (
                   <div key={m}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, fontSize: 12.5 }}>
-                      <span style={{ color: 'var(--ag-ink)', fontWeight: 600 }}>{meta.icon} {meta.label}</span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, fontSize: 13 }}>
+                      <span style={{ color: 'var(--ag-ink)', fontWeight: 600 }}>{meta.label}</span>
                       <span style={{ color: meta.color, fontWeight: 700 }}>
-                        ${formatInt(v)} <span style={{ color: 'var(--ag-ink-3)', fontWeight: 500, fontSize: 11 }}>({sharePct.toFixed(0)}%)</span>
+                        ${formatInt(v)} <span style={{ color: 'var(--ag-ink-3)', fontWeight: 500, fontSize: 13 }}>({sharePct.toFixed(0)}%)</span>
                       </span>
                     </div>
                     <div style={{ height: 6, background: 'var(--ag-bg-soft)', borderRadius: 3, overflow: 'hidden' }}>
@@ -478,7 +478,7 @@ export default function MonthSummary({
           meta={`${me.length + mw.length} movimientos`}
           onClick={() => setDetail('expenses')}
         >
-          <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--ag-c-orders)', fontFamily: "'DM Sans', sans-serif", letterSpacing: '-0.01em', marginTop: 6, marginBottom: 12 }}>
+          <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--ag-c-orders)', fontFamily: "var(--ag-font)", letterSpacing: '-0.01em', marginTop: 6, marginBottom: 12 }}>
             ${formatInt(totalEgresos)}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
@@ -495,20 +495,20 @@ export default function MonthSummary({
       {verGanancia && <div style={{ marginBottom: 14 }}>
         <AnaCard title="Resultado" state={ganancia >= 0 ? 'crm' : 'orders'} meta={`${margenPct.toFixed(1)}% margen`}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '8px 0 10px' }}>
-            <span style={{ fontSize: 12.5, color: 'var(--ag-ink-2)', fontWeight: 600 }}>Margen bruto</span>
+            <span style={{ fontSize: 13, color: 'var(--ag-ink-2)', fontWeight: 600 }}>Margen bruto</span>
             <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--ag-c-sales)' }}>${formatInt(margenBruto)}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '8px 0', borderTop: '1px solid var(--ag-line)' }}>
-            <span style={{ fontSize: 12.5, color: 'var(--ag-ink-2)', fontWeight: 600 }}>− Gastos del mes</span>
+            <span style={{ fontSize: 13, color: 'var(--ag-ink-2)', fontWeight: 600 }}>− Gastos del mes</span>
             <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--ag-c-orders)' }}>−${formatInt(totalGastos)}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '8px 0', borderTop: '1px solid var(--ag-line)' }}>
-            <span style={{ fontSize: 12.5, color: 'var(--ag-ink-2)', fontWeight: 600 }}>− Merma valorizada</span>
+            <span style={{ fontSize: 13, color: 'var(--ag-ink-2)', fontWeight: 600 }}>− Merma valorizada</span>
             <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--ag-c-orders)' }}>−${formatInt(mermaCost)}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '12px 0 4px', borderTop: '2px solid var(--ag-c-terra)' }}>
             <span style={{ fontSize: 14, color: 'var(--ag-ink)', fontWeight: 700 }}>Ganancia neta</span>
-            <span style={{ fontSize: 22, fontWeight: 800, color: ganancia >= 0 ? 'var(--ag-c-sales)' : 'var(--ag-c-orders)', fontFamily: "'DM Sans', sans-serif", letterSpacing: '-0.01em' }}>
+            <span style={{ fontSize: 22, fontWeight: 800, color: ganancia >= 0 ? 'var(--ag-c-sales)' : 'var(--ag-c-orders)', fontFamily: "var(--ag-font)", letterSpacing: '-0.01em' }}>
               ${formatInt(ganancia)}
             </span>
           </div>
@@ -527,10 +527,10 @@ export default function MonthSummary({
             <div style={{ marginTop: 8 }}>
               {topProducts.map((p, i) => (
                 <div key={p.recipe.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: i === 0 ? 'none' : '1px solid var(--ag-line)' }}>
-                  <div style={{ width: 26, height: 26, borderRadius: 8, background: 'var(--ag-c-recipes-soft)', color: 'var(--ag-c-recipes)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 800, flexShrink: 0 }}>#{i + 1}</div>
+                  <div style={{ width: 26, height: 26, borderRadius: 8, background: 'var(--ag-c-recipes-soft)', color: 'var(--ag-c-recipes)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800, flexShrink: 0 }}>#{i + 1}</div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ag-ink)' }}>{p.recipe.name}</div>
-                    <div style={{ fontSize: 11, color: 'var(--ag-ink-3)' }}>{p.qty} uds</div>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ag-ink)' }}>{p.recipe.name}</div>
+                    <div style={{ fontSize: 13, color: 'var(--ag-ink-3)' }}>{p.qty} uds</div>
                   </div>
                   <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ag-ink)' }}>${formatInt(p.total)}</div>
                 </div>
@@ -555,10 +555,10 @@ export default function MonthSummary({
                 const sharePct = totalGastos > 0 ? (d.total / totalGastos) * 100 : 0;
                 return (
                   <div key={cat}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, fontSize: 12.5 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, fontSize: 13 }}>
                       <span style={{ color: 'var(--ag-ink)', fontWeight: 600, textTransform: 'capitalize' }}>{cat}</span>
                       <span style={{ color: 'var(--ag-c-orders)', fontWeight: 700 }}>
-                        ${formatInt(d.total)} <span style={{ color: 'var(--ag-ink-3)', fontWeight: 500, fontSize: 11 }}>({sharePct.toFixed(0)}%)</span>
+                        ${formatInt(d.total)} <span style={{ color: 'var(--ag-ink-3)', fontWeight: 500, fontSize: 13 }}>({sharePct.toFixed(0)}%)</span>
                       </span>
                     </div>
                     <div style={{ height: 6, background: 'var(--ag-bg-soft)', borderRadius: 3, overflow: 'hidden' }}>
@@ -579,7 +579,7 @@ export default function MonthSummary({
 function BreakItem({ label, value }) {
   return (
     <div>
-      <div style={{ fontSize: 10.5, color: 'var(--ag-ink-3)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700, marginBottom: 3 }}>{label}</div>
+      <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', textTransform: 'none', letterSpacing: '0.05em', fontWeight: 700, marginBottom: 3 }}>{label}</div>
       <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ag-ink)' }}>${formatInt(value)}</div>
     </div>
   );
@@ -615,10 +615,10 @@ function DetailScreen({
       </div>
 
       <div style={{ padding: '6px 0 16px' }}>
-        <div style={{ fontSize: 11.5, color: 'var(--ag-ink-3)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700, marginBottom: 3 }}>{monthLabel}</div>
-        <h1 style={{ fontFamily: "'DM Sans', sans-serif", fontWeight: 800, fontSize: 22, margin: 0, color: 'var(--ag-ink)', letterSpacing: '-0.01em' }}>{cfg.t}</h1>
-        <div style={{ fontSize: 12, color: 'var(--ag-ink-3)', marginTop: 2 }}>{cfg.sub}</div>
-        <div style={{ fontSize: 26, fontWeight: 800, color: cfg.color, fontFamily: "'DM Sans', sans-serif", marginTop: 6 }}>
+        <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', textTransform: 'none', letterSpacing: '0.08em', fontWeight: 700, marginBottom: 3 }}>{monthLabel}</div>
+        <h1 style={{ fontFamily: "var(--ag-font)", fontWeight: 800, fontSize: 22, margin: 0, color: 'var(--ag-ink)', letterSpacing: '-0.01em' }}>{cfg.t}</h1>
+        <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginTop: 2 }}>{cfg.sub}</div>
+        <div style={{ fontSize: 26, fontWeight: 800, color: cfg.color, fontFamily: "var(--ag-font)", marginTop: 6 }}>
           ${formatInt(cfg.total)}
         </div>
       </div>
@@ -664,8 +664,8 @@ function IncomeList({ ms, recipes, getPaymentMethod }) {
         return (
           <div key={day} style={{ marginBottom: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--ag-ink-3)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{fmtDate(day)}</span>
-              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ag-c-sales)' }}>${formatInt(dayTotal)}</span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ag-ink-3)', textTransform: 'none', letterSpacing: '0.06em' }}>{fmtDate(day)}</span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ag-c-sales)' }}>${formatInt(dayTotal)}</span>
             </div>
             <div className="ag-card" style={{ padding: 4 }}>
               {items.map((s, i) => {
@@ -674,10 +674,10 @@ function IncomeList({ ms, recipes, getPaymentMethod }) {
                 const meta = PAYMENT_LABELS[pm] || PAYMENT_LABELS.otro;
                 return (
                   <div key={s.id || i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 10px', borderTop: i === 0 ? 'none' : '1px solid var(--ag-line)' }}>
-                    <div style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--ag-c-sales-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, flexShrink: 0 }}>{meta.icon}</div>
+
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ag-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r?.name || 'Producto'}</div>
-                      <div style={{ fontSize: 11, color: 'var(--ag-ink-3)' }}>{s.qty || 1} u · {meta.label}</div>
+                      <div style={{ fontSize: 13, color: 'var(--ag-ink-3)' }}>{s.qty || 1} u · {meta.label}</div>
                     </div>
                     <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--ag-c-sales)' }}>${formatInt(s.total || 0)}</div>
                   </div>
@@ -701,7 +701,7 @@ function ExpensesList({ me, mw, ingredients, costoMP }) {
       label: e.category || e.label || 'Gasto',
       hint: e.note || (e.is_fixed ? 'Fijo' : 'Variable'),
       amount: e.amount || 0,
-      icon: '💸',
+
       id: 'e-' + e.id,
     }));
     mw.forEach(w => {
@@ -713,7 +713,7 @@ function ExpensesList({ me, mw, ingredients, costoMP }) {
         label: `Merma: ${ig?.name || 'ingrediente'}`,
         hint: `${w.qty || 0} ${ig?.unit || ''} · ${w.reason || 'otro'}`,
         amount: cost,
-        icon: '🗑️',
+
         id: 'w-' + w.id,
       });
     });
@@ -727,8 +727,8 @@ function ExpensesList({ me, mw, ingredients, costoMP }) {
         <div className="ag-card" style={{ padding: '12px 14px', marginBottom: 14, background: 'var(--ag-bg-card)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ag-ink)' }}>Costo materia prima (consumida)</div>
-              <div style={{ fontSize: 11, color: 'var(--ag-ink-3)' }}>Estimado por ventas × receta. No es una operación.</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ag-ink)' }}>Costo materia prima (consumida)</div>
+              <div style={{ fontSize: 13, color: 'var(--ag-ink-3)' }}>Estimado por ventas × receta. No es una operación.</div>
             </div>
             <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ag-ink)' }}>${formatInt(costoMP)}</div>
           </div>
@@ -741,10 +741,10 @@ function ExpensesList({ me, mw, ingredients, costoMP }) {
           <div className="ag-card" style={{ padding: 4 }}>
             {combined.map((item, i) => (
               <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 10px', borderTop: i === 0 ? 'none' : '1px solid var(--ag-line)' }}>
-                <div style={{ width: 32, height: 32, borderRadius: 8, background: item.type === 'waste' ? 'var(--ag-c-stock-soft)' : 'var(--ag-c-orders-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, flexShrink: 0 }}>{item.icon}</div>
+
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ag-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.label}</div>
-                  <div style={{ fontSize: 11, color: 'var(--ag-ink-3)' }}>{fmtDate(item.date)} · {item.hint}</div>
+                  <div style={{ fontSize: 13, color: 'var(--ag-ink-3)' }}>{fmtDate(item.date)} · {item.hint}</div>
                 </div>
                 <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--ag-c-orders)' }}>−${formatInt(item.amount)}</div>
               </div>
@@ -765,10 +765,10 @@ function ProductsList({ products }) {
         const sharePct = totalQty > 0 ? (p.qty / totalQty) * 100 : 0;
         return (
           <div key={p.recipe.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 10px', borderTop: i === 0 ? 'none' : '1px solid var(--ag-line)' }}>
-            <div style={{ width: 30, height: 30, borderRadius: 8, background: 'var(--ag-c-recipes-soft)', color: 'var(--ag-c-recipes)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 800, flexShrink: 0 }}>#{i + 1}</div>
+            <div style={{ width: 30, height: 30, borderRadius: 8, background: 'var(--ag-c-recipes-soft)', color: 'var(--ag-c-recipes)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800, flexShrink: 0 }}>#{i + 1}</div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ag-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.recipe.name}</div>
-              <div style={{ fontSize: 11, color: 'var(--ag-ink-3)' }}>{p.qty} u · {sharePct.toFixed(1)}% del volumen</div>
+              <div style={{ fontSize: 13, color: 'var(--ag-ink-3)' }}>{p.qty} u · {sharePct.toFixed(1)}% del volumen</div>
             </div>
             <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--ag-ink)' }}>${formatInt(p.total)}</div>
           </div>
@@ -792,10 +792,10 @@ function GastosByCatList({ groups }) {
             {d.items.sort((a, b) => (b.date || '').localeCompare(a.date || '')).map((e, i) => (
               <div key={e.id || i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderTop: i === 0 ? 'none' : '1px solid var(--ag-line)' }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ag-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ag-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {e.note || e.label || cat}
                   </div>
-                  <div style={{ fontSize: 11, color: 'var(--ag-ink-3)' }}>{fmtDate(e.date)} · {e.is_fixed ? 'Fijo' : 'Variable'}</div>
+                  <div style={{ fontSize: 13, color: 'var(--ag-ink-3)' }}>{fmtDate(e.date)} · {e.is_fixed ? 'Fijo' : 'Variable'}</div>
                 </div>
                 <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ag-c-orders)' }}>−${formatInt(e.amount || 0)}</div>
               </div>

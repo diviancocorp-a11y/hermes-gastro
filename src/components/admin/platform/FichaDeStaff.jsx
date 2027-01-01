@@ -23,15 +23,15 @@ import { nombreDePais, etiquetaFiscal, camposDeCobro } from '../../../modules/do
 import { campoDeCobro, MODALIDADES } from '../../../modules/legajo';
 
 const C = {
-  card: '#1a1a1c', line: '#2a2a2e',
-  tx: '#f5f5f4', t2: '#a1a1aa', t3: '#71717a', ac: '#e8b947',
-  ok: '#4ade80', warn: '#fbbf24',
+  card: 'var(--dico-placa)', line: 'var(--dico-linea)',
+  tx: 'var(--dico-texto)', t2: 'var(--dico-suave)', t3: 'var(--dico-suave)', ac: 'var(--dico-oro-texto)',
+  ok: 'var(--dico-estado-listo)', warn: 'var(--dico-estado-mirar)',
 };
 
 function Dato({ etiqueta, children }) {
   return (
     <div style={{ display: 'grid', gap: 3 }}>
-      <span style={{ fontSize: 11.5, color: C.t3 }}>{etiqueta}</span>
+      <span style={{ fontSize: 13, color: C.t3 }}>{etiqueta}</span>
       <span style={{ fontSize: 13.5, color: C.tx }}>{children || '—'}</span>
     </div>
   );
@@ -41,7 +41,7 @@ function Grupo({ titulo, children }) {
   return (
     <section style={{ display: 'grid', gap: 10 }}>
       <h3 style={{
-        fontSize: 12, margin: 0, color: C.t2, textTransform: 'uppercase',
+        fontSize: 13, margin: 0, color: C.t2, textTransform: 'none',
         letterSpacing: '0.05em', fontWeight: 700,
       }}>
         {titulo}
@@ -70,7 +70,7 @@ function Imagen({ path, alto = 150, redonda = false }) {
   if (!path) return null;
   if (!url) {
     return (
-      <span style={{ fontSize: 12, color: C.t3 }}>Cargando imagen…</span>
+      <span style={{ fontSize: 13, color: C.t3 }}>Cargando imagen…</span>
     );
   }
   return (
@@ -106,7 +106,7 @@ export default function FichaDeStaff({ ficha, onCerrar }) {
           ? <Imagen path={l.foto_perfil_path} alto={56} redonda />
           : (
             <span style={{
-              width: 56, height: 56, borderRadius: '50%', background: '#111113',
+              width: 56, height: 56, borderRadius: '50%', background: 'var(--dico-fondo)',
               border: `1px solid ${C.line}`, display: 'flex',
               alignItems: 'center', justifyContent: 'center',
               fontSize: 18, color: C.t3,
@@ -116,7 +116,7 @@ export default function FichaDeStaff({ ficha, onCerrar }) {
           )}
         <div style={{ flex: 1, minWidth: 0 }}>
           <strong style={{ fontSize: 15 }}>{nombre}</strong>
-          <div style={{ fontSize: 12, color: C.t3, marginTop: 3 }}>
+          <div style={{ fontSize: 13, color: C.t3, marginTop: 3 }}>
             {ficha.email}
           </div>
         </div>
@@ -124,7 +124,7 @@ export default function FichaDeStaff({ ficha, onCerrar }) {
           type="button" onClick={onCerrar}
           style={{
             border: `1px solid ${C.line}`, background: 'transparent', color: C.t2,
-            borderRadius: 7, padding: '5px 11px', font: 'inherit', fontSize: 12,
+            borderRadius: 7, padding: '5px 11px', font: 'inherit', fontSize: 13,
             cursor: 'pointer',
           }}
         >
@@ -138,8 +138,8 @@ export default function FichaDeStaff({ ficha, onCerrar }) {
 
       {l === null && (
         <div style={{
-          fontSize: 12.5, padding: '10px 12px', borderRadius: 8, lineHeight: 1.5,
-          background: 'rgba(251,191,36,0.10)', color: C.warn,
+          fontSize: 13, padding: '10px 12px', borderRadius: 8, lineHeight: 1.5,
+          background: 'color-mix(in srgb, var(--dico-estado-mirar) 10%, transparent)', color: C.warn,
         }}>
           Todavía no cargó ningún dato. Los completa la persona al entrar por
           primera vez: no se pueden cargar desde acá, porque un documento que
@@ -151,8 +151,8 @@ export default function FichaDeStaff({ ficha, onCerrar }) {
         <>
           {!l.completado_at && (
             <div style={{
-              fontSize: 12.5, padding: '9px 11px', borderRadius: 8,
-              background: 'rgba(251,191,36,0.10)', color: C.warn,
+              fontSize: 13, padding: '9px 11px', borderRadius: 8,
+              background: 'color-mix(in srgb, var(--dico-estado-mirar) 10%, transparent)', color: C.warn,
             }}>
               Legajo incompleto. No puede entrar a la consola hasta terminarlo.
             </div>
@@ -202,7 +202,7 @@ export default function FichaDeStaff({ ficha, onCerrar }) {
             <Dato etiqueta="Titular">
               {l.titular_cuenta}
               {l.titular_es_empresa && (
-                <span style={{ color: C.t3, fontSize: 11.5 }}> · empresa</span>
+                <span style={{ color: C.t3, fontSize: 13 }}> · empresa</span>
               )}
             </Dato>
           </Grupo>

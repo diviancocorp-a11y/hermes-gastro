@@ -111,7 +111,7 @@ export default function LoginScreen({ onLogin }) {
           )}
 
           {!recuperando && (
-            <label style={{ display:"flex", alignItems:"center", gap:8, padding:"6px 4px", fontSize:12, color:"rgba(255,255,255,0.65)", cursor:"pointer", userSelect:"none", textAlign:"left" }}>
+            <label style={{ display:"flex", alignItems:"center", gap:8, padding:"6px 4px", minHeight:"var(--dico-toque)", font:"var(--dico-letra-nota-panel)", color:"var(--dico-suave)", cursor:"pointer", userSelect:"none", textAlign:"left" }}>
               <input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}
                 style={{ width:14, height:14, accentColor:GOLD, cursor:"pointer" }} />
               Recordar sesión
@@ -119,7 +119,7 @@ export default function LoginScreen({ onLogin }) {
           )}
 
           {recuperando && (
-            <p style={{ margin:"2px 4px 0", fontSize:12, lineHeight:1.5, color:"rgba(255,255,255,0.6)", textAlign:"left" }}>
+            <p style={{ margin:"2px 4px 0", font:"var(--dico-letra-nota-panel)", color:"var(--dico-suave)", textAlign:"left" }}>
               Te mandamos un mail con un link para elegir una contraseña nueva.
             </p>
           )}

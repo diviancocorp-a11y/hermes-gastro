@@ -26,20 +26,15 @@ body[data-ui-owner="admin"],
    * Butler queda para los momentos editoriales, con su propio token: no se
    * fuerza dentro de datos densos, tablas ni controles. */
   --ag-font: var(--ms-font-system);
+  --ag-note-size: 13px;
   --ag-font-display: var(--ms-font-soul);
   --ag-font-mono: var(--ms-font-mono);
 
-  /* ── Tinta (Phase 3B: escala Zinc) ────────────────────────────────────
-   * ink-3 pasa de #9CA3AF a Zinc 500. El valor viejo daba 2.5:1 sobre la
-   * superficie clara y era la deuda que Phase 3A dejo anotada: no se
-   * parcheo sobre el lenguaje viejo, se resuelve con el token nuevo.
-   *   ink   19.90:1   ink-2  7.73:1   ink-3  4.83:1   (sobre White)
-   * Los tres escalones siguen siendo distinguibles y los tres pasan 4.5. */
-  --ag-ink: var(--ms-zinc-950);
-  --ag-ink-2: var(--ms-zinc-600);
-  --ag-ink-3: var(--ms-zinc-500);
-  --ag-line: var(--ms-zinc-200);
-  --ag-line-strong: var(--ms-zinc-300);
+  --ag-ink: var(--dico-texto);
+  --ag-ink-2: var(--dico-suave);
+  --ag-ink-3: var(--dico-suave);
+  --ag-line: var(--dico-linea);
+  --ag-line-strong: color-mix(in srgb, var(--dico-suave) 60%, var(--dico-linea));
 
   /* Paleta por sección — sólido + soft */
   --ag-c-sales:   #2A9D6E;  --ag-c-sales-soft:   #DFF1E8;
@@ -73,87 +68,50 @@ body[data-ui-owner="admin"],
   --ag-c-yellow:  var(--ms-gold);
   --ag-c-green:   var(--ms-ok);
 
-  /* Backgrounds light — page = muted (#F9FAFB), card = #FFFFFF */
-  --ag-bg:       var(--ms-zinc-50);
-  --ag-bg-card:  var(--ms-white);
-  --ag-bg-soft:  rgba(9, 9, 11, 0.04);
-  /* Chasis: la estructura (topbar, nav) lee como material, no como tarjeta. */
-  --ag-chassis:      var(--ms-zinc-950);
-  --ag-chassis-ink:  var(--ms-zinc-100);
+  --ag-bg: var(--dico-fondo);
+  --ag-bg-card: var(--dico-placa);
+  --ag-bg-soft: color-mix(in srgb, var(--ag-ink) 4%, transparent);
+  --ag-chassis: var(--ms-zinc-950);
+  --ag-chassis-ink: var(--ms-zinc-100);
   --ag-chassis-ink-2: var(--ms-zinc-400);
-
-  /* ── Superficies y estados de las pantallas operativas (Phase 3A) ──
-   * Estos tokens los consumian `components/admin/platform/**` desde hace
-   * meses y NO EXISTIAN: cada `var(--ag-surface, #fffdf7)` caia a su
-   * fallback, que es un literal fijo. El fondo quedaba congelado mientras
-   * el texto —`var(--ag-ink)`, que si existe— seguia al tema.
-   *
-   * En oscuro eso daba texto #E5E5E5 sobre fondo #FFFDF7: contraste 1.24:1
-   * contra un minimo de 4.5. La pantalla de cobro era ilegible. Medido:
-   * 20 de 23 elementos con texto incumplian.
-   *
-   * `--ag-surface` conserva el crema del claro para no cambiar esa vista;
-   * lo que se agrega es el valor oscuro que faltaba. */
-  --ag-surface:      var(--ms-white);
-  --ag-surface-2:    rgba(9, 9, 11, 0.05);
-  --ag-accent:       var(--ms-gold);
-  --ag-accent-soft:  var(--ms-gold-soft);
-  /* El acento RELLENO conserva su funcion (fondo de accion con tinta oscura),
-     pero como BORDE de seleccion sobre la superficie clara da 1.8:1, por
-     debajo del 3:1 que pide un estado de control. Por eso hay dos: el relleno
-     no cambia y el borde se oscurece. */
-  /* 5.54:1 sobre blanco. Cierra la segunda deuda de Phase 3A: los bordes
-     activos de EditorDeMesa y MapaDeMesas pasan a este token. */
+  --ag-surface: var(--ag-bg-card);
+  --ag-surface-2: color-mix(in srgb, var(--ag-ink) 5%, transparent);
+  --ag-accent: var(--ms-gold);
+  --ag-accent-soft: var(--ms-gold-soft);
   --ag-accent-border: var(--ms-gold-ink);
-  /* Solidos de accion: se pintan como FONDO con texto claro encima. */
-  --ag-ok:           var(--ms-ok);
-  --ag-bad:          var(--ms-bad);
-  --ag-warn:         var(--ms-warn);
-  /* La tinta que va ENCIMA del solido de error cambia con el tema: el rojo
-     claro pide texto blanco (6.54:1) y el rojo del oscuro pide tinta
-     (7.19:1). Un solo valor fijo falla en uno de los dos. */
-  --ag-bad-ink:      #FFFFFF;
-  /* Igual sobre el solido de exito: blanco da 5.39:1 sobre el verde claro. */
-  --ag-ok-ink:       #FFFFFF;
-  /* Tintes de estado: fondo suave con el solido de arriba como texto. */
-  --ag-ok-bg:        #E6F4EA;
-  --ag-bad-bg:       #FCE8E6;
-  --ag-warn-bg:      #FDF0E3;
+  --ag-ok: var(--ms-ok);
+  --ag-bad: var(--ms-bad);
+  --ag-warn: var(--ms-warn);
+  --ag-bad-ink: #FFFFFF;
+  --ag-ok-ink: #FFFFFF;
+  --ag-ok-bg: color-mix(in srgb, var(--ag-ok) 6%, var(--ag-surface));
+  --ag-bad-bg: color-mix(in srgb, var(--ag-bad) 6%, var(--ag-surface));
+  --ag-warn-bg: color-mix(in srgb, var(--ag-warn) 6%, var(--ag-surface));
 
   /* Sombras */
   --ag-sh-sm: 0 1px 2px rgba(26, 24, 23, 0.04);
   --ag-sh-md: 0 1px 2px rgba(26, 24, 23, 0.04), 0 4px 14px rgba(26, 24, 23, 0.06);
   --ag-sh-lg: 0 8px 24px rgba(26, 24, 23, 0.12);
 
-  /* Radios */
-  /* ── Espaciado (Phase 4) ──────────────────────────────────────────────
-   * Faltaba. Habia escala de radios, de sombras, de tiempos y de capas, pero
-   * el espaciado se escribia a ojo: la Golden Screen usaba 6, 8, 9, 11, 12,
-   * 13, 14, 16, 18 y 20px sin nada donde anclarlos.
-   *
-   * Se declaran SOLO los pasos que esa pantalla demostro necesitar. Una
-   * escala completa inventada por adelantado es un catalogo de numeros que
-   * nadie uso nunca; los pasos que falten se agregan cuando una pantalla los
-   * pida. Base 4, que es la que ya seguian los valores pares del panel. */
-  --ag-sp-1: 4px;
-  --ag-sp-2: 8px;
-  --ag-sp-3: 12px;
-  --ag-sp-4: 16px;
-  --ag-sp-5: 20px;
-  --ag-sp-6: 24px;
+  /* Medidas y movimiento de la Biblia. */
+  --ag-sp-1: var(--dico-espacio-1);
+  --ag-sp-2: var(--dico-espacio-2);
+  --ag-sp-3: var(--dico-espacio-3);
+  --ag-sp-4: var(--dico-espacio-4);
+  --ag-sp-5: calc(var(--dico-espacio-4) + var(--dico-espacio-1));
+  --ag-sp-6: var(--dico-espacio-6);
 
-  --ag-r-sm: 10px;
-  --ag-r-md: 14px;
-  --ag-r-lg: 16px;
-  --ag-r-xl: 18px;
-  --ag-r-2xl: 22px;
-  --ag-r-pill: 999px;
+  --ag-r-sm: var(--dico-radio-2);
+  --ag-r-md: var(--dico-radio-3);
+  --ag-r-lg: var(--dico-radio-4);
+  --ag-r-xl: var(--dico-radio-4);
+  --ag-r-2xl: var(--dico-radio-4);
+  --ag-r-pill: var(--dico-radio-pill);
 
-  /* Motion */
-  --ag-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --ag-t-fast: 150ms;
-  --ag-t-med: 220ms;
-  --ag-t-slow: 400ms;
+  --ag-ease: var(--dico-mov-salida);
+  --ag-t-fast: var(--dico-mov-boton);
+  --ag-t-med: var(--dico-mov-menu);
+  --ag-t-slow: var(--dico-mov-panel);
 
   /* ── Capas (Phase 3A) ───────────────────────────────────────
    * Jerarquia explicita y semantica. Los numeros NO cambiaron respecto
@@ -209,43 +167,14 @@ body[data-ui-owner="admin"],
 
 /* ── Dark theme override ─────────────────────────────── */
 .ag-theme-dark {
+  --ms-zinc-900: var(--dico-placa);
   --ag-bg:      var(--ms-zinc-950);
   --ag-bg-card: var(--ms-zinc-900);
-  --ag-bg-soft: rgba(255, 255, 255, 0.05);
-  /* En oscuro el chasis es el mismo Zinc 950 del fondo: la estructura no se
-     ilumina, se distingue por borde. Nunca una superficie clara accidental. */
-  --ag-chassis:      var(--ms-zinc-950);
-  --ag-chassis-ink:  var(--ms-zinc-100);
-  --ag-chassis-ink-2: var(--ms-zinc-400);
-
-  /* Superficies y estados en oscuro (Phase 3A). Es el valor que faltaba:
-     sin el, el fondo se quedaba en el crema del claro. */
-  --ag-surface:      var(--ms-zinc-900);
-  --ag-surface-2:    rgba(255, 255, 255, 0.07);
-  --ag-accent:       var(--ms-gold);
-  --ag-accent-soft:  rgba(232, 185, 71, 0.22);
-  /* En oscuro el mismo oro ya da 8.5:1 contra la superficie. */
-  --ag-accent-border: var(--ms-gold);   /* 9.67:1 sobre Zinc 900 */
-  /* En oscuro los solidos se aclaran: siguen siendo fondo con texto oscuro
-     encima, que es como los usa el codigo. */
-  --ag-ok:           #4ADE80;   /* 10.17:1 sobre Zinc 900 */
-  --ag-bad:          #F87171;   /*  6.40:1 */
-  --ag-warn:         #FBBF24;   /* 10.61:1 */
-  --ag-bad-ink:      var(--ms-zinc-950);   /* 7.19:1 sobre el rojo del oscuro */
-  --ag-ok-ink:       var(--ms-zinc-950);   /* 11.4:1 sobre el verde del oscuro */
-  --ag-ok-bg:        rgba(76, 175, 106, 0.18);
-  --ag-bad-bg:       rgba(229, 83, 75, 0.18);
-  --ag-warn-bg:      rgba(201, 118, 26, 0.20);
-  --ag-ink:    var(--ms-zinc-100);
-  --ag-ink-2:  var(--ms-zinc-300);
-  /* #737373 daba 3.19:1 sobre la superficie oscura (#262626), por debajo del
-     4.5 de texto normal. Se medio en el POS: el nombre del cliente y la ayuda
-     de "poné menos" quedaban por debajo del minimo aun con el fondo ya
-     corregido. #909090 da 4.74 sobre la superficie y 5.62 sobre el fondo de
-     pagina, y conserva el escalon respecto de --ag-ink-2 (5.70). */
-  --ag-ink-3:  var(--ms-zinc-400);   /* 6.91:1 sobre Zinc 900 */
-  --ag-line:   var(--ms-zinc-800);
-  --ag-line-strong: var(--ms-zinc-700);
+  --ag-chassis: var(--ms-zinc-950);
+  --ag-bad-ink: var(--ms-zinc-950);
+  --ag-ok-ink: var(--ms-zinc-950);
+  /* Sobre tintes oscuros reforzamos la tinta, conservando el color de la señal. */
+  --ag-bad: color-mix(in srgb, var(--ms-bad) 88%, var(--dico-texto));
 
   /* Soft variants en dark: tintes oscuros del color de estado
      para que el texto claro tenga contraste. Reemplazan los soft
@@ -266,7 +195,7 @@ body[data-ui-owner="admin"],
 
 /* ── Tipografía base — solo aplica dentro de admin ──── */
 .ag-root {
-  font-family: var(--ag-font);
+  font: var(--dico-letra-texto-panel);
   color: var(--ag-ink);
   background: var(--ag-bg);
   -webkit-font-smoothing: antialiased;
@@ -274,25 +203,27 @@ body[data-ui-owner="admin"],
 /* El root de overlays hereda tipografia y tinta pero NO fondo: es un
    contenedor transparente de cero altura; cada overlay se pinta solo. */
 .ag-overlay-root {
-  font-family: var(--ag-font);
+  font: var(--dico-letra-texto-panel);
   color: var(--ag-ink);
   -webkit-font-smoothing: antialiased;
 }
 
 /* Clases tipográficas reutilizables */
-.ag-h1 { font-weight: 800; font-size: 26px; letter-spacing: -0.02em; line-height: 1.15; margin: 0; }
-.ag-h2 { font-weight: 800; font-size: 22px; letter-spacing: -0.02em; line-height: 1.2;  margin: 0; }
-.ag-h3 { font-weight: 700; font-size: 18px; letter-spacing: -0.01em; line-height: 1.3;  margin: 0; }
-.ag-h4 { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; line-height: 1.35; margin: 0; }
+.ag-h1 { font: var(--dico-letra-titulo-celular); letter-spacing: -0.02em; margin: 0; }
+.ag-h2, .ag-h3 { font: var(--dico-letra-subtitulo-celular); letter-spacing: -0.01em; margin: 0; }
+.ag-h4 { font: var(--dico-letra-boton-panel); margin: 0; }
+@media (min-width: 1024px) {
+  .ag-h2 { font: var(--dico-letra-subtitulo-escritorio); }
+}
 
 .ag-label-cap {
-  font-size: 10px; font-weight: 600;
-  text-transform: uppercase; letter-spacing: 0.08em;
+  font-size: var(--ag-note-size); font-weight: 600;
+  text-transform: none; letter-spacing: normal;
   color: var(--ag-ink-3);
 }
-.ag-meta { font-size: 11px; font-weight: 500; color: var(--ag-ink-3); }
-.ag-body-s { font-size: 11.5px; line-height: 1.45; }
-.ag-body { font-size: 13px; line-height: 1.5; }
+.ag-meta { font: var(--dico-letra-nota-panel); color: var(--ag-ink-3); }
+.ag-body-s { font: var(--dico-letra-nota-panel); }
+.ag-body { font: var(--dico-letra-texto-panel); }
 
 /* Helpers de color de estado · usables en cualquier card */
 .ag-st-sales   { --c-state: var(--ag-c-sales);   --c-state-soft: var(--ag-c-sales-soft); }

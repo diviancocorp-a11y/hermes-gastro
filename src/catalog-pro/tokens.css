@@ -5,7 +5,7 @@
    contenedor con className="cp-root".
    ─────────────────────────────────────────────────────────────────── */
 
-/* Inter, Source Serif 4 y JetBrains Mono se piden desde index.html (6/nov).
+/* Inter y Source Serif 4 se piden desde index.html (6/nov).
    Un @import aca viajaba en el CSS global y la landing de la plataforma lo
    pedia a Google sin usarlo, bloqueando su primer pintado. */
 
@@ -29,20 +29,21 @@
 
   --font-heading: 'Source Serif 4', 'Source Serif Pro', Georgia, serif;
   --font-body: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Menlo', monospace;
+  --font-mono: var(--font-body);
+  --sobre-ac: var(--dico-sobre-accion);
 
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px;
-  --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
-  --rs: 6px; --r: 10px; --rl: 16px;
+  --s1: var(--dico-espacio-1); --s2: var(--dico-espacio-2); --s3: var(--dico-espacio-3); --s4: var(--dico-espacio-4);
+  --s5: var(--dico-espacio-6); --s6: var(--dico-espacio-8); --s7: var(--dico-espacio-layout-12); --s8: var(--dico-espacio-layout-16);
+  --rs: var(--dico-radio-2); --r: var(--dico-radio-3); --rl: var(--dico-radio-4);
 
-  --sh-sm: 0 1px 2px rgba(31,24,20,0.04), 0 0 0 1px rgba(31,24,20,0.04);
-  --sh-md: 0 2px 4px rgba(31,24,20,0.04), 0 8px 24px rgba(31,24,20,0.06);
-  --sh-lg: 0 4px 8px rgba(31,24,20,0.04), 0 24px 48px rgba(31,24,20,0.10);
+  --sh-sm: var(--ds-shadow-sm);
+  --sh-md: var(--ds-shadow-md);
+  --sh-lg: var(--ds-shadow-lg);
 
-  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --t-fast: 120ms;
-  --t-med:  220ms;
-  --t-slow: 420ms;
+  --ease: var(--dico-mov-salida);
+  --t-fast: var(--dico-mov-boton);
+  --t-med: var(--dico-mov-menu);
+  --t-slow: var(--dico-mov-panel);
 
   background: var(--bg);
   color: var(--tx);
@@ -97,6 +98,7 @@ body[data-ui-owner="catalog"][data-cp-theme="carbon"] .cp-root {
   --t2:  #6B5D4F;
   --t3:  #A39685;
   --line:#E8DFD0;
+  --sobre-ac: var(--ds-color-neutral-0);
   --ac:  #2D1B0E;
   --ac2: #3D2914;
   --al:  rgba(45,27,14,0.08);
@@ -124,15 +126,15 @@ body[data-ui-owner="catalog"][data-cp-theme="carbon"] .cp-root {
 .cp-root .body-l { font-family: var(--font-body); font-weight: 400; font-size: 17px; line-height: 1.5; }
 .cp-root .body-m { font-family: var(--font-body); font-weight: 400; font-size: 15px; line-height: 1.5; }
 .cp-root .body-s { font-family: var(--font-body); font-weight: 400; font-size: 13px; line-height: 1.45; color: var(--t2); }
-.cp-root .caption { font-family: var(--font-body); font-weight: 500; font-size: 11px; line-height: 1.3; letter-spacing: 0.08em; text-transform: uppercase; color: var(--t3); }
-.cp-root .mono { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0; }
+.cp-root .caption { font-family: var(--font-body); font-weight: 500; font-size: var(--ds-type-sm); line-height: 1.4; color: var(--t2); }
+.cp-root .mono { font-family: var(--font-mono); font-size: var(--ds-type-sm); font-variant-numeric: tabular-nums; }
 
 /* Botones */
 .cp-root .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font-body); font-weight: 500; border-radius: var(--rs); border: 1px solid transparent; cursor: pointer; transition: all var(--t-fast) var(--ease); text-decoration: none; user-select: none; white-space: nowrap; }
-.cp-root .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
-.cp-root .btn-md { height: 44px; padding: 0 18px; font-size: 14px; }
+.cp-root .btn-sm { min-height: var(--dico-toque); padding: 0 14px; font-size: 13px; }
+.cp-root .btn-md { min-height: var(--dico-toque); padding: 0 18px; font-size: 14px; }
 .cp-root .btn-lg { height: 52px; padding: 0 22px; font-size: 15px; }
-.cp-root .btn-primary { background: var(--ac); color: #fff; }
+.cp-root .btn-primary { background: var(--ac); color: var(--sobre-ac); }
 .cp-root .btn-primary:hover { background: var(--ac2); }
 .cp-root .btn-primary:active { transform: translateY(1px); }
 .cp-root .btn-secondary { background: transparent; color: var(--tx); border-color: var(--line); }
@@ -165,4 +167,4 @@ body[data-ui-owner="catalog"][data-cp-theme="carbon"] .cp-root {
 }
 .cp-music[data-on="false"] { color: var(--t3); }
 .cp-music::after { content: ""; position: absolute; inset: -3px; }
-.cp-music:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+.cp-music:focus-visible { outline: 2px solid var(--tx); outline-offset: 2px; }

@@ -29,11 +29,11 @@
   border: 1px solid var(--ag-line-strong); border-radius: var(--ag-r-sm);
 }
 .pe-area { min-height: 84px; resize: vertical; }
-.pe-input--mono { font-family: var(--ag-font-mono, 'JetBrains Mono', monospace); }
+.pe-input--mono { font-family: var(--ag-font); }
 .pe-input.is-error { border-color: var(--ag-c-orders-ink); }
-.pe-contador { align-self: end; font-size: 12px; color: var(--ag-ink-2); }
+.pe-contador { align-self: end; font-size: var(--ag-note-size); color: var(--ag-ink-2); }
 .pe-contador.is-error { color: var(--ag-c-orders-ink); font-weight: 700; }
-.pe-ayuda { font-size: 12px; color: var(--ag-ink-2); }
+.pe-ayuda { font-size: var(--ag-note-size); color: var(--ag-ink-2); }
 .pe-error { font-size: 13px; font-weight: 600; color: var(--ag-c-orders-ink); margin: 0; }
 .pe-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pe-item--col { display: grid; gap: 8px; }
@@ -68,7 +68,7 @@
 .pe-tarjeta:focus-within { outline: 3px solid var(--ag-accent-border); outline-offset: 2px; }
 .pe-tarjeta__nombre { font-weight: 700; }
 .pe-tarjeta__texto { font-size: 13px; color: var(--ag-ink-2); }
-.pe-tarjeta__estado { font-size: 12px; font-weight: 700; color: var(--ag-ink); }
+.pe-tarjeta__estado { font-size: var(--ag-note-size); font-weight: 700; color: var(--ag-ink); }
 
 .pe-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; }
 .pe-check input { width: 22px; height: 22px; accent-color: var(--ag-accent-border); }

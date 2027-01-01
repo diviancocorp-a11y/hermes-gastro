@@ -1,0 +1,108 @@
+/* Biblia DICO, lámina 10. Los selectores de la app permiten fijar el tema por superficie. */
+:root, [data-theme="light"], .ag-theme-light, .dico-light {
+  --dico-fondo: #FAF5EE;
+  --dico-placa: #FFFFFF;
+  --dico-texto: #08090B;
+  --dico-suave: #6B5D4F;
+  --dico-linea: #E8DFD0;
+  --dico-accion: #E0AC3C;
+  --dico-sobre-accion: #08090B;
+  --dico-marino: #192B6D;
+  --dico-electrico: #3D6BFF;
+  --dico-enlace: #2D53F0;
+  --dico-oro-texto: #8A6520;
+  --dico-navegador: #08090B;
+  --dico-letra-portada-celular: 400 44px/1.02 Butler, Georgia, serif;
+  --dico-letra-portada-escritorio: 400 84px/1.02 Butler, Georgia, serif;
+  --dico-letra-titulo-celular: 600 30px/1.08 "Overused Grotesk", system-ui, sans-serif;
+  --dico-letra-titulo-escritorio: 600 46px/1.08 "Overused Grotesk", system-ui, sans-serif;
+  --dico-letra-subtitulo-celular: 600 20px/1.2 "Overused Grotesk", system-ui, sans-serif;
+  --dico-letra-subtitulo-escritorio: 600 24px/1.2 "Overused Grotesk", system-ui, sans-serif;
+  --dico-letra-cifra-celular: 700 36px/1 "Overused Grotesk", system-ui, sans-serif;
+  --dico-letra-cifra-escritorio: 700 56px/1 "Overused Grotesk", system-ui, sans-serif;
+  --dico-letra-texto-celular: 400 16px/1.5 "Overused Grotesk", system-ui, sans-serif;
+  --dico-letra-texto-escritorio: 400 17px/1.5 "Overused Grotesk", system-ui, sans-serif;
+  --dico-letra-texto-panel: 400 15px/1.5 "Overused Grotesk", system-ui, sans-serif;
+  --dico-letra-boton-celular: 600 16px/1.3 "Overused Grotesk", system-ui, sans-serif;
+  --dico-letra-boton-escritorio: 600 17px/1.3 "Overused Grotesk", system-ui, sans-serif;
+  --dico-letra-boton-panel: 600 15px/1.3 "Overused Grotesk", system-ui, sans-serif;
+  --dico-letra-nota-celular: 400 14px/1.4 "Overused Grotesk", system-ui, sans-serif;
+  --dico-letra-nota-escritorio: 400 14px/1.4 "Overused Grotesk", system-ui, sans-serif;
+  --dico-letra-nota-panel: 400 13px/1.4 "Overused Grotesk", system-ui, sans-serif;
+  --dico-estado-nuevo: #08090B;
+  --dico-estado-marcha: #2366A7;
+  --dico-estado-mirar: #A5460D;
+  --dico-estado-listo: #336F52;
+  --dico-estado-frenado: #BD2A1E;
+  --dico-estado-cerrado: #6B5D4F;
+  --dico-trazo-16: 2.2;
+  --dico-trazo-20: 2;
+  --dico-trazo-24: 1.75;
+  --dico-trazo-32: 1.6;
+  --dico-trazo-48: 1.6;
+  --dico-espacio-1: 4px;
+  --dico-espacio-2: 8px;
+  --dico-espacio-3: 12px;
+  --dico-espacio-4: 16px;
+  --dico-espacio-6: 24px;
+  --dico-espacio-8: 32px;
+  --dico-espacio-layout-12: 48px;
+  --dico-espacio-layout-16: 64px;
+  --dico-radio-1: 4px;
+  --dico-radio-2: 6px;
+  --dico-radio-3: 8px;
+  --dico-radio-4: 12px;
+  --dico-radio-pill: 999px;
+  --dico-toque: 44px;
+  --dico-mov-boton: 160ms;
+  --dico-mov-menu: 220ms;
+  --dico-mov-panel: 300ms;
+  --dico-mov-personaje: 480ms;
+  --dico-mov-total: 800ms;
+  --dico-mov-entrada: cubic-bezier(.34,1.7,.5,1);
+  --dico-mov-salida: cubic-bezier(.2,.7,.2,1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme], .dico-light, .ag-theme-light)) {
+    --dico-fondo: #08090B;
+    --dico-placa: #16191D;
+    --dico-texto: #E8ECEF;
+    --dico-suave: #A1A1AA;
+    --dico-linea: #2A2F35;
+    --dico-enlace: #93B4FF;
+    --dico-oro-texto: #E0AC3C;
+    --dico-estado-nuevo: #E8ECEF;
+    --dico-estado-marcha: #3E8BD6;
+    --dico-estado-mirar: #F0803C;
+    --dico-estado-listo: #4FAA7E;
+    --dico-estado-frenado: #E2564B;
+    --dico-estado-cerrado: #A1A1AA;
+  }
+}
+
+[data-theme="dark"], .ag-theme-dark, .dico-dark {
+  --dico-fondo: #08090B;
+  --dico-placa: #16191D;
+  --dico-texto: #E8ECEF;
+  --dico-suave: #A1A1AA;
+  --dico-linea: #2A2F35;
+  --dico-enlace: #93B4FF;
+  --dico-oro-texto: #E0AC3C;
+  --dico-estado-nuevo: #E8ECEF;
+  --dico-estado-marcha: #3E8BD6;
+  --dico-estado-mirar: #F0803C;
+  --dico-estado-listo: #4FAA7E;
+  --dico-estado-frenado: #E2564B;
+  --dico-estado-cerrado: #A1A1AA;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root, [data-theme], .ag-theme-light, .ag-theme-dark, .dico-light, .dico-dark {
+    --dico-mov-boton: 0ms;
+    --dico-mov-menu: 0ms;
+    --dico-mov-panel: 0ms;
+    --dico-mov-personaje: 0ms;
+    --dico-mov-total: 0ms;
+  }
+}

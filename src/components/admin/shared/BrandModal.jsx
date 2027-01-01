@@ -233,7 +233,7 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
                   background: s.logo_url ? "transparent" : (s.logo_color || "#C45D3E"),
                   display: "flex", alignItems: "center", justifyContent: "center",
                   color: "#fff", fontSize: 26, fontWeight: 700,
-                  fontFamily: "'DM Serif Display', serif",
+                  fontFamily: "var(--ag-font-display)",
                   flexShrink: 0, boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
                 }}>
                   {s.logo_url
@@ -273,7 +273,7 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
                           aspectRatio: "1", borderRadius: 12,
                           background: c.h, color: "#fff",
                           fontSize: 16, fontWeight: 700,
-                          fontFamily: "'DM Serif Display', serif",
+                          fontFamily: "var(--ag-font-display)",
                           border: s.logo_color === c.h ? "3px solid var(--ag-ink)" : "0",
                           cursor: "pointer",
                           display: "flex", alignItems: "center", justifyContent: "center",
@@ -336,7 +336,7 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
               />
 
               {/* ── Local físico ── */}
-              <div style={{ marginTop: 18, fontSize: 12, fontWeight: 700, color: 'var(--ag-ink-2)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>
+              <div style={{ marginTop: 18, fontSize: 13, fontWeight: 700, color: 'var(--ag-ink-2)', textTransform: 'none', letterSpacing: '0.06em', marginBottom: 8 }}>
                 Local físico
               </div>
               <ToggleSwitch
@@ -355,14 +355,14 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
                     placeholder="Ej: Av. Corrientes 1234, CABA"
                     maxLength={200}
                   />
-                  <div style={{ fontSize: 10.5, color: 'var(--ag-ink-3)', marginTop: 3 }}>
+                  <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginTop: 3 }}>
                     Aparece debajo del nombre del local en el catálogo y en la confirmación de pedidos.
                   </div>
                 </>
               )}
 
               {/* ── Contacto / Redes ── */}
-              <div style={{ marginTop: 18, fontSize: 12, fontWeight: 700, color: 'var(--ag-ink-2)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>
+              <div style={{ marginTop: 18, fontSize: 13, fontWeight: 700, color: 'var(--ag-ink-2)', textTransform: 'none', letterSpacing: '0.06em', marginBottom: 8 }}>
                 Redes y contacto
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
@@ -375,7 +375,7 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
                     placeholder="549112345678"
                     inputMode="numeric"
                   />
-                  <div style={{ fontSize: 10.5, color: 'var(--ag-ink-3)', marginTop: 3 }}>
+                  <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginTop: 3 }}>
                     Sin + ni espacios · burbuja flotante en el catálogo.
                   </div>
                 </div>
@@ -432,7 +432,7 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
                     onChange={e => set("telegram", e.target.value.replace(/[@\s]/g, '').slice(0, 32))}
                     placeholder="tu_usuario"
                   />
-                  <div style={{ fontSize: 10.5, color: 'var(--ag-ink-3)', marginTop: 3 }}>
+                  <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginTop: 3 }}>
                     Usuario de Telegram, sin @ (t.me/tu_usuario)
                   </div>
                 </div>
@@ -446,7 +446,7 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
               {/* Tema del catálogo (reemplaza el color de fondo del banner) */}
               <div className="ag-catalog-group">
                 <div className="ag-catalog-group-title">Tema del catálogo</div>
-                <div style={{ fontSize: 12, color: 'var(--ag-ink-3)', marginBottom: 10 }}>
+                <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginBottom: 10 }}>
                   Define el look general del catálogo público para tus clientes.
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
@@ -498,13 +498,13 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
                           <div style={{ fontFamily: 'Georgia, serif', fontSize: 13, lineHeight: 1, marginBottom: 4 }}>
                             Dico
                           </div>
-                          <div style={{ fontSize: 9, color: t.t2, marginBottom: 6 }}>
+                          <div style={{ fontSize: 13, color: t.t2, marginBottom: 6 }}>
                             Cocina italiana
                           </div>
-                          <div style={{ background: t.ac, color: t.bg, fontSize: 9, fontWeight: 700, padding: '3px 6px', borderRadius: 4, display: 'inline-block', marginBottom: 4 }}>
+                          <div style={{ background: t.ac, color: t.bg, fontSize: 13, fontWeight: 700, padding: '3px 6px', borderRadius: 4, display: 'inline-block', marginBottom: 4 }}>
                             $ 3.500
                           </div>
-                          <div style={{ borderTop: `1px solid ${t.line}`, marginTop: 4, paddingTop: 4, fontSize: 9, color: t.t2 }}>
+                          <div style={{ borderTop: `1px solid ${t.line}`, marginTop: 4, paddingTop: 4, fontSize: 13, color: t.t2 }}>
                             {t.label} {active ? '·  actual' : ''}
                           </div>
                         </div>
@@ -578,7 +578,7 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
                       <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                         {step.max_km != null ? (
                           <>
-                            <span style={{ fontSize: 12, color: 'var(--ag-ink-3)', minWidth: 42 }}>hasta</span>
+                            <span style={{ fontSize: 13, color: 'var(--ag-ink-3)', minWidth: 42 }}>hasta</span>
                             <div style={{ width: 64 }}>
                               <DecimalInput
                                 step="1"
@@ -590,10 +590,10 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
                                 placeholder="km"
                               />
                             </div>
-                            <span style={{ fontSize: 12, color: 'var(--ag-ink-3)' }}>km →</span>
+                            <span style={{ fontSize: 13, color: 'var(--ag-ink-3)' }}>km →</span>
                           </>
                         ) : (
-                          <span style={{ fontSize: 12, color: 'var(--ag-ink-3)', minWidth: 132 }}>más lejos →</span>
+                          <span style={{ fontSize: 13, color: 'var(--ag-ink-3)', minWidth: 132 }}>más lejos →</span>
                         )}
                         <span className="ag-cat-row-prefix">$</span>
                         <div style={{ width: 84 }}>
@@ -625,7 +625,7 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
                         const lastCost = numeric.length > 0 ? numeric[numeric.length - 1].cost : 500;
                         set("delivery_pricing", [...numeric, { max_km: lastKm + 5, cost: lastCost + 500 }, ...rest]);
                       }}
-                      style={{ fontSize: 12, padding: '6px 10px', borderRadius: 8, border: '1px dashed var(--ag-line, rgba(127,127,127,0.35))', background: 'none', color: 'var(--ag-ink-2)', cursor: 'pointer' }}>
+                      style={{ fontSize: 13, padding: '6px 10px', borderRadius: 8, border: '1px dashed var(--ag-line, rgba(127,127,127,0.35))', background: 'none', color: 'var(--ag-ink-2)', cursor: 'pointer' }}>
                       + Agregar escalón
                     </button>
                   </div>
@@ -694,14 +694,14 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
               </div>
 
               {/* Metodos de pago: ELIMINADO de Personalizacion. Las cuentas
-                  de Finanzas (Gastos → 🏦 Cuentas) son la unica verdad y el
+                  de Finanzas (Gastos → Cuentas) son la unica verdad y el
                   checkout deriva de ellas. */}
 
               {/* Musica del catalogo (settings.music_url / catalog_music) */}
               {onSubirAudio && (
                 <div className="ag-catalog-group">
                   <div className="ag-catalog-group-title">Música</div>
-                  <div style={{ fontSize: 11, color: 'var(--ag-ink-3)', marginBottom: 10 }}>
+                  <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginBottom: 10 }}>
                     Suena en bajito mientras tus clientes miran el catálogo. Subí la canción que represente a tu negocio: usá una que tengas derecho a usar.
                   </div>
                   <ToggleSwitch
@@ -716,20 +716,20 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
                       {s.music_url ? (
                         <audio controls preload="none" src={s.music_url} style={{ width: '100%', marginBottom: 8 }} />
                       ) : (
-                        <div style={{ fontSize: 12, color: 'var(--ag-ink-3)', marginBottom: 8 }}>
+                        <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginBottom: 8 }}>
                           Ahora suena la música de Dico. Subí una canción para reemplazarla.
                         </div>
                       )}
                       <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                         <label className="ag-btn-ghost" style={{ cursor: 'pointer', flex: 1, textAlign: 'center' }}>
-                          {uploadingMusic ? 'Subiendo…' : '🎵 Subir canción'}
+                          {uploadingMusic ? 'Subiendo…' : 'Subir canción'}
                           <input type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav" style={{ display: 'none' }} onChange={handleMusicFile} disabled={uploadingMusic} />
                         </label>
                         {s.music_url && (
                           <button type="button" className="ag-btn-ghost" onClick={() => set('music_url', '')} style={{ flex: 0 }}>Quitar</button>
                         )}
                       </div>
-                      <div style={{ fontSize: 10.5, color: 'var(--ag-ink-3)', marginTop: 6 }}>
+                      <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginTop: 6 }}>
                         MP3, M4A, OGG o WAV · hasta 3 MB. Se repite en bucle.
                       </div>
                       <div style={{ marginTop: 14 }}>
@@ -741,7 +741,7 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
                           aria-label="Volumen de la música en el catálogo"
                           style={{ width: '100%' }}
                         />
-                        <div style={{ fontSize: 10.5, color: 'var(--ag-ink-3)', marginTop: 2 }}>
+                        <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginTop: 2 }}>
                           Es siempre bajito de fondo. Si tu canción suena fuerte, bajalo. El reproductor de arriba no cambia: es solo para escucharla.
                         </div>
                       </div>
@@ -753,7 +753,7 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
               {/* Favicon */}
               <div className="ag-catalog-group">
                 <div className="ag-catalog-group-title">Favicon</div>
-                <div style={{ fontSize: 11, color: 'var(--ag-ink-3)', marginBottom: 8 }}>
+                <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginBottom: 8 }}>
                   Icono del navegador. Si no subis uno, se usa el logo de la empresa.
                 </div>
                 <label className="ag-field-lbl">Favicon</label>
@@ -767,15 +767,15 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
                   }}>
                     {s.favicon_url
                       ? <img src={s.favicon_url} alt="favicon" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain' }} onError={e => { e.target.style.display = 'none' }} />
-                      : <span style={{ fontSize: 10, color: 'var(--ag-ink-3)' }}>Sin</span>}
+                      : <span style={{ fontSize: 13, color: 'var(--ag-ink-3)' }}>Sin</span>}
                   </div>
                   <div style={{ flex: 1, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     <label className="ag-btn-primary" style={{ flex: 1, minWidth: 0 }}>
-                      {uploadingFavicon ? 'Subiendo…' : '📷 Subir'}
+                      {uploadingFavicon ? 'Subiendo…' : 'Subir'}
                       <input type="file" accept="image/*" style={{ display: 'none' }} onChange={handleFaviconFile} disabled={uploadingFavicon} />
                     </label>
                     <label className="ag-btn-ghost" style={{ flex: 1, minWidth: 0 }}>
-                      📸 Cámara
+                      Cámara
                       <input type="file" accept="image/*" capture="environment" style={{ display: 'none' }} onChange={handleFaviconFile} disabled={uploadingFavicon} />
                     </label>
                     {s.favicon_url && (
@@ -783,7 +783,7 @@ function BrandModal({ open, onClose, settings, setSettings, showToast, onSave, o
                     )}
                   </div>
                 </div>
-                <div style={{ fontSize: 10.5, color: 'var(--ag-ink-3)', marginTop: 6 }}>
+                <div style={{ fontSize: 13, color: 'var(--ag-ink-3)', marginTop: 6 }}>
                   Icono del navegador · ideal 32×32 px, en PNG
                 </div>
               </div>

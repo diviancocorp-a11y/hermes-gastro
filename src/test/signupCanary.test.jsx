@@ -31,9 +31,9 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); window.history.replaceState({}, '', '/'); });
 describe('registro en tres pasos', () => {
   it('usa los tokens y el logo oficial', async () => {
-    for (const font of ['ui', 'soul', 'technical']) expect(signupCss).toContain(`var(--ds-font-${font})`);
+    for (const font of ['--pc-texto', '--dico-letra-portada-celular', '--dico-letra-portada-escritorio', '--pc-titulo', '--pc-boton']) expect(signupCss).toContain('var(' + font + ')');
     expect(signupCss).not.toMatch(/#[0-9a-f]{3,8}\b/i);
-    await montar(); expect(document.querySelector('.signup-logo img')).toHaveAttribute('src', '/brand/dico/logo/dico-oscuro.png');
+    await montar(); expect(document.querySelector('.signup-logo img')).toHaveAttribute('src', '/brand/dico/logo/dico-principal-oscuro.svg');
     expect(screen.getByRole('heading', { name: /Tu negocio empieza acá/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Saludar a Dico' })).not.toBeInTheDocument();
   });

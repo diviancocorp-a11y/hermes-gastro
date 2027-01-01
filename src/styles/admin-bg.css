@@ -47,55 +47,5 @@
   right: -22vmax;
 }
 
-/* — Theming —
- *
- * VISUAL CONVALIDATION PASS 1 (Phase 4): el ambar deja de ser el ambiente.
- *
- * Los dos resplandores estaban en 0,34-0,45 de alfa sobre 70vmax: en las
- * capturas de 1440 el lienzo entero era una degrade ambar y las tarjetas de
- * producto flotaban encima como si fueran lo secundario. El oro es accion,
- * seleccion, foco y presencia —lo dice `admin-tokens.css`—, no fondo.
- *
- * Queda un ambient de marca, pero al borde de lo perceptible: un solo halo,
- * arriba a la derecha, por debajo de 0,08. Si se nota, esta mal.
- * El material del shell ahora lo da el zinc y la textura de la grilla.
- */
-
-/* Light · hormigon frio. Las capas chicas simulan poro y agregado; las
-   grandes evitan un gris digital completamente plano. */
-.ag-theme-light .ag-bg-layer { background: #B9BCB9; }
-.ag-theme-light .ag-bg-grid {
-  background-image:
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.62' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.24'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at 22% 12%, rgba(255,255,255,.24), transparent 42%),
-    radial-gradient(ellipse at 78% 82%, rgba(9,9,11,.11), transparent 48%),
-    linear-gradient(108deg, transparent 0 48%, rgba(255,255,255,.08) 51%, transparent 54%);
-  background-size: 180px 180px, 100% 100%, 100% 100%, 100% 100%;
-  opacity: .72;
-}
-.ag-theme-light .ag-bg-glow.g1 {
-  background: radial-gradient(circle at center, rgba(232, 185, 71, 0.07), transparent 62%);
-}
-
-/* Dark · hormigon carbon, todavia neutro. */
-.ag-theme-dark .ag-bg-layer { background: #17191B; }
-.ag-theme-dark .ag-bg-grid {
-  background-image:
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.62' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at 22% 12%, rgba(255,255,255,.07), transparent 42%),
-    radial-gradient(ellipse at 78% 82%, rgba(0,0,0,.28), transparent 48%),
-    linear-gradient(108deg, transparent 0 48%, rgba(255,255,255,.025) 51%, transparent 54%);
-  background-size: 180px 180px, 100% 100%, 100% 100%, 100% 100%;
-  opacity: .68;
-}
-.ag-theme-dark .ag-bg-glow.g1 {
-  background: radial-gradient(circle at center, rgba(232, 185, 71, 0.06), transparent 62%);
-}
-
-/* Queda UN resplandor. Con uno solo y al 6-7% la deriva ya no se lee como
-   "las luces se mueven": es material, no efecto. El segundo se elimino de
-   raiz —nodo, regla y keyframes— y no con `display: none`, para que el
-   inventario de motion del harness siga describiendo lo que existe. */
-
-/* Ya no hay nada que apagar para quien pide menos movimiento: el fondo esta
-   quieto para todos. */
+/* El lienzo de fondo sigue el tema del panel. */
+.ag-bg-layer { background: var(--ag-bg); }

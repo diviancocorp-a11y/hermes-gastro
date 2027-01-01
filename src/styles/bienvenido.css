@@ -1,18 +1,49 @@
-/* Bienvenido: el link a la puesta en marcha y el "Quedarme acá" que aparecen
- * cuando el alta queda ok. El resto de la pantalla todavia usa estilos en
- * linea (deuda previa). */
+.bv-root {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: var(--dico-fondo);
+  color: var(--dico-suave);
+  padding: var(--dico-espacio-8) var(--dico-espacio-6);
+  font: var(--dico-letra-texto-celular);
+}
+
+.bv-root > div { max-width: 42ch; overflow-wrap: anywhere; }
+.bv-root h1 { font: var(--dico-letra-titulo-celular); margin-bottom: var(--dico-espacio-4); color: var(--dico-texto); }
+.bv-root strong { color: var(--dico-oro-texto); }
+.bv-error { color: var(--dico-estado-frenado); margin-bottom: var(--dico-espacio-4); }
+.bv-entrar {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--dico-toque);
+  margin-top: var(--dico-espacio-6);
+  padding: var(--dico-espacio-3) var(--dico-espacio-6);
+  border-radius: var(--dico-radio-2);
+  background: var(--dico-accion);
+  color: var(--dico-sobre-accion);
+  font: var(--dico-letra-boton-celular);
+  text-decoration: none;
+}
+
+@media (min-width: 800px) {
+  .bv-root { font: var(--dico-letra-texto-escritorio); }
+  .bv-root h1 { font: var(--dico-letra-titulo-escritorio); }
+  .bv-entrar { font: var(--dico-letra-boton-escritorio); }
+}
 
 .bv-agenda {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--dico-toque);
   margin-top: var(--ds-space-3);
-  color: var(--ds-color-neutral-50);
+  color: var(--dico-enlace);
   font-size: var(--ds-type-md);
   text-decoration: underline;
   text-underline-offset: 0.22em;
 }
 
+.bv-entrar:focus-visible,
 .bv-agenda:focus-visible {
   outline: 2px solid var(--ds-color-brand-gold-500);
   outline-offset: 3px;
@@ -21,12 +52,12 @@
 
 .bv-quedarme {
   display: block;
-  min-height: 44px;
+  min-height: var(--dico-toque);
   margin: var(--ds-space-2) auto 0;
   padding: 0 var(--ds-space-4);
   border: 0;
   background: none;
-  color: var(--ds-color-neutral-50);
+  color: var(--dico-enlace);
   font: inherit;
   font-size: var(--ds-type-md);
   text-decoration: underline;

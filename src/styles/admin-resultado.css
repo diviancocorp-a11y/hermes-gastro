@@ -41,7 +41,7 @@
 
 .ag-resultado-dia-texto p {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: var(--ag-note-size);
   color: var(--ag-ink-3);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -211,7 +211,7 @@
 .ag-resultado-detalle {
   display: block;
   margin-top: 1px;
-  font-size: 12px;
+  font-size: var(--ag-note-size);
   font-weight: 400;
   color: var(--ag-ink-3);
 }
@@ -253,7 +253,7 @@
 
 .ag-resultado-descuadre {
   margin: var(--ag-sp-2) 0 0;
-  font-size: 12px;
+  font-size: var(--ag-note-size);
   line-height: 1.45;
   color: var(--ag-warn);
 }

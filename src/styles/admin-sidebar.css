@@ -482,10 +482,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 999px;
+    border-radius: var(--dico-radio-pill);
     background: var(--ag-c-danger, #c0392b);
     color: #fff;
-    font-size: 10px;
+    font-size: var(--ag-note-size);
     font-weight: 700;
     line-height: 1;
   }

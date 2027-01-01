@@ -27,7 +27,7 @@ function Column({ items, active, onPick, label }) {
   return (
     <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
       <div style={{
-        fontSize: 9, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.08em",
+        fontSize: 13, fontWeight: 800, textTransform: 'none', letterSpacing: "0.08em",
         color: "var(--ag-ink-3)", textAlign: "center", padding: "2px 0 4px", flexShrink: 0,
       }}>{label}</div>
       <div ref={ref} style={{ flex: 1, overflowY: "auto", overscrollBehavior: "contain", scrollbarWidth: "thin" }}>

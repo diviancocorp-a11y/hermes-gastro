@@ -10,16 +10,13 @@
 
 /** Default theme (matches legacy.css :root values) */
 export const DEFAULT_THEME = Object.freeze({
-  // Light palette (Nona Pato artesanal terracotta/crema)
-  color_bg: '#FBF7F2', color_bg2: '#F3EDE4', color_bg3: '#FFFFFF',
-  color_tx: '#2D1B0E', color_t2: '#6B5744', color_t3: '#9C8B7A',
-  color_accent: '#C45D3E', color_accent_light: '#FFF0EB',
-  // Typography
-  font_heading: 'DM Serif Display',
-  font_body: 'DM Sans',
-  font_url: 'https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap',
-  // Radii
-  radius_sm: 10, radius_base: 16, radius_lg: 24,
+  color_bg: 'var(--dico-fondo)', color_bg2: 'var(--ds-compat-tailwind-bg-2)', color_bg3: 'var(--dico-placa)',
+  color_tx: 'var(--dico-texto)', color_t2: 'var(--dico-suave)', color_t3: 'var(--dico-suave)',
+  color_accent: 'var(--dico-accion)', color_accent_light: 'var(--ds-compat-tailwind-accent-light)',
+  font_heading: 'Butler',
+  font_body: 'Overused Grotesk',
+  font_url: null,
+  radius_sm: 8, radius_base: 12, radius_lg: 12,
 });
 
 /**
@@ -67,7 +64,10 @@ export function clearAppliedTheme() {
 
 /** Inject a <link> for Google Fonts if not already present */
 function loadFontUrl(url) {
-  if (!url) return;
+  if (!url) {
+    document.getElementById('theme-font-link')?.remove();
+    return;
+  }
   const existing = document.querySelector(`link[href="${url}"]`);
   if (existing) return;
   // Remove old custom font link

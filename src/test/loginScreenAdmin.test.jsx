@@ -56,8 +56,8 @@ describe('LoginScreen — la marca', () => {
     // `FlowFieldBackground`.
     const { container } = render(<LoginScreen onLogin={() => {}} />);
     const flujo = container.querySelector('[data-flow]');
-    expect(flujo.getAttribute('data-color')).toBe('#60A5FA');
-    expect(flujo.getAttribute('data-pulso')).toBe('#E8B947');
+    expect(flujo.getAttribute('data-color')).toBe('#3D6BFF');
+    expect(flujo.getAttribute('data-pulso')).toBe('#E0AC3C');
     expect(Number(flujo.getAttribute('data-pulso-n'))).toBeGreaterThan(1);
   });
 
