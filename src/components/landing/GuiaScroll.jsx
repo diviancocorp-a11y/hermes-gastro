@@ -125,7 +125,7 @@ export default function GuiaScroll({ cuadro, onDiagnostico }) {
   if (!visible) return null;
   return (
     <>
-      <button type="button" ref={boton} className="pl-guia-scroll" aria-label="Consultá a Dico"
+      <button type="button" ref={boton} className="pl-guia-scroll" aria-label="Consulta a Dico"
         aria-expanded={abierta} aria-controls={abierta ? 'consulta-dico' : undefined}
         onClick={() => setAbierta(!abierta)}>
         <span aria-hidden="true" className="pl-guia-personaje"><DicoDeLaHistoria cuadro={cuadro} /></span>

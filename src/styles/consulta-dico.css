@@ -29,7 +29,8 @@
 }
 
 .consulta-dico :is(h2, p) { margin: 0; }
-.consulta-dico h2 { font: var(--dico-letra-subtitulo-celular); }
+.consulta-dico h2 { font: var(--dico-letra-subtitulo-celular); margin-right: auto; }
+.consulta-dico header [aria-pressed=true] { color: var(--dico-accion); }
 .consulta-dico svg {
   width: 20px;
   height: 20px;
