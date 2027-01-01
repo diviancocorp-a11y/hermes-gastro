@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 // el build no los lee y vite preview no los aplica. Este test es lo unico que
 // nota si alguien los borra.
 //
-// El caso que mas importa es la CSP: permite los dos scripts inline de
+// El caso que mas importa es la CSP: permite los scripts inline de
 // index.html por su hash. Si se toca una coma de esos scripts el hash cambia,
 // el navegador los bloquea en cuanto la CSP pase de Report-Only a enforce, y
 // el tema se pinta tarde en TODOS los negocios. El test compara los hashes

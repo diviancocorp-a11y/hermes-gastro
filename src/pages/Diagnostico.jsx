@@ -16,6 +16,7 @@ import useEntradas from '../components/landing/useEntradas';
 import '../styles/plataforma-claro.css';
 import '../styles/platform-landing.css';
 import '../styles/diagnostico.css';
+import '../styles/biblia-landing.css';
 
 const TITULO = 'Diagnóstico de tu negocio — Dico';
 const DESCRIPCION = 'Unas pocas preguntas sobre tu negocio, sin email, y Dico te dice qué '

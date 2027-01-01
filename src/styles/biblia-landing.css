@@ -1,0 +1,38 @@
+/* La portada y la despedida conservan la voz editorial de Butler. */
+.pl-root :is(.rn-cabecera, .ce-root, .pp-cabecera, .pn-root) h2 {
+  font: var(--pc-titulo);
+  text-wrap: balance;
+}
+.pl-root :is(.ce-pasos, .pp-plan) h3 { font: var(--pc-subtitulo); }
+.pl-root :is(.ce-pasos p, .pp-cabecera > p, .pn-intro, .pn-globo, .rn-lema) {
+  font: var(--pc-texto);
+}
+.pl-root :is(.nc-nombre, .pp-ahorro, .pl-hero-ayuda, .rn-aviso-escena) {
+  font: var(--dico-letra-nota-celular);
+}
+.pl-root .pp-importe {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pl-root :is(.pl-hero-etiqueta, .rn-cta, .ce-boton, .cf-boton, .dg-boton),
+.pl-historia .pl-historia-saltar {
+  font: var(--pc-boton, var(--dico-letra-boton-celular));
+}
+.pl-root :is(.pl-cabecera-link, .rn-cta),
+.pl-historia .pl-historia-saltar { min-height: var(--dico-toque); }
+.pl-root :is(.pn-guia, .pn-globo) { border-radius: var(--ds-radius-4); }
+.pl-root .nl-root { border-color: var(--ds-color-zinc-800); }
+.pl-root .nl-progreso { background: var(--ds-color-zinc-800); }
+
+/* Lámina 05: el grosor depende del tamaño de lectura del pictograma. */
+.pl-root :is(.rn-icono-herramienta, .pn-opciones svg, .pn-enlace-respuesta svg, .pl-hero-burbuja svg) {
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+  stroke-width: var(--dico-trazo-20);
+}
+.pl-root .pl-hero-burbuja svg { stroke-width: var(--dico-trazo-24); }
+@media (max-width: 699px) {
+  .pl-root .pn-opciones svg { stroke-width: var(--dico-trazo-16); }
+}
+
+.pl-historia .pl-historia-saltar { color: var(--dico-sobre-accion); }

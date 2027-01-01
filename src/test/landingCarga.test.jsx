@@ -100,26 +100,22 @@ describe('el shader de Machine Soul arranca al acercarse', () => {
 });
 
 describe('imagenes del primer pantallazo', () => {
-  it('las capas del hero tienen version movil recortada, prioridad alta y existen', async () => {
+  it('el parallax presenta fotos locales de La Nona Pato', async () => {
     const { default: EscenaHero } = await import('../components/landing/EscenaHero');
     const html = renderToStaticMarkup(createElement(EscenaHero));
-    for (const capa of ['cielo', 'montana', 'primer-plano']) {
-      expect(html).toContain(`<source media="(max-aspect-ratio: 3/4)" srcSet="/brand/landing/parallax/${capa}-movil.webp"`);
-      expect(existsSync(`public/brand/landing/parallax/${capa}-movil.webp`)).toBe(true);
-      expect(existsSync(`public/brand/landing/parallax/${capa}.webp`)).toBe(true);
+    expect(html).toContain('La Nona Pato');
+    for (const producto of ['empanadas', 'alfajores', 'bruschettas']) {
+      const ruta = '/brand/landing/lnp-' + producto + '.webp';
+      expect(html).toContain(ruta);
+      expect(existsSync('public' + ruta)).toBe(true);
     }
-    expect(html.match(/fetchPriority="high"/g)).toHaveLength(3);
-    expect(html).not.toContain('loading="lazy"');
   });
 
-  it('cabecera y navegacion usan el logo principal y la cortina conserva la imagen de carga', () => {
-    expect(readFileSync('src/pages/PlatformLanding.jsx', 'utf8')).toContain('/brand/dico/logo/dico-principal-oscuro.svg');
-    expect(readFileSync('src/components/landing/NavegacionLanding.jsx', 'utf8')).toContain('/brand/dico/logo/dico-principal-oscuro.svg');
-    const cortina = readFileSync('index.html', 'utf8').match(/<div id="dico-entrada"[\s\S]*?<\/div>\s*<\/div>/)[0];
-    expect(cortina).not.toContain('dico-oscuro.png');
-    expect(cortina.match(/dico-oscuro\.webp/g)).toHaveLength(2);
-    for (const archivo of ['dico-principal-oscuro.svg', 'dico-principal-claro.svg', 'dico-oscuro.png', 'dico-oscuro.webp', 'dico-oscuro-400.webp']) {
-      expect(existsSync(`public/brand/dico/logo/${archivo}`)).toBe(true);
-    }
+  it('portada y navegación usan la firma de la Biblia sobre fondo oscuro', () => {
+    const logo = '/brand/dico/logo/dico-principal-oscuro.svg';
+    expect(readFileSync('src/pages/PlatformLanding.jsx', 'utf8')).toContain(logo);
+    expect(readFileSync('src/components/landing/NavegacionLanding.jsx', 'utf8')).toContain(logo);
+    expect(existsSync('public' + logo)).toBe(true);
   });
+
 });

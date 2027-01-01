@@ -21,7 +21,10 @@ function sinFuentesDeGoogle(html) {
 const atributo = valor => String(valor).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 export function crearHtmlPlataforma(html, contenido) {
-  if (!html.includes('<div id="root">') || !contenido.includes('Tu tiempo vuelve')) throw new Error('Falta la landing prerenderizada');
+  const titular = contenido.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1];
+  if (!html.includes('<div id="root">') || !titular?.replace(/<[^>]*>/g, '').trim()) {
+    throw new Error('Falta la landing prerenderizada');
+  }
   const seo = SEO_PLATAFORMA;
   const tags = [
     `<link rel="canonical" href="${seo.url}">`,

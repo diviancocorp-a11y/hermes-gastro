@@ -1,21 +1,40 @@
+// Pictogramas de la lámina 05 de la Biblia de Dico, sobre grilla de 24.
 const TRAZOS = {
-  catalogo: 'M7 2h10v20H7zM10 18h4',
-  mesas: 'M3 8h18M5 4h14v4H5zM6 8l-2 13M18 8l2 13',
-  cocina: 'M7 14a5 5 0 0 1-1-10 6 6 0 0 1 12 0 5 5 0 0 1-1 10v6H7zM7 17h10',
-  receta: 'M7 4H4v18h16V4h-3M8 2h8v4H8zM8 10h8M8 14h8M8 18h5',
-  stock: 'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 5l10 5',
-  caja: 'M4 11h16v10H4zM7 3h10v8H7zM10 6h4M7 15h2M12 15h2M17 15h0M7 18h10',
-  equipo: 'M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0M4 22v-3a8 8 0 0 1 16 0v3',
-  resultados: 'M3 21h18M5 17v-5h3v5M11 17V7h3v10M17 17V3h3v14',
-  agenda: 'M3 5h18v17H3zM7 2v6M17 2v6M3 10h18M7 14h3M14 14h3M7 18h3',
-  variantes: 'M3 3h8l10 10-8 8L3 11zM7 7h.01',
+  pedidos: 'M6 7.5V3h12v18l-3-2-3 2-3-2-3 2V10M10 8h4.5M10 12h4.5',
+  salon: 'M2.5 8h19M5.8 8L4.5 20.5M18.2 8l1.3 12.5M5.2 14h13.6',
+  cocina: 'M5 10v10.5h14V10M2.5 10h19M12 10V6.5M9 6.5h6',
+  recetas: 'M5.5 8V3.5h13v17h-13v-10M9.5 3.5v17M12.5 8h3',
+  stock: 'M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5zM3.5 7.5L12 12l8.5-4.5M12 12v9',
+  caja: 'M3.5 10.5h17v10h-17zM7 10.5v-7h10v7M10 15.5h4M10 7h4',
+  equipo: 'M8 7.5a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4.5 20.5c0-4 3.4-6.3 7.5-6.3s7.5 2.3 7.5 6.3',
+  ventas: 'M3 20.5h18M6.5 17v-5M12 17V4M17.5 17V8.5',
+  agenda: 'M3.5 9V5h17v15.5h-17v-9M8 2.5V7M16 2.5V7M8 11h8M8 15.5h3.5',
+  productos: 'M3.5 3.5H12l8.5 8.5-8.5 8.5L3.5 12zM7.5 7.5h2.5',
+  compras: 'M4.5 7.5h15l1 13h-17zM8.5 11V6.5a3.5 3.5 0 0 1 7 0V11',
+  gastos: 'M3.6 10.6A8.5 8.5 0 1 1 3.6 13.4M8 12h8',
+  mirar: 'M12 4l9.5 16.5h-19zM12 10.5v5M12 17v1.8',
 };
 
+function iconoDe(nombre) {
+  if (/agenda|reserva/.test(nombre)) return 'agenda';
+  if (/pedidos/.test(nombre)) return 'pedidos';
+  if (/mesa/.test(nombre)) return 'salon';
+  if (/cocina/.test(nombre)) return 'cocina';
+  if (/mínimo/.test(nombre)) return 'mirar';
+  if (/stock|insumo|consumo/.test(nombre)) return 'stock';
+  if (/receta|plato/.test(nombre)) return 'recetas';
+  if (/caja|cobro/.test(nombre)) return 'caja';
+  if (/personal|fichaje/.test(nombre)) return 'equipo';
+  if (/compras/.test(nombre)) return 'compras';
+  if (/gastos|costo/.test(nombre)) return 'gastos';
+  if (/catálogo|talles|colores|producto/.test(nombre)) return 'productos';
+  return 'ventas';
+}
+
 export default function IconoHerramienta({ nombre }) {
-  const n = nombre.toLowerCase();
-  const tipo = /agenda|reserva/.test(n) ? 'agenda' : /catálogo|pedidos/.test(n) ? 'catalogo'
-    : /mesa/.test(n) ? 'mesas' : /cocina/.test(n) ? 'cocina' : /receta|plato/.test(n) ? 'receta'
-      : /caja|cobro|ventas/.test(n) ? 'caja' : /personal|fichaje/.test(n) ? 'equipo'
-        : /talles|colores/.test(n) ? 'variantes' : /stock|insumo|consumo|producto|mínimo/.test(n) ? 'stock' : 'resultados';
-  return <svg className="rn-icono-herramienta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={TRAZOS[tipo]} /></svg>;
+  return (
+    <svg className="rn-icono-herramienta" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d={TRAZOS[iconoDe(nombre.toLowerCase())]} />
+    </svg>
+  );
 }
