@@ -46,6 +46,19 @@ describe('headers de seguridad (vercel.json)', () => {
     expect(h['Permissions-Policy']).toContain('microphone=()');
   });
 
+  it('solo la portada de Dico permite solicitar el micrófono para el agente', () => {
+    const voz = vercel.headers.filter(regla => regla.headers.some(campo =>
+      campo.key === 'Permissions-Policy' && !campo.value.includes('microphone=()')));
+    expect(voz.map(regla => regla.source)).toEqual(['/', '/landing']);
+    for (const regla of voz) {
+      expect(regla.has).toEqual([{ type: 'host', value: 'dico.grupodivianco.com' }]);
+      expect(regla.headers).toEqual([{
+        key: 'Permissions-Policy',
+        value: h['Permissions-Policy'].replace('microphone=()', 'microphone=(self)'),
+      }]);
+    }
+  });
+
   it('la CSP que se aplica no deja embeber ni inyectar plugins', () => {
     const csp = h['Content-Security-Policy'];
     expect(csp).toContain("object-src 'none'");

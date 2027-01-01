@@ -116,7 +116,7 @@ export default function PlatformLanding() {
 
   return (
     <>
-      <HistoriaDico />
+      <HistoriaDico diagnosticoAbierto={diagnosticoAbierto} onDiagnostico={abrirDiagnostico} />
     <div className="pl-root dico-light" ref={raizRef}>
       <NavegacionLanding raizRef={raizRef} oculta={diagnosticoAbierto} onDiagnostico={abrirDiagnostico} />
       {/* div y no main: App.jsx ya envuelve todas las rutas en

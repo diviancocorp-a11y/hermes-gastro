@@ -1,0 +1,202 @@
+.consulta-dico {
+  --margen: var(--dico-espacio-4);
+  --linea: color-mix(in srgb, var(--dico-fondo) 21%, transparent);
+  --cristal: color-mix(in srgb, var(--dico-navegador) 86%, transparent);
+  --campo: color-mix(in srgb, var(--dico-navegador) 66%, transparent);
+  --velo: color-mix(in srgb, var(--dico-fondo) 12%, transparent);
+  --curva: calc(var(--dico-radio-3) * 2);
+  --oro: var(--dico-accion);
+  position: fixed;
+  z-index: 101;
+  right: max(var(--margen), env(safe-area-inset-right));
+  bottom: max(var(--margen), env(safe-area-inset-bottom));
+  width: min(24rem, 100% - 2 * var(--margen) - env(safe-area-inset-right));
+  max-height: min(44rem, 100dvh - 2 * var(--margen) - env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: calc(var(--curva) + var(--dico-radio-4));
+  background: var(--cristal);
+  color: var(--dico-fondo);
+  backdrop-filter: blur(1.6rem) saturate(1.5);
+  box-shadow: var(--ds-shadow-lg);
+  font: var(--dico-letra-texto-panel);
+  text-align: left;
+  animation: consulta-abrir var(--dico-mov-personaje) var(--dico-mov-salida) backwards;
+}
+.consulta-dico[hidden], .consulta-dico [hidden] { display: none; }
+.consulta-dico::before, .consulta-dico::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.consulta-dico::before {
+  z-index: -1;
+  background: url('../assets/ciudad-dico.webp') center / 100% auto no-repeat;
+  mask-image: linear-gradient(transparent 23%, var(--dico-texto) 42%, var(--dico-texto) 57%, transparent 73%);
+  opacity: .74;
+}
+.consulta-dico:has(#consulta-chat:not([hidden]))::before { opacity: .13; }
+.consulta-dico::after {
+  z-index: 1;
+  padding: 1px;
+  border-radius: inherit;
+  background:
+    radial-gradient(13rem 11rem at 78% 0%, color-mix(in srgb, var(--oro), var(--dico-placa) 46%), transparent),
+    linear-gradient(145deg, var(--linea), var(--velo) 60%, var(--linea));
+  mask: linear-gradient(var(--dico-texto) 0 0) content-box exclude, linear-gradient(var(--dico-texto) 0 0);
+}
+@keyframes consulta-abrir {
+  from { clip-path: circle(1.5rem at calc(100% - 1.5rem) calc(100% - 1.5rem)); }
+  to { clip-path: circle(150% at calc(100% - 1.5rem) calc(100% - 1.5rem)); }
+}
+
+.consulta-dico :is(header, button, form, a, .consulta-firma, .consulta-controles) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dico-espacio-2);
+}
+.consulta-dico header { padding: var(--dico-espacio-4) var(--dico-espacio-3) var(--dico-espacio-3) var(--dico-espacio-4); gap: 0; }
+.consulta-dico :is(h2, p) { margin: 0; }
+.consulta-firma { margin-right: auto; }
+.consulta-firma img { object-fit: contain; }
+.consulta-dico h2 { font: var(--dico-letra-portada-celular); font-size: 2.1rem; }
+.consulta-firma p, .consulta-nota, #consulta-audio p {
+  font: var(--dico-letra-nota-panel);
+  color: var(--dico-linea);
+}
+.consulta-dico svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--dico-trazo-20);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.consulta-dico :is(button, a) {
+  min-height: var(--dico-toque);
+  min-width: var(--dico-toque);
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: var(--dico-letra-boton-panel);
+  cursor: pointer;
+  border-radius: var(--dico-radio-4);
+  text-decoration: none;
+}
+.consulta-dico button:disabled { cursor: default; }
+.consulta-dico :focus-visible { outline: 2px solid var(--oro); outline-offset: -2px; }
+.consulta-dico ::selection { background: var(--oro); color: var(--dico-sobre-accion); }
+.consulta-dico header button:hover { background: var(--velo); }
+.consulta-dico header [aria-pressed=true], .consulta-cuerpo :is(svg, a) { color: var(--oro); }
+
+.consulta-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 var(--dico-espacio-4);
+  padding: var(--dico-espacio-1);
+  background: var(--campo);
+  border-radius: var(--curva);
+}
+.consulta-tabs button { font-weight: 400; color: var(--dico-linea); transition: background var(--dico-mov-menu); }
+.consulta-tabs button[aria-selected=true] { background: var(--velo); color: var(--dico-fondo); font-weight: 600; }
+.consulta-tabs button:hover { color: var(--dico-placa); }
+#consulta-audio, .consulta-cuerpo {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--linea) transparent;
+  overflow-wrap: anywhere;
+}
+#consulta-audio:not([hidden]) {
+  display: grid;
+  justify-items: center;
+  gap: var(--dico-espacio-2);
+  padding: var(--dico-espacio-6) var(--dico-espacio-4) var(--dico-espacio-3);
+  text-align: center;
+}
+.consulta-dico .consulta-hablar { display: grid; justify-items: center; gap: var(--dico-espacio-4); }
+.consulta-personaje {
+  height: clamp(6rem, 17dvh, 8.75rem);
+  aspect-ratio: 1;
+  display: grid;
+  justify-items: center;
+  filter: drop-shadow(0 var(--dico-espacio-2) var(--dico-espacio-3) var(--campo));
+}
+.consulta-hablar span + span, .consulta-dico .consulta-escribir {
+  display: grid;
+  place-items: center;
+  background: var(--velo);
+  border-radius: var(--curva);
+  min-height: var(--dico-toque);
+  padding-inline: var(--dico-espacio-4);
+}
+.consulta-hablar:hover span + span { background: var(--linea); }
+.consulta-controles button { padding: 0 var(--dico-espacio-3); border: 1px solid var(--linea); }
+.consulta-controles button[aria-pressed=true] { background: var(--oro); color: var(--dico-sobre-accion); }
+.consulta-controles .consulta-colgar { background: var(--dico-estado-frenado); color: var(--dico-placa); }
+#consulta-chat:not([hidden]) { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.consulta-cuerpo { position: relative; padding: var(--dico-espacio-4); max-height: min(20rem, 45dvh); }
+.consulta-cuerpo > p { padding-bottom: var(--dico-espacio-3); }
+.consulta-cuerpo :is(button, a) {
+  padding: var(--dico-espacio-2) var(--dico-espacio-3);
+  width: 100%;
+  border: 1px solid var(--linea);
+  justify-content: space-between;
+  margin-top: var(--dico-espacio-1);
+  text-align: left;
+}
+.consulta-cuerpo :is(button, a):hover { border-color: var(--oro); }
+.consulta-turno { display: grid; gap: var(--dico-espacio-3); margin-bottom: var(--dico-espacio-3); }
+.consulta-turno p { white-space: pre-line; }
+.consulta-turno strong { font: var(--dico-letra-nota-panel); font-weight: 600; }
+.consulta-pregunta, .consulta-respuesta {
+  background: var(--campo);
+  padding: var(--dico-espacio-2) var(--dico-espacio-3);
+  max-width: 90%;
+  justify-self: start;
+  border-radius: var(--curva) var(--curva) var(--curva) var(--dico-radio-1);
+}
+.consulta-pregunta {
+  justify-self: end;
+  background: color-mix(in srgb, var(--oro) 23%, var(--dico-navegador));
+  border-radius: var(--curva) var(--curva) var(--dico-radio-1) var(--curva);
+}
+.consulta-dico form { padding: var(--dico-espacio-2) var(--dico-espacio-4); }
+.consulta-dico input {
+  min-width: 0;
+  min-height: var(--dico-toque);
+  flex: 1;
+  background: var(--campo);
+  color: inherit;
+  padding: var(--dico-espacio-2) var(--dico-espacio-3);
+  font: var(--dico-letra-texto-celular);
+  border: 1px solid var(--linea);
+  border-radius: var(--curva);
+  caret-color: var(--oro);
+}
+.consulta-dico input::placeholder { color: var(--dico-linea); }
+.consulta-dico form button { background: var(--dico-fondo); color: var(--dico-texto); }
+.consulta-dico form button:disabled { background: var(--velo); color: var(--dico-linea); }
+#consulta-aviso { padding: var(--dico-espacio-2) var(--dico-espacio-4) var(--dico-espacio-4); text-align: center; }
+@media (max-width: 480px) {
+  .consulta-dico { --margen: var(--dico-espacio-3); backdrop-filter: blur(1rem) saturate(1.4); }
+}
+@media (max-height: 660px) {
+  .consulta-dico header, #consulta-audio:not([hidden]) { padding-block: var(--dico-espacio-2); }
+}
+@media (max-width: 360px) {
+  .consulta-firma img { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .consulta-dico { animation: none; }
+  .consulta-tabs button { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .consulta-dico { background: var(--dico-navegador); }
+}

@@ -1,0 +1,66 @@
+.pl-guia-scroll {
+  position: fixed;
+  z-index: 100;
+  right: max(var(--ds-space-4), env(safe-area-inset-right));
+  bottom: max(var(--ds-space-4), env(safe-area-inset-bottom));
+  width: clamp(60px, 7vw, 84px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  border-radius: 50%;
+  color: var(--dico-navegador);
+  touch-action: manipulation;
+}
+.pl-guia-scroll[hidden] { display: none; }
+.pl-guia-en-preguntas[aria-expanded=false]:not(:focus) { visibility: hidden; }
+.pl-guia-scroll:focus-visible {
+  outline: 3px solid var(--dico-accion);
+  outline-offset: var(--ds-space-1);
+  box-shadow: 0 0 0 var(--ds-space-2) var(--dico-navegador);
+}
+.pl-guia-personaje {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 var(--ds-space-1) var(--ds-space-2) color-mix(in srgb, var(--dico-navegador) 28%, transparent));
+}
+/* Dos cuadros del mismo rig de la lámina 8 en reposo. Solo cambian los ojos. */
+.pl-guia-quieto {
+  display: block;
+  height: 100%;
+  aspect-ratio: 1;
+  background: url('../assets/dico-quieto.webp') left center / 200% 100% no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pl-guia-quieto { animation: pl-guia-parpadeo 17s step-end infinite; }
+}
+@keyframes pl-guia-parpadeo {
+  43%, 99% { background-position: right center; }
+  43.8%, 99.8% { background-position: left center; }
+}
+.pl-guia-saludo {
+  position: absolute;
+  right: calc(100% + var(--ds-space-2));
+  white-space: nowrap;
+  background: var(--ds-color-neutral-0);
+  border-radius: var(--ds-radius-2) var(--ds-radius-2) 0 var(--ds-radius-2);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  font: var(--dico-letra-boton-celular);
+  box-shadow: 0 var(--ds-space-1) var(--ds-space-3) color-mix(in srgb, var(--dico-navegador) 20%, transparent);
+  pointer-events: none;
+  opacity: 0;
+}
+.pl-guia-scroll:not(.pl-guia-en-viaje):is(:hover, :focus-visible)[aria-expanded=false] .pl-guia-saludo { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .pl-guia-scroll:not(.pl-guia-en-viaje)[aria-expanded=false] .pl-guia-saludo {
+    animation: pl-saludo-guia 4s var(--dico-mov-salida);
+  }
+}
+@keyframes pl-saludo-guia {
+  0%, 100% { opacity: 0; }
+  12%, 82% { opacity: 1; }
+}

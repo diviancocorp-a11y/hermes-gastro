@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import GuiaScroll from './GuiaScroll';
 import '../../styles/historia-dico.css';
 
 // El HTML de SEO conserva la portada y todas las secciones sin depender de WebGL.
-export default function HistoriaDico() {
+export default function HistoriaDico({ diagnosticoAbierto, onDiagnostico }) {
   const [estado, setEstado] = useState(() => {
     if (typeof window === 'undefined') return 'inicio';
     return window.location.hash || window.scrollY > 0 ? 'omitida' : 'cargando';
@@ -78,8 +79,12 @@ export default function HistoriaDico() {
   }, [estado]);
 
   // Al saltar se desmonta el iframe, incluido su contexto de audio y sus atajos.
-  if (estado === 'omitida') return null;
+  const guia = !diagnosticoAbierto && (estado === 'fin' || estado === 'omitida') && (
+    <GuiaScroll cuadro={estado === 'fin' ? cuadro : null} onDiagnostico={onDiagnostico} />
+  );
+  if (estado === 'omitida') return guia;
   return (
+    <>
     <section ref={seccion} className="pl-historia" tabIndex={-1} aria-label="Un día con Dico">
       {bloqueada && (
         <button className="pl-historia-saltar" type="button" onClick={() => setEstado('omitida')}>
@@ -103,5 +108,7 @@ export default function HistoriaDico() {
         </p>
       )}
     </section>
+    {guia}
+    </>
   );
 }
