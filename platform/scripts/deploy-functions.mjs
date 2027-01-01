@@ -59,6 +59,7 @@ const CLI = existsSync(CLI_LOCAL)
 // real de estas es interna (rate limit + validacion server-side).
 // Toda function publica nueva va aca.
 const NO_VERIFY_JWT = new Set([
+  "consulta-dico", // guía pública, orígenes permitidos y límites por IP y global
   "submit-order",
   "send-push",      // auth interna: service role o JWT admin
   "tenant-users",   // auth interna: JWT owner del tenant

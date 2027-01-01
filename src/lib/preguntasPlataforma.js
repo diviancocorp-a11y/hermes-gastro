@@ -1,4 +1,4 @@
-import { PLANES_DIAGNOSTICO } from './planesPlataforma';
+import { PLANES_DIAGNOSTICO } from './planesPlataforma.js';
 
 const RESPUESTAS = [
   ['¿Cómo empiezo?', 'Empezás por un diagnóstico breve sobre tu rubro, tu operación y lo que más te preocupa. Al final ves por dónde empezar y qué plan puede servirte. No requiere email ni tarjeta.'],
