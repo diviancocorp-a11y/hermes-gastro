@@ -14,7 +14,6 @@ vi.mock('../catalog-pro/plantillas/cdm/PlantillaCdm', () => {
   cargarCdm();
   return { default: () => <h1>Portada del canal CDM</h1> };
 });
-vi.mock('../catalog-pro/plantillas/ciudadanos/PlantillaCiudadanos', () => ({ default: () => <h1>Portada de la fundación</h1> }));
 
 const pintar = () => render(<_MemoryRouter><_Catalog /></_MemoryRouter>);
 beforeEach(() => {
@@ -26,8 +25,8 @@ beforeEach(() => {
 afterEach(() => { cleanup(); window.history.replaceState({}, '', '/'); vi.unstubAllGlobals(); });
 
 describe('aislamiento de la portada de CDM', () => {
-  it('no acepta cambiar a CDM con query en el hostname de otro negocio', async () => {
-    const loc = { hostname: 'cochi.divianco.app', search: '?tenant=cdm' };
+  it.each(['cdm', 'ciudadanosdelmundo'])('no acepta cambiar a %s con query en el hostname de otro negocio', async (slug) => {
+    const loc = { hostname: 'cochi.divianco.app', search: `?tenant=${slug}` };
     window.localStorage.setItem('cp_sett_cache', JSON.stringify({ catalog_music: false }));
     vi.stubGlobal('location', loc);
     expect(tenantDeVistaPrevia(loc)).toBeNull();
@@ -42,10 +41,15 @@ describe('aislamiento de la portada de CDM', () => {
     expect(fetchCatalog).not.toHaveBeenCalled();
     expect(fetchMpStatusPublic).not.toHaveBeenCalled();
   });
-  it('conserva la portada de la fundacion en su propio slug', async () => {
-    vi.stubGlobal('location', { hostname: 'ciudadanosdelmundo.divianco.app' });
+  it.each(['hostname', 'vista previa'])('el antiguo slug de la Fundación no carga una portada propia ni CDM por %s', async (modo) => {
+    if (modo === 'hostname') {
+      vi.stubGlobal('location', { hostname: 'ciudadanosdelmundo.divianco.app' });
+    } else {
+      window.history.replaceState({}, '', '/?tenant=ciudadanosdelmundo');
+    }
+    window.localStorage.setItem('cp_sett_cache', JSON.stringify({ catalog_music: false }));
     pintar();
-    expect(await screen.findByRole('heading', { name: 'Portada de la fundación' })).toBeVisible();
+    await waitFor(() => expect(fetchCatalog).toHaveBeenCalledOnce());
     expect(screen.queryByRole('heading', { name: 'Portada del canal CDM' })).not.toBeInTheDocument();
   });
   it('permite revisar CDM con el mecanismo existente de preview', async () => {

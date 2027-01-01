@@ -104,7 +104,8 @@ function main() {
   const fns = readdirSync(FUNCTIONS_DIR, { withFileTypes: true })
     .filter(d => d.isDirectory() && existsSync(path.join(FUNCTIONS_DIR, d.name, "index.ts")))
     .map(d => d.name)
-    .filter(n => !only || only.has(n));
+    // El contacto institucional queda fuera del despliegue masivo de Dico.
+    .filter(n => only ? only.has(n) : n !== "submit-foundation-contact");
 
   if (fns.length === 0) {
     console.error("No hay functions para deployar.");

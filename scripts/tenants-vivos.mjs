@@ -20,15 +20,18 @@
 
 import { fileURLToPath } from 'node:url';
 
-/** Lista de la variable SMOKE_TENANTS, sin vacios. */
-export const deVariable = (valor) => String(valor || '').split(',').map((s) => s.trim()).filter(Boolean);
+// La Fundacion tiene un sitio independiente. Su antiguo subdominio redirige.
+const perteneceAlEdificio = (slug) => Boolean(slug) && slug !== 'ciudadanosdelmundo';
+
+/** Lista de negocios del edificio en SMOKE_TENANTS. */
+export const deVariable = (valor) => String(valor || '').split(',').map((s) => s.trim()).filter(perteneceAlEdificio);
 
 /**
  * @param {{ slug: string, status: string }[]} filas
  * @returns {{ activos: string[], enCarga: string[] }}
  */
 export function clasificar(filas) {
-  const de = (estado) => filas.filter((t) => t.status === estado).map((t) => t.slug).sort();
+  const de = (estado) => filas.filter((t) => t.status === estado).map((t) => t.slug).filter(perteneceAlEdificio).sort();
   return { activos: de('active'), enCarga: de('trial') };
 }
 

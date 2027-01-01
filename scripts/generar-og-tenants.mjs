@@ -9,7 +9,7 @@
 //
 // Uso:
 //   NODE_ENV= node scripts/generar-og-tenants.mjs
-//   NODE_ENV= node scripts/generar-og-tenants.mjs --tenant=ciudadanosdelmundo
+//   NODE_ENV= node scripts/generar-og-tenants.mjs --tenant=cdm
 //   (si falta el navegador: NODE_ENV= npx playwright install chromium)
 //
 // Mismo patron que generar-og-landing.mjs: HTML en memoria, origen falso con
@@ -120,47 +120,7 @@ const CDM = {
     </div>`,
 }
 
-// ---------------------------------------------------------------------------
-// Fundacion Ciudadanos del Mundo: logo sobre panel blanco + caracas-avila.jpg.
-// La foto es CC BY-SA 3.0 (ver assets/CREDITOS.txt): la tarjeta es una
-// adaptacion y lleva el credito dentro de la imagen.
-// ---------------------------------------------------------------------------
-const CIUDADANOS = {
-  hojas: ['/styles/dico-tokens.css', '/plantillas/ciudadanos/ciudadanos.css'],
-  caras: [
-    { familia: 'CDM Source', peso: '600', muestra: '600 60px "CDM Source"' },
-    { familia: 'CDM Source', peso: '400', muestra: '400 14px "CDM Source"' },
-    { familia: 'CDM Lora', peso: '400', muestra: 'italic 400 60px "CDM Lora"' },
-  ],
-  logos: ['.og-logo', '.og-foto'],
-  cuadrado: ['.og-panel', '.og-logo', '.og-lema'],
-  formato: 'jpg',
-  // Panel central de 630px (x 285-915, el cuadrado que algunas apps recortan) con
-  // logo y lema; la foto queda a los costados, con el credito en la franja derecha.
-  css: `
-    .og.plantilla-ciudadanos { display: flex; justify-content: center; background: var(--cdm-navy); }
-    .og-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% center; }
-    .og-velo { position: absolute; inset: 0; background: color-mix(in srgb, var(--cdm-navy) 38%, transparent); }
-    .og-panel { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 630px; height: 630px; padding: 28px 40px; background: var(--cdm-white); }
-    .og-logo { display: block; height: 484px; width: auto; }
-    .og.plantilla-ciudadanos .og-lema { color: var(--cdm-navy); font-size: 40px; line-height: 1.1; white-space: nowrap; }
-    .og-lema em { font-weight: 400; }
-    .og-credito { position: absolute; left: 927px; right: 40px; bottom: 28px; font-size: 16px; line-height: 1.35; color: var(--cdm-white); }
-    .og-credito::before { content: ''; position: absolute; inset: -14px -16px -12px -12px; z-index: -1; background: color-mix(in srgb, var(--cdm-navy) 80%, transparent); }
-  `,
-  html: `
-    <div class="og plantilla-ciudadanos cp-root">
-      <img class="og-foto" src="/plantillas/ciudadanos/assets/caracas-avila.jpg" alt="" />
-      <div class="og-velo"></div>
-      <div class="og-panel">
-        <img class="og-logo" src="/plantillas/ciudadanos/assets/logo-encuentro-oficial-vertical.svg" alt="Fundación Ciudadanos del Mundo" width="794" height="921" />
-        <h1 class="og-lema">Un mundo que <em>se encuentra</em></h1>
-      </div>
-      <p class="og-credito">Foto: Flauta, CC BY-SA 3.0, Wikimedia Commons</p>
-    </div>`,
-}
-
-const TARJETAS = { gsptecnole: GSP, cdm: CDM, ciudadanosdelmundo: CIUDADANOS }
+const TARJETAS = { gsptecnole: GSP, cdm: CDM }
 
 const paginaHtml = (t) => `<!doctype html>
 <html lang="es">
