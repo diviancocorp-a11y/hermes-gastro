@@ -28,14 +28,19 @@
   pointer-events: none;
   filter: drop-shadow(0 var(--ds-space-1) var(--ds-space-2) color-mix(in srgb, var(--dico-navegador) 28%, transparent));
 }
-.pl-guia-personaje canvas {
-  position: absolute;
+/* Dos cuadros del mismo rig de la lámina 8 en reposo. Solo cambian los ojos. */
+.pl-guia-quieto {
+  display: block;
   height: 100%;
-  width: auto;
-  max-width: none;
-  left: 50%;
-  transform: translateX(-50%);
-  top: 0;
+  aspect-ratio: 1;
+  background: url('../assets/dico-quieto.webp') left center / 200% 100% no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pl-guia-quieto { animation: pl-guia-parpadeo 17s step-end infinite; }
+}
+@keyframes pl-guia-parpadeo {
+  43%, 99% { background-position: right center; }
+  43.8%, 99.8% { background-position: left center; }
 }
 .pl-guia-saludo {
   position: absolute;

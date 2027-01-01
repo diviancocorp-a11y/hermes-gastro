@@ -26,28 +26,19 @@
   animation: consulta-abrir var(--dico-mov-personaje) var(--dico-mov-salida) backwards;
 }
 .consulta-dico[hidden], .consulta-dico [hidden] { display: none; }
-.consulta-dico::before, .consulta-dico::after, .consulta-dico header::before {
+.consulta-dico::before, .consulta-dico::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 .consulta-dico::before {
-  z-index: -2;
-  inset: -30%;
-  background:
-    radial-gradient(34% 30% at 50% 57%, color-mix(in srgb, var(--oro) 26%, transparent), transparent),
-    radial-gradient(42% 38% at 24% 22%, color-mix(in srgb, var(--dico-marino) 65%, transparent), transparent),
-    radial-gradient(36% 40% at 82% 84%, color-mix(in srgb, var(--dico-marino) 48%, transparent), transparent);
-  animation: consulta-luz 19s ease-in-out infinite alternate;
-}
-.consulta-dico header::before {
   z-index: -1;
-  background-image: linear-gradient(var(--linea) 1px, transparent 1px), linear-gradient(90deg, var(--linea) 1px, transparent 1px);
-  background-size: var(--dico-espacio-8) var(--dico-espacio-8);
-  opacity: .46;
-  mask-image: radial-gradient(ellipse at 78% 0%, var(--dico-texto), transparent 80%);
+  background: url('../assets/ciudad-dico.webp') center / 100% auto no-repeat;
+  mask-image: linear-gradient(transparent 23%, var(--dico-texto) 42%, var(--dico-texto) 57%, transparent 73%);
+  opacity: .74;
 }
+.consulta-dico:has(#consulta-chat:not([hidden]))::before { opacity: .13; }
 .consulta-dico::after {
   z-index: 1;
   padding: 1px;
@@ -61,7 +52,6 @@
   from { clip-path: circle(1.5rem at calc(100% - 1.5rem) calc(100% - 1.5rem)); }
   to { clip-path: circle(150% at calc(100% - 1.5rem) calc(100% - 1.5rem)); }
 }
-@keyframes consulta-luz { to { transform: translate(3%, -3%) rotate(13deg) scale(1.14); } }
 
 .consulta-dico :is(header, button, form, a, .consulta-firma, .consulta-controles) {
   display: flex;
@@ -138,8 +128,6 @@
   justify-items: center;
   filter: drop-shadow(0 var(--dico-espacio-2) var(--dico-espacio-3) var(--campo));
 }
-.consulta-personaje canvas { height: 100%; width: auto; max-width: none; }
-.consulta-personaje .dico-pose { height: 100%; width: auto; }
 .consulta-hablar span + span, .consulta-dico .consulta-escribir {
   display: grid;
   place-items: center;
@@ -206,7 +194,7 @@
   .consulta-firma img { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .consulta-dico, .consulta-dico::before { animation: none; }
+  .consulta-dico { animation: none; }
   .consulta-tabs button { transition: none; }
 }
 @media (prefers-reduced-transparency: reduce) {

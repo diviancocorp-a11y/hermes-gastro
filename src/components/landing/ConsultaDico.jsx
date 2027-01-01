@@ -25,12 +25,12 @@ const estados = {
   pensando: 'Estoy preparando tu respuesta…',
   hablando: 'Dico está hablando…',
   denegado: 'Permite el acceso al micrófono o escribe en Chat.',
+  sindispositivo: 'No encuentro un micrófono. Conecta uno o escribe en Chat.',
   error: 'No pude escucharte. Inténtalo de nuevo o escribe en Chat.',
 };
 
 export default function ConsultaDico({ onClose, onMinimize, minimizada, onDiagnostico, personaje }) {
   const [modo, setModo] = useState(personaje ? 'audio' : 'chat');
-  const [hablando, setHablando] = useState(false);
   const [texto, setTexto] = useState('');
   const [historial, setHistorial] = useState([]);
   const [pendiente, setPendiente] = useState('');
@@ -46,9 +46,21 @@ export default function ConsultaDico({ onClose, onMinimize, minimizada, onDiagno
   const respuesta = historial.at(-1)?.resultado;
   const { estado, iniciar, detener, alternarMicro, silenciado, disponible } = useVozDico({
     activo: !minimizada && modo === 'audio',
-    onFrase: frase => consultar(frase, true),
-    ocupado: Boolean(pendiente),
-    hablando,
+    onFrase: pregunta => {
+      const llamada = sesionVoz.current;
+      setHistorial(prev => [...prev, { pregunta, llamada }]);
+    },
+    onRespuesta: respuesta => {
+      const llamada = sesionVoz.current;
+      setHistorial(prev => {
+        const ultimo = prev.at(-1);
+        const resultado = { respuesta };
+        if (ultimo?.llamada === llamada && !ultimo.resultado) {
+          return [...prev.slice(0, -1), { ...ultimo, resultado }];
+        }
+        return [...prev, { resultado }];
+      });
+    },
   });
   const enLlamada = ['iniciando', 'escuchando', 'pensando', 'hablando'].includes(estado);
   const estadoVisible = !disponible ? 'El micrófono no está disponible en este navegador. Puedes escribir en Chat.'
@@ -57,7 +69,6 @@ export default function ConsultaDico({ onClose, onMinimize, minimizada, onDiagno
   function silenciar() {
     sesionVoz.current++;
     audio.current?.pause();
-    setHablando(false);
     if (clip.current) URL.revokeObjectURL(clip.current);
     clip.current = null;
   }
@@ -74,14 +85,11 @@ export default function ConsultaDico({ onClose, onMinimize, minimizada, onDiagno
     const sesion = sesionVoz.current;
     try {
       audio.current ??= new Audio();
-      audio.current.onplay = () => setHablando(true);
-      audio.current.onpause = audio.current.onended = () => setHablando(false);
       if (base64) {
         const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
         clip.current = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }));
       }
       audio.current.src = clip.current ?? src;
-      setHablando(true);
       await audio.current.play();
     } catch {
       if (sesion === sesionVoz.current) seguirPorTexto();
@@ -102,11 +110,6 @@ export default function ConsultaDico({ onClose, onMinimize, minimizada, onDiagno
   }, []);
 
   function colgar(volver = false) {
-    if (modo === 'audio' && peticion.current) {
-      peticion.current.abort();
-      peticion.current = null;
-      setPendiente('');
-    }
     silenciar();
     detener();
     setVoz(false);
@@ -142,12 +145,14 @@ export default function ConsultaDico({ onClose, onMinimize, minimizada, onDiagno
     function teclado(evento) {
       if (evento.key === 'Escape' && !evento.isComposing) {
         silenciar();
+        detener();
+        setVoz(false);
         (onMinimize || onClose)();
       }
     }
     document.addEventListener('keydown', teclado);
     return () => document.removeEventListener('keydown', teclado);
-  }, [minimizada, onClose, onMinimize]);
+  }, [minimizada, onClose, onMinimize, detener]);
 
   function mostrar(turno) {
     silenciar();
@@ -166,9 +171,9 @@ export default function ConsultaDico({ onClose, onMinimize, minimizada, onDiagno
     setSinAudio(false);
     const sesion = sesionVoz.current;
     const anteriores = historial.slice(-3);
-    const mensajes = anteriores.filter(t => t.resultado).flatMap(t => [
-      { role: 'user', content: t.pregunta },
-      { role: 'assistant', content: t.resultado.respuesta },
+    const mensajes = anteriores.filter(t => t.pregunta && t.resultado).flatMap(t => [
+      { role: 'user', content: t.pregunta.slice(0, 240) },
+      { role: 'assistant', content: t.resultado.respuesta.slice(0, 1100) },
     ]);
     mensajes.push({ role: 'user', content: pregunta });
     const solicitud = new AbortController();
@@ -197,7 +202,7 @@ export default function ConsultaDico({ onClose, onMinimize, minimizada, onDiagno
     }
     if (peticion.current !== solicitud) return;
     peticion.current = null;
-    setHistorial([...anteriores, turno]);
+    setHistorial(prev => [...prev.slice(-3), turno]);
     setPendiente('');
     if (conVoz && sesion === sesionVoz.current) {
       if (typeof sonido === 'string' && sonido) reproducir(null, sonido);
@@ -218,10 +223,10 @@ export default function ConsultaDico({ onClose, onMinimize, minimizada, onDiagno
             <path d={voz ? 'M16 8a6 6 0 0 1 0 8 M19 5a10 10 0 0 1 0 14' : 'm16 9 6 6m0-6-6 6'} />
           </svg>
         </button>}
-        {onMinimize && <button type="button" aria-label="Minimizar conversación" onClick={() => { silenciar(); onMinimize(); }}>
+        {onMinimize && <button type="button" aria-label="Minimizar conversación" onClick={() => { colgar(); onMinimize(); }}>
           <Icono nombre="minimizar" />
         </button>}
-        <button type="button" ref={cerrar} onClick={onClose} aria-label="Cerrar consulta">
+        <button type="button" ref={cerrar} onClick={() => { colgar(); onClose(); }} aria-label="Cerrar consulta">
           <Icono nombre="cerrar" />
         </button>
       </header>
@@ -236,7 +241,7 @@ export default function ConsultaDico({ onClose, onMinimize, minimizada, onDiagno
       </div>
       <div id="consulta-audio" role="tabpanel" aria-labelledby="consulta-tab-audio" hidden={modo !== 'audio'}>
         <button ref={hablar} type="button" className="consulta-hablar" aria-label="Hablar con Dico"
-          disabled={!disponible || enLlamada || Boolean(pendiente)} onClick={iniciar}>
+          disabled={!disponible || enLlamada} onClick={() => { silenciar(); iniciar(); }}>
           <span className="consulta-personaje" aria-hidden="true">
             {!minimizada && modo === 'audio' && personaje}
           </span>
@@ -253,17 +258,17 @@ export default function ConsultaDico({ onClose, onMinimize, minimizada, onDiagno
             </button>
           </div>
         )}
-        {!disponible && <button type="button" className="consulta-escribir" onClick={() => cambiarModo('chat')}>Abrir chat</button>}
+        {(!disponible || ['sindispositivo', 'denegado', 'error'].includes(estado)) && <button type="button" className="consulta-escribir" onClick={() => cambiarModo('chat')}>Abrir chat</button>}
       </div>
       <div id="consulta-chat" role="tabpanel" aria-labelledby="consulta-tab-chat" hidden={modo !== 'chat'}>
       <div className="consulta-cuerpo" ref={cuerpo} tabIndex={0} role="region" aria-label="Conversación con Dico" aria-live="polite">
         {historial.map(({ pregunta, resultado, local }, indice) => (
           <div key={indice} className="consulta-turno">
-            <div className="consulta-pregunta"><strong>Tú</strong><p>{pregunta}</p></div>
-            <div className="consulta-respuesta"><strong>Dico</strong>
+            {pregunta && <div className="consulta-pregunta"><strong>Tú</strong><p>{pregunta}</p></div>}
+            {(resultado || local) && <div className="consulta-respuesta"><strong>Dico</strong>
             {local && <p className="consulta-nota">La IA no está disponible.{resultado && ' Esto dicen las preguntas frecuentes.'}</p>}
             <p>{resultado?.respuesta ?? 'Puedes consultarle al equipo por WhatsApp.'}</p>
-            </div>
+            </div>}
           </div>
         ))}
         {pendiente ? (

@@ -1,52 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import DicoPhysical from '../dico/DicoPhysical';
 import ConsultaDico from './ConsultaDico';
 import '../../styles/guia-scroll.css';
-
-// El lienzo de la computadora ya está vacío al llegar al lema. Usamos su
-// mismo rig con las piezas locales, sin cargar de nuevo el recorrido 3D.
-async function personaje(escena) {
-  const piezas = {};
-  await Promise.all(['coin', 'cierra', 'abre', 'bota', 'puno'].map(async nombre => {
-    const imagen = new Image();
-    imagen.src = escena.DATOS.SRC[nombre];
-    await imagen.decode();
-    piezas[nombre] = imagen;
-  }));
-  return escena.dico2d(piezas);
-}
-
-function DicoDeLaHistoria({ cuadro }) {
-  const lienzo = useRef(null);
-  const [alternativo, setAlternativo] = useState(!cuadro);
-  useLayoutEffect(() => {
-    if (!cuadro) return undefined;
-    const canvas = lienzo.current;
-    const reducido = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let cancelado = false;
-    let reloj;
-    personaje(cuadro.current.contentWindow).then(dico => {
-      if (cancelado) return;
-      const ctx = canvas.getContext('2d');
-      function dibujar() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        dico.dibuja(ctx, 144, 212, 0.19);
-      }
-      for (let i = 0; i < 55; i++) dico.paso(.02, 0);
-      dibujar();
-      let tiempo = 0;
-      reloj = setInterval(() => {
-        if (document.hidden || reducido.matches) return;
-        tiempo += .05;
-        dico.pose(tiempo > .45 && tiempo < 2 ? 'saluda' : null);
-        dico.paso(.05, 0);
-        dibujar();
-      }, 50);
-    }).catch(() => { if (!cancelado) setAlternativo(true); });
-    return () => { cancelado = true; clearInterval(reloj); };
-  }, [cuadro]);
-  return alternativo ? <DicoPhysical pose="idle" /> : <canvas ref={lienzo} width="288" height="224" />;
-}
 
 export default function GuiaScroll({ cuadro, onDiagnostico }) {
   const boton = useRef(null);
@@ -141,12 +95,12 @@ export default function GuiaScroll({ cuadro, onDiagnostico }) {
       <button type="button" ref={boton} className="pl-guia-scroll" aria-label="Consulta a Dico"
         aria-expanded={abierta} aria-controls={abierta ? 'consulta-dico' : undefined}
         hidden={abierta} onClick={() => setPanel('abierto')}>
-        {!abierta && <span aria-hidden="true" className="pl-guia-personaje"><DicoDeLaHistoria cuadro={cuadro} /></span>}
+        {!abierta && <span aria-hidden="true" className="pl-guia-personaje"><span className="pl-guia-quieto" /></span>}
         <span aria-hidden="true" className="pl-guia-saludo">¿Te ayudo?</span>
       </button>
       {panel !== 'cerrado' && (
         <ConsultaDico onClose={cerrar} onMinimize={minimizar} minimizada={!abierta}
-          onDiagnostico={onDiagnostico} personaje={<DicoDeLaHistoria cuadro={cuadro} />} />
+          onDiagnostico={onDiagnostico} personaje={<span className="pl-guia-quieto" />} />
       )}
     </>
   );
