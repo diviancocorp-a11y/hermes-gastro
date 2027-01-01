@@ -54,6 +54,26 @@
       ]
     },
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "dico.grupodivianco.com" }],
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(self), geolocation=(self), browsing-topics=()"
+        }
+      ]
+    },
+    {
+      "source": "/landing",
+      "has": [{ "type": "host", "value": "dico.grupodivianco.com" }],
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(self), geolocation=(self), browsing-topics=()"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         {

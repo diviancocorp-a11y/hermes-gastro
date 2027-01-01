@@ -15,6 +15,7 @@
   color: var(--dico-navegador);
   touch-action: manipulation;
 }
+.pl-guia-scroll[hidden] { display: none; }
 .pl-guia-en-preguntas[aria-expanded=false]:not(:focus) { visibility: hidden; }
 .pl-guia-scroll:focus-visible {
   outline: 3px solid var(--dico-accion);

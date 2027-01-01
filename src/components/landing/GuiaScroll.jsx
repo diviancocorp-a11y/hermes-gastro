@@ -51,11 +51,24 @@ function DicoDeLaHistoria({ cuadro }) {
 export default function GuiaScroll({ cuadro, onDiagnostico }) {
   const boton = useRef(null);
   const [visible, setVisible] = useState(!cuadro);
-  const [abierta, setAbierta] = useState(false);
+  const [panel, setPanel] = useState('cerrado');
+  const abierta = panel === 'abierto';
+  const devolverFoco = useRef(false);
   const cerrar = useCallback(() => {
-    setAbierta(false);
-    boton.current?.focus({ preventScroll: true });
+    devolverFoco.current = true;
+    setPanel('cerrado');
   }, []);
+  const minimizar = useCallback(() => {
+    devolverFoco.current = true;
+    setPanel('minimizado');
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!abierta && devolverFoco.current) {
+      devolverFoco.current = false;
+      boton.current?.focus({ preventScroll: true });
+    }
+  }, [abierta]);
 
   useLayoutEffect(() => {
     if (!cuadro) return undefined;
@@ -86,7 +99,7 @@ export default function GuiaScroll({ cuadro, onDiagnostico }) {
       const avance = reducido?.matches ? progreso : progreso * entrada;
       const mostrar = reducido?.matches ? progreso >= 1 : progreso > 0;
       setVisible(mostrar);
-      if (!mostrar) setAbierta(false);
+      if (!mostrar) setPanel('cerrado');
       const el = boton.current;
       if (!el) return;
       el.classList.toggle('pl-guia-en-viaje', avance < 1);
@@ -127,11 +140,14 @@ export default function GuiaScroll({ cuadro, onDiagnostico }) {
     <>
       <button type="button" ref={boton} className="pl-guia-scroll" aria-label="Consulta a Dico"
         aria-expanded={abierta} aria-controls={abierta ? 'consulta-dico' : undefined}
-        onClick={() => setAbierta(!abierta)}>
-        <span aria-hidden="true" className="pl-guia-personaje"><DicoDeLaHistoria cuadro={cuadro} /></span>
+        hidden={abierta} onClick={() => setPanel('abierto')}>
+        {!abierta && <span aria-hidden="true" className="pl-guia-personaje"><DicoDeLaHistoria cuadro={cuadro} /></span>}
         <span aria-hidden="true" className="pl-guia-saludo">¿Te ayudo?</span>
       </button>
-      {abierta && <ConsultaDico onClose={cerrar} onDiagnostico={onDiagnostico} />}
+      {panel !== 'cerrado' && (
+        <ConsultaDico onClose={cerrar} onMinimize={minimizar} minimizada={!abierta}
+          onDiagnostico={onDiagnostico} personaje={<DicoDeLaHistoria cuadro={cuadro} />} />
+      )}
     </>
   );
 }
