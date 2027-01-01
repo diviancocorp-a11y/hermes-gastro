@@ -22,18 +22,30 @@ function portada() {
 }
 
 it('solo la escena de esta portada puede liberar el scroll y bloquearlo al repetir', () => {
-  const { container, bloqueada, avisar, unmount } = portada();
+  const { container, frame, bloqueada, avisar, unmount } = portada();
   const fuera = () => container.querySelector('main').hasAttribute('inert');
   avisar('lista');
   avisar('fin', 'https://otro.example');
   avisar('fin', location.origin, window);
   expect([bloqueada(), fuera()]).toEqual([true, true]);
   avisar('fin');
-  expect(container.querySelector('button').textContent).toContain('Continuar a Dico');
+  expect(container.querySelector('button')).toBeNull();
+  expect(container.textContent).toContain('Seguí bajando');
+  expect(container.querySelector('iframe')).toBe(frame);
   expect([bloqueada(), fuera()]).toEqual([false, false]);
   avisar('reinicio');
+  expect(container.textContent).not.toContain('Seguí bajando');
   expect([bloqueada(), fuera()]).toEqual([true, true]);
   unmount();
+  expect(bloqueada()).toBe(false);
+});
+
+it('mantiene el cierre montado al navegar entre secciones de la web', () => {
+  const { container, frame, bloqueada, avisar } = portada();
+  avisar('fin');
+  window.history.replaceState(null, '', '/#rubros');
+  fireEvent(window, new HashChangeEvent('hashchange'));
+  expect(container.querySelector('iframe')).toBe(frame);
   expect(bloqueada()).toBe(false);
 });
 

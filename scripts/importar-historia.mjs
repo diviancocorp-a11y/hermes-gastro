@@ -29,6 +29,13 @@ const html = extraer('<!DOCTYPE html>', '</style>')
   .replace(/<title>.*?<\/title>/, '<title>Un día con Dico</title>') + `
 html,body{margin:0;overflow:hidden;background:#fff}
 .viaje{margin:0;height:100dvh}.viaje .fija{height:100dvh}
+/* El cierre deja libre el pie de la escena para el aviso de la página. */
+.fija:has(#otra.on) :is(.mover,#tiempo,#despues){display:none}
+.fija:has(#otra.on) #rumbo{
+  inset:max(12px,env(safe-area-inset-top)) 16px auto;
+  justify-content:space-between;pointer-events:none
+}
+.fija:has(#otra.on) #rumbo :is(#antes,#sonido){display:grid;place-items:center;pointer-events:auto}
 </style></head><body>
 <div class="cab" hidden></div>
 <main>${escena}</main>

@@ -42,7 +42,8 @@ export default function HistoriaDico() {
       }
     }
     function navegar() {
-      if (window.location.hash) setEstado('omitida');
+      // Tras el cierre, los enlaces internos deben conservar la altura de la historia.
+      if (window.location.hash) setEstado(actual => actual === 'fin' ? actual : 'omitida');
     }
     window.addEventListener('message', recibir);
     window.addEventListener('hashchange', navegar);
@@ -78,17 +79,11 @@ export default function HistoriaDico() {
 
   // Al saltar se desmonta el iframe, incluido su contexto de audio y sus atajos.
   if (estado === 'omitida') return null;
-  function bajar() {
-    continuar.current?.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-    });
-    continuar.current?.querySelector('.pl-marca')?.focus({ preventScroll: true });
-  }
   return (
     <section ref={seccion} className="pl-historia" tabIndex={-1} aria-label="Un día con Dico">
-      {activa && (
-        <button className="pl-historia-saltar" type="button" onClick={bloqueada ? () => setEstado('omitida') : bajar}>
-          {bloqueada ? 'Saltar la historia' : 'Continuar a Dico ↓'}
+      {bloqueada && (
+        <button className="pl-historia-saltar" type="button" onClick={() => setEstado('omitida')}>
+          Saltar la historia
         </button>
       )}
       {activa && (
@@ -98,6 +93,14 @@ export default function HistoriaDico() {
           src="/brand/dico/historia/index.html"
           onError={() => setEstado('omitida')}
         />
+      )}
+      {estado === 'fin' && (
+        <p className="pl-historia-seguir" role="status">
+          Seguí bajando
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m5 9 7 7 7-7" />
+          </svg>
+        </p>
       )}
     </section>
   );

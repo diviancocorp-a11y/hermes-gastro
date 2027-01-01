@@ -43,3 +43,42 @@ html.historia-en-curso body {
   outline: 3px solid var(--pc-volt);
   outline-offset: 2px;
 }
+
+/* La escena termina en el mismo suelo oscuro donde empieza la portada.
+   El indicio deja pasar la rueda, el gesto táctil y los clics al recorrido. */
+.pl-historia-seguir {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: var(--ds-space-1);
+  min-height: clamp(120px, 24svh, 220px);
+  margin: 0;
+  padding-bottom: max(var(--ds-space-4), env(safe-area-inset-bottom));
+  color: var(--ds-color-neutral-0);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--dico-navegador) 90%, transparent) 58%, var(--dico-navegador) 94%);
+  font: var(--dico-letra-boton-celular);
+  pointer-events: none;
+  user-select: none;
+}
+
+.pl-historia-seguir svg {
+  fill: none;
+  stroke: var(--dico-accion);
+  stroke-width: var(--dico-trazo-24);
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pl-historia-seguir { animation: pl-historia-fundido var(--dico-mov-panel) ease-out; }
+  .pl-historia-seguir svg { animation: pl-historia-flecha var(--dico-mov-total) var(--dico-mov-salida) 2; }
+}
+
+@keyframes pl-historia-fundido {
+  from { opacity: 0; }
+}
+
+@keyframes pl-historia-flecha {
+  50% { transform: translateY(var(--ds-space-1)); }
+}
