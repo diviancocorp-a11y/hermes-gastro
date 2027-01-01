@@ -1,7 +1,13 @@
 import { useEffect, useRef } from 'react';
+import { FOTOS } from './clientes';
 
-/** Los tres recortes comparten canvas y encuadre. El titulo vive entre la
- * montana y el caminante; solo cambia la traslacion de cada plano. */
+// Los recortes se mueven dentro del encuadre, sin alterar el flujo de la página.
+const planos = [
+  { foto: FOTOS[0], velocidad: 0.08 },
+  { foto: FOTOS[2], velocidad: 0.18 },
+  { foto: FOTOS[4], velocidad: 0.04 },
+];
+
 export default function EscenaHero() {
   const escena = useRef(null);
 
@@ -56,26 +62,14 @@ export default function EscenaHero() {
   }, []);
 
   return (
-    <figure className="pl-tiempo-escena" ref={escena} aria-label="Una persona contempla las montañas desde una cresta">
-      <Capa nombre="cielo" clase="pl-tiempo-cielo" velocidad="0.82" />
-      <div className="pl-luz-horizonte" data-tiempo-capa="0.65" aria-hidden="true"><span className="pl-luz-volt" /><span className="pl-luz-oro" /></div>
-      <Capa nombre="montana" clase="pl-tiempo-montana" velocidad="0.65" />
-      <Capa nombre="primer-plano" clase="pl-tiempo-frente" velocidad="0.12" />
+    <figure className="pl-tiempo-escena" ref={escena}>
+      {planos.map(({ foto, velocidad }) => (
+        <div className="pl-tiempo-toma" key={foto.src}>
+          <img className="pl-tiempo-capa" data-tiempo-capa={velocidad} src={foto.src}
+            width={foto.ancho} height={foto.alto} alt={foto.alt} />
+        </div>
+      ))}
+      <figcaption>La Nona Pato</figcaption>
     </figure>
-  );
-}
-
-/** En vertical (hasta 3:4) la capa se recorta por la altura: con `cover` se ve
- * como mucho el 61 % central del ancho (medido de 320x568 a 1024x1366). La
- * version movil es ese centro, 1300 de los 2000 px y a la misma escala, asi
- * que el celular ve los mismos pixeles con ~40 % menos de peso. Las tres capas
- * son el primer pantallazo y la entrada las espera: van con prioridad alta. */
-const MEDIA_CAPA_MOVIL = '(max-aspect-ratio: 3/4)';
-function Capa({ nombre, clase, velocidad }) {
-  return (
-    <picture>
-      <source media={MEDIA_CAPA_MOVIL} srcSet={`/brand/landing/parallax/${nombre}-movil.webp`} width="1300" height="1906" />
-      <img className={`pl-tiempo-capa ${clase}`} data-tiempo-capa={velocidad} src={`/brand/landing/parallax/${nombre}.webp`} width="2000" height="1906" alt="" fetchPriority="high" />
-    </picture>
   );
 }

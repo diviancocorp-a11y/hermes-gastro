@@ -9,6 +9,7 @@ import { VIGENCIA, EMAIL_LEGAL, LEGALES } from '../lib/textosLegales';
 import '../styles/plataforma-claro.css';
 import '../styles/platform-landing.css';
 import '../styles/legales.css';
+import '../styles/biblia-landing.css';
 
 export default function Legales({ ruta }) {
   const documento = LEGALES.find(d => d.ruta === ruta) || LEGALES[0];

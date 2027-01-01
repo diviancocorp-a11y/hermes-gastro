@@ -6,7 +6,7 @@ import { SEO_PLATAFORMA } from '../lib/seoPlataforma';
 import { supabase as datosProhibidos } from '../seo/sinDatosVisitante';
 
 const base = `<!doctype html><html lang="es"><head><title>Dico</title><meta name="description" content="Base"><meta property="og:title" content="Base"><meta property="og:description" content="Base"></head><body><script>/* tema por host */</script><div id="root"><div>Abriendo la tienda</div><style>/* loader */</style></div><script type="module" src="/assets/app.js"></script></body></html>`;
-const contenido = '<main><h1>Tu tiempo vuelve a ser tuyo.</h1><h2>Tu rubro, tu forma de trabajar.</h2><a href="/registro">Registrá tu negocio</a></main>';
+const contenido = '<main><h1 class="pl-h1"><span>¿Qué puede hacer</span> <span>Dico por vos?</span></h1><h2>Tu rubro, tu forma de trabajar.</h2><a href="/registro">Registrá tu negocio</a></main>';
 
 describe('SEO de la plataforma sin mezclar tenants', () => {
   it('impide consultas a datos durante el prerender', () => {
@@ -67,7 +67,8 @@ describe('SEO de la plataforma sin mezclar tenants', () => {
     // El shell de los tenants (app.html) conserva las suyas: las usa el catálogo.
     expect(shell).not.toMatch(/Instrument\+Serif|DM\+Sans|JetBrains\+Mono/);
     expect(shell).toMatch(/fonts\.googleapis\.com\/css2\?family=Inter/);
-    const html = crearHtmlPlataforma(shell, `<main>Tu tiempo vuelve a ser tuyo.</main>`);
+    const html = crearHtmlPlataforma(shell, contenido);
+    expect(() => crearHtmlPlataforma(shell, '<h1><span></span></h1>')).toThrow('Falta la landing prerenderizada');
     expect(html).not.toMatch(/fonts\.googleapis|fonts\.gstatic/);
     expect(html).not.toMatch(/<noscript>\s*<\/noscript>/);
     expect(FUENTES_PRIMER_PANTALLAZO).toHaveLength(2);

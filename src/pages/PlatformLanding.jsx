@@ -53,7 +53,7 @@ import { SEO_PLATAFORMA } from '../lib/seoPlataforma';
 import { BAJADA_POR_RUBRO, RUBRO_DEL_REGISTRO, rubroDeLaUrl } from '../lib/rubroLanding';
 import Diagnostico from '../components/landing/Diagnostico';
 import EscenaHero from '../components/landing/EscenaHero';
-import EntradaLanding from '../components/landing/EntradaLanding';
+import HistoriaDico from '../components/landing/HistoriaDico';
 import TransicionVolt from '../components/landing/TransicionVolt';
 import NavegacionLanding from '../components/landing/NavegacionLanding';
 import RubrosNegocio from '../components/landing/RubrosNegocio';
@@ -68,6 +68,7 @@ import useEntradas from '../components/landing/useEntradas';
 import '../styles/plataforma-claro.css';
 import '../styles/platform-landing.css';
 import '../styles/diagnostico.css';
+import '../styles/biblia-landing.css';
 
 const TITULO = SEO_PLATAFORMA.titulo;
 const DESCRIPCION = SEO_PLATAFORMA.descripcion;
@@ -114,8 +115,9 @@ export default function PlatformLanding() {
   };
 
   return (
+    <>
+      <HistoriaDico />
     <div className="pl-root dico-light" ref={raizRef}>
-      <EntradaLanding />
       <NavegacionLanding raizRef={raizRef} oculta={diagnosticoAbierto} onDiagnostico={abrirDiagnostico} />
       {/* div y no main: App.jsx ya envuelve todas las rutas en
           <main id="main-content">, y un main adentro de otro rompe el landmark. */}
@@ -154,6 +156,7 @@ export default function PlatformLanding() {
       <CierreNegocio onDiagnostico={abrirDiagnostico} />
       <PieNegocio />
     </div>
+    </>
   );
 }
 
@@ -166,11 +169,11 @@ function Portada({ onAbrir, rubro }) {
   };
   return (
     <div className="pl-portada">
-      <h1 className="pl-h1" data-tiempo-capa="0.33">
-        <span>Tu tiempo vuelve</span>{' '}
-        <span>a ser tuyo.</span>
+      <h1 className="pl-h1">
+        <span>¿Qué puede hacer</span>{' '}
+        <span>Dico por vos?</span>
       </h1>
-      <div className="pl-tiempo-propuesta" data-tiempo-capa="0.33">
+      <div className="pl-tiempo-propuesta">
         <p className="pl-bajada">
           <strong>Toda la gestión de tu negocio, conectada.</strong>
           <span>{BAJADA_POR_RUBRO[rubro] ?? 'Para gastronomía, comercios y servicios.'}</span>
